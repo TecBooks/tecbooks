@@ -4,6 +4,7 @@ import {
   setStudentTeamChanges,
   startGame,
   studentAction,
+  updatePremise,
 } from "../controllers/ws.game.controller";
 import { requireAuth, requireTeacher } from "../middleware/ws.middlewares";
 import { createWsRouter } from "../utils/ws-router";
@@ -15,3 +16,4 @@ router.on("assign_student", requireTeacher, assignStudentToTeam);
 router.on("set_team_changes", requireTeacher, setStudentTeamChanges);
 router.on("choose_team", requireAuth, chooseStudentTeam);
 router.on("action", requireTeacher, studentAction);
+router.on("update_premise", requireTeacher, updatePremise);

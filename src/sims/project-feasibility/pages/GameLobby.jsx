@@ -1,9 +1,11 @@
-import { Alert, Box, Typography } from "@mui/material";
+import { Alert, Box, Tab, Tabs, Typography } from "@mui/material";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { TeacherLobby } from "@/components/sims/program/game/TeacherLobby";
 import { StudentLobby } from "@/components/sims/program/game/StudentLobby";
 import ProjectDashboard from "./ProjectDashboard";
+import { PremisesEditor } from "@/components/sims/program/game/PremisesEditor";
 
 export default function GameLobby() {
   const { code } = useParams();
@@ -14,6 +16,7 @@ export default function GameLobby() {
     connected,
     me,
     projectSelection,
+    premises,
     online,
     teams,
     teamMembers,
@@ -24,7 +27,6 @@ export default function GameLobby() {
     round,
     timeLeft,
     closeReason,
-    lastError,
     send,
     reconnect,
   } = useGameSocket(code, token);
@@ -77,7 +79,11 @@ export default function GameLobby() {
             Time left: {timeLeft ?? "…"} seconds
           </Typography>
         </Box>
-        <ProjectDashboard gameSelection={projectSelection} />
+        {me.role === "teacher" ? (
+          <TeacherRunningWorkspace projectSelection={projectSelection} premises={premises} send={send} />
+        ) : (
+          <ProjectDashboard gameSelection={projectSelection} livePremises={premises} />
+        )}
       </>
     );
   if (gameStatus === "game_over")
@@ -107,6 +113,8 @@ export default function GameLobby() {
         onAssignStudent={handleAssignStudent}
         onToggleTeamChanges={handleToggleTeamChanges}
         onStart={() => send({ type: "start_game" })}
+        premises={premises}
+        onUpdatePremise={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })}
       />
     </>
   ) : (
@@ -124,5 +132,22 @@ export default function GameLobby() {
         onChooseTeam={handleChooseTeam}
       />
     </>
+  );
+}
+
+function TeacherRunningWorkspace({ projectSelection, premises, send }) {
+  const [activeTab, setActiveTab] = useState("dashboard");
+  return (
+    <Box sx={{ px: { xs: 2, md: 4 }, pb: 4 }}>
+      <Tabs value={activeTab} onChange={(_event, value) => setActiveTab(value)} sx={{ mb: 2 }}>
+        <Tab value="dashboard" label="Tablero" />
+        <Tab value="premises" label="Ajustes de partida" />
+      </Tabs>
+      {activeTab === "dashboard" ? (
+        <ProjectDashboard gameSelection={projectSelection} livePremises={premises} />
+      ) : (
+        <PremisesEditor premisesData={premises} onUpdate={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })} />
+      )}
+    </Box>
   );
 }

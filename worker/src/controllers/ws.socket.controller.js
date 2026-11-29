@@ -3,6 +3,7 @@ import {
   getRoomState,
   getTeamMembers,
 } from "../services/team-assignment.service.js";
+import { getGamePremises } from "../services/premises.service.js";
 
 export async function connectSocket(room, request) {
   const gameId = Number(request.headers.get("X-Game-Id"));
@@ -56,6 +57,12 @@ export async function connectSocket(room, request) {
   server.serializeAttachment(me);
 
   await room.ctx.storage.put("gameId", gameId);
+  if (hasProjectSelection) {
+    await room.ctx.storage.put("projectGameId", projectSelection.gameId);
+  }
+  const premises = hasProjectSelection
+    ? await getGamePremises(room.env.DB, projectSelection.gameId)
+    : null;
   server.send(
     JSON.stringify({
       type: "welcome",
@@ -66,6 +73,7 @@ export async function connectSocket(room, request) {
       teamAssignments: teamState.assignments,
       allowTeamChanges: teamState.allowStudentChanges,
       projectSelection: hasProjectSelection ? projectSelection : null,
+      premises,
     }),
   );
   if (gameState?.status === "running") {

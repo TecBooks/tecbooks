@@ -13,9 +13,13 @@ import {
   Select,
   Stack,
   Switch,
+  Tab,
+  Tabs,
   Typography,
 } from "@mui/material";
 import { DragIndicator, Groups, PersonOutline } from "@mui/icons-material";
+import { useState } from "react";
+import { PremisesEditor } from "./PremisesEditor";
 
 function startDraggingStudent(event, studentId) {
   event.dataTransfer.effectAllowed = "move";
@@ -79,7 +83,10 @@ export function TeacherLobby({
   onAssignStudent,
   onToggleTeamChanges,
   onStart,
+  premises,
+  onUpdatePremise,
 }) {
+  const [activeTab, setActiveTab] = useState("teams");
   const unassignedStudents = students.filter(
     (student) => !teams.some((team) => team.id === student.teamId),
   );
@@ -128,6 +135,19 @@ export function TeacherLobby({
           </Alert>
         )}
 
+        <Tabs
+          value={activeTab}
+          onChange={(_event, value) => setActiveTab(value)}
+          sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}
+        >
+          <Tab value="teams" label="Equipos" />
+          <Tab value="premises" label="Ajustes de partida" />
+        </Tabs>
+
+        {activeTab === "premises" ? (
+          <PremisesEditor premisesData={premises} onUpdate={onUpdatePremise} />
+        ) : (
+          <>
         <Box
           sx={{
             display: "grid",
@@ -282,6 +302,8 @@ export function TeacherLobby({
             Start game
           </Button>
         </Stack>
+          </>
+        )}
       </Paper>
     </Box>
   );

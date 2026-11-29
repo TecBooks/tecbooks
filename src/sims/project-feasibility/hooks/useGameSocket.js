@@ -39,6 +39,7 @@ export function useGameSocket(code, token) {
   const [connected, setConnected] = useState(false);
   const [me, setMe] = useState(null);
   const [projectSelection, setProjectSelection] = useState(null);
+  const [premises, setPremises] = useState(null);
   const [online, setOnline] = useState([]);
   const [teams, setTeams] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
@@ -92,11 +93,15 @@ export function useGameSocket(code, token) {
         case "welcome":
           setMe(msg.you);
           setProjectSelection(msg.projectSelection);
+          setPremises(msg.premises);
           setGameStatus(msg.status);
           setTeams(msg.teams || []);
           setTeamMembers(msg.teamMembers || []);
           setTeamAssignments(msg.teamAssignments || {});
           setAllowTeamChanges(msg.allowTeamChanges !== false);
+          break;
+        case "premise_updated":
+          setPremises((current) => applyPremiseChange(current, msg));
           break;
         case "presence":
           setOnline(msg.online);
@@ -211,6 +216,7 @@ export function useGameSocket(code, token) {
     connected,
     me,
     projectSelection,
+    premises,
     online,
     teams,
     teamMembers,
@@ -225,4 +231,15 @@ export function useGameSocket(code, token) {
     send,
     reconnect,
   };
+}
+
+function applyPremiseChange(current, { path, index, value }) {
+  if (!current || !Array.isArray(path)) return current;
+  const next = structuredClone(current);
+  const target = path.slice(0, -1).reduce((entry, key) => entry?.[key], next.premises);
+  if (!target) return current;
+  const key = path.at(-1);
+  if (Array.isArray(target[key])) target[key][index] = value;
+  else target[key] = value;
+  return next;
 }

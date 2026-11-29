@@ -145,7 +145,7 @@ function MockStatement({ title, rows, years, blank = false }) {
   );
 }
 
-function ProjectDashboard({ gameSelection }) {
+function ProjectDashboard({ gameSelection, livePremises }) {
   const { programId, projectId } = useParams();
   const { programs, status } = usePrograms();
   const [tab, setTab] = useState(0);
@@ -268,6 +268,7 @@ function ProjectDashboard({ gameSelection }) {
               projectId={dashboardProjectId}
               project={project}
               currency={currency}
+              livePremises={livePremises}
             />
           </Provider>
         </Box>
@@ -276,14 +277,17 @@ function ProjectDashboard({ gameSelection }) {
   );
 }
 
-function TabContent({ activeTab, programId, projectId, project, currency }) {
+function TabContent({ activeTab, programId, projectId, project, currency, livePremises }) {
   const placeholder = PLACEHOLDER_TABS[activeTab.id];
   const { data: cbm, isPending, isError } = useFeasibilityModel(
     LIVE_TAB_IDS.has(activeTab.id) ? project.gameId : undefined,
     "MXN",
     currency,
   );
-  const projectWithCbm = { ...project, cbm };
+  const projectWithCbm = {
+    ...project,
+    cbm: { ...cbm, premises: livePremises?.premises ?? cbm?.premises },
+  };
 
   if (placeholder) {
     return (
