@@ -6,7 +6,21 @@ import {
 import { connectSocket } from "../controllers/ws.socket.controller.js";
 import { router } from "../routes/ws.gameroom.routes";
 
+// Heartbeat: the client sends the raw string "ping" every HEARTBEAT interval
+// (see useGameSocket.js). The runtime answers "pong" itself without waking
+// the object, so heartbeats cost no duration and don't break hibernation.
+export const HEARTBEAT_PING = "ping";
+export const HEARTBEAT_PONG = "pong";
+
 export class GameRoom extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.ctx.setWebSocketAutoResponse(
+      // eslint-disable-next-line no-undef
+      new WebSocketRequestResponsePair(HEARTBEAT_PING, HEARTBEAT_PONG),
+    );
+  }
+
   async fetch(request) {
     return connectSocket(this, request);
   }
