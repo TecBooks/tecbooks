@@ -93,9 +93,27 @@ export function useGameSocket(code, token) {
           setMe(msg.you);
           setProjectSelection(msg.projectSelection);
           setGameStatus(msg.status);
+          setTeams(msg.teams || []);
+          setTeamMembers(msg.teamMembers || []);
+          setTeamAssignments(msg.teamAssignments || {});
+          setAllowTeamChanges(msg.allowTeamChanges !== false);
           break;
         case "presence":
           setOnline(msg.online);
+          setTeams(msg.teams || []);
+          setTeamMembers(msg.teamMembers || []);
+          setTeamAssignments(msg.teamAssignments || {});
+          setAllowTeamChanges(msg.allowTeamChanges !== false);
+          setMe((current) =>
+            current?.role === "student"
+              ? {
+                  ...current,
+                  teamId:
+                    msg.teamAssignments?.[current.userId] ?? current.teamId,
+                }
+              : current,
+          );
+          setSocketError("");
           break;
         case "round_started":
           setGameStatus("running");
@@ -110,6 +128,7 @@ export function useGameSocket(code, token) {
           setTimeLeft(0);
           break;
         case "error":
+          setSocketError(msg.message || "The game room action failed.");
           setLastError({
             code: msg.code,
             message: msg.message,
