@@ -30,16 +30,21 @@ function backoffDelay(attempt) {
 }
 
 /**
- * closeReason (null while connected or retrying):
- * - "unauthorized"   token invalid/expired → must join again
- * - "room_not_found" room closed or code wrong
- * - "unreachable"    gave up after MAX_FAILED_ATTEMPTS; call reconnect()
+- closeReason (null while connected or retrying):
+- - "unauthorized"   token invalid/expired → must join again
+- - "room_not_found" room closed or code wrong
+- - "unreachable"    gave up after MAX_FAILED_ATTEMPTS; call reconnect()
  */
 export function useGameSocket(code, token) {
   const [connected, setConnected] = useState(false);
   const [me, setMe] = useState(null);
   const [projectSelection, setProjectSelection] = useState(null);
   const [online, setOnline] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [teamAssignments, setTeamAssignments] = useState({});
+  const [allowTeamChanges, setAllowTeamChanges] = useState(true);
+  const [socketError, setSocketError] = useState("");
   const [gameStatus, setGameStatus] = useState("lobby");
   const [round, setRound] = useState(null);
   const [timeLeft, setTimeLeft] = useState(null);
@@ -88,9 +93,27 @@ export function useGameSocket(code, token) {
           setMe(msg.you);
           setProjectSelection(msg.projectSelection);
           setGameStatus(msg.status);
+          setTeams(msg.teams || []);
+          setTeamMembers(msg.teamMembers || []);
+          setTeamAssignments(msg.teamAssignments || {});
+          setAllowTeamChanges(msg.allowTeamChanges !== false);
           break;
         case "presence":
           setOnline(msg.online);
+          setTeams(msg.teams || []);
+          setTeamMembers(msg.teamMembers || []);
+          setTeamAssignments(msg.teamAssignments || {});
+          setAllowTeamChanges(msg.allowTeamChanges !== false);
+          setMe((current) =>
+            current?.role === "student"
+              ? {
+                  ...current,
+                  teamId:
+                    msg.teamAssignments?.[current.userId] ?? current.teamId,
+                }
+              : current,
+          );
+          setSocketError("");
           break;
         case "round_started":
           setGameStatus("running");
@@ -105,7 +128,12 @@ export function useGameSocket(code, token) {
           setTimeLeft(0);
           break;
         case "error":
-          setLastError({ code: msg.code, message: msg.message, at: Date.now() });
+          setSocketError(msg.message || "The game room action failed.");
+          setLastError({
+            code: msg.code,
+            message: msg.message,
+            at: Date.now(),
+          });
           break;
       }
     }
@@ -184,6 +212,11 @@ export function useGameSocket(code, token) {
     me,
     projectSelection,
     online,
+    teams,
+    teamMembers,
+    teamAssignments,
+    allowTeamChanges,
+    socketError,
     gameStatus,
     round,
     timeLeft,

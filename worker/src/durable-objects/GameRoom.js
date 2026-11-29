@@ -1,5 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
-import { endRound } from "../controllers/ws.game.controller.js";
+import {
+  broadcastPresence,
+  endRound,
+} from "../controllers/ws.game.controller.js";
+import { connectSocket } from "../controllers/ws.socket.controller.js";
 import { router } from "../routes/ws.gameroom.routes";
 
 // Heartbeat: the client sends the raw string "ping" every HEARTBEAT interval
@@ -18,81 +22,7 @@ export class GameRoom extends DurableObject {
   }
 
   async fetch(request) {
-    const gameId = Number(request.headers.get("X-Game-Id"));
-    console.log({ gameId });
-    if (!Number.isInteger(gameId) || gameId <= 0) {
-      return new Response("Invalid game room", { status: 400 });
-    }
-
-    // eslint-disable-next-line no-undef
-    const [client, server] = Object.values(new WebSocketPair());
-
-    const me = {
-      role: request.headers.get("X-Role"),
-      userId: request.headers.get("X-User-Id"),
-      name: request.headers.get("X-Name"),
-      gameId,
-    };
-    const projectSelection = {
-      programId: Number(request.headers.get("X-Program-Id")),
-      programName: decodeURIComponent(
-        request.headers.get("X-Program-Name") ?? "",
-      ),
-      projectId: Number(request.headers.get("X-Project-Id")),
-      projectName: decodeURIComponent(
-        request.headers.get("X-Project-Name") ?? "",
-      ),
-      gameId: Number(request.headers.get("X-Project-Game-Id")),
-    };
-    const hasProjectSelection =
-      Number.isInteger(projectSelection.programId) &&
-      projectSelection.programId > 0 &&
-      Number.isInteger(projectSelection.projectId) &&
-      projectSelection.projectId > 0 &&
-      Number.isInteger(projectSelection.gameId) &&
-      projectSelection.gameId > 0;
-
-    // Hibernation API
-    this.ctx.acceptWebSocket(server, [me.role]);
-    server.serializeAttachment(me);
-
-    // Write once per object, not on every (re)connect.
-    if ((await this.ctx.storage.get("gameId")) !== gameId) {
-      await this.ctx.storage.put("gameId", gameId);
-    }
-    const gameState = await this.ctx.storage.get("gameState");
-    const status = gameState?.status ?? "lobby";
-    server.send(
-      JSON.stringify({
-        type: "welcome",
-        you: me,
-        status,
-        projectSelection: hasProjectSelection ? projectSelection : null,
-      }),
-    );
-    if (gameState?.status === "running") {
-      server.send(
-        JSON.stringify({
-          type: "round_started",
-          currentRound: gameState.currentRound,
-          totalRounds: gameState.totalRounds,
-          timeRoundSeconds: gameState.timeRoundSeconds,
-          endsAt: gameState.endsAt,
-          serverNow: Date.now(),
-        }),
-      );
-    } else if (gameState?.status === "game_over") {
-      server.send(
-        JSON.stringify({
-          type: "game_over",
-          currentRound: gameState.currentRound,
-          totalRounds: gameState.totalRounds,
-        }),
-      );
-    }
-    this.broadcastPresence();
-
-    return new Response(null, { status: 101, webSocket: client });
+    return connectSocket(this, request);
   }
 
   async alarm() {
@@ -109,11 +39,11 @@ export class GameRoom extends DurableObject {
     } catch {
       console.error("Error closing websocket");
     } // some codes (1005/1006) can't be echoed back
-    this.broadcastPresence(ws);
+    await broadcastPresence({ room: this, exclude: ws });
   }
 
   async webSocketError(ws) {
-    this.broadcastPresence(ws);
+    await broadcastPresence({ room: this, exclude: ws });
   }
 
   // Unique connected users, excluding a socket that is closing
@@ -125,10 +55,6 @@ export class GameRoom extends DurableObject {
       if (who) seen.set(`${who.role}:${who.userId}`, who);
     }
     return [...seen.values()];
-  }
-
-  broadcastPresence(exclude) {
-    this.broadcast({ type: "presence", online: this.online(exclude) }, exclude);
   }
 
   broadcast(obj, exclude) {
