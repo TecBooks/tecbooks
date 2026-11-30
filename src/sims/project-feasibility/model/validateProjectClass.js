@@ -19,6 +19,7 @@ function pushIfNegative(errors, label, value) {
 const KNOWN_DEPRECIATION_FIELD_BY_MATCH = [
   { match: 'equipo de transporte', field: 'depreciationTransport' },
   { match: 'transport equipment', field: 'depreciationTransport' },
+  { match: 'transportation equipment', field: 'depreciationTransport' },
   { match: 'edificios', field: 'depreciationBuildings' },
   { match: 'buildings', field: 'depreciationBuildings' },
   { match: 'equipo de computo', field: 'depreciationCompute' },
