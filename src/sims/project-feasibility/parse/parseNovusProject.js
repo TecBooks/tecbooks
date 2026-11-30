@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx'
-import { DEFAULT_YEAR_ZERO, REQUIRED_SHEETS, clampProjectionYears, horizonYears } from '../constants.js'
+import { DEFAULT_YEAR_ZERO, REQUIRED_SHEETS, SHEET_ALIASES, clampProjectionYears, horizonYears } from '../constants.js'
 import { createYearReport } from './yearReport.js'
 import { detectYearZero } from './yearZero.js'
 import { checkProjectCoherence, formatCoherenceIssue } from '../validation/coherenceChecks.js'
@@ -19,6 +19,16 @@ import {
 } from './sheets.js'
 
 const logger = new Logger('ParseNovusProject')
+
+// Canonical (Spanish) sheet name → the sheet this workbook actually has, or null.
+function resolveSheets(workbook) {
+  return Object.fromEntries(
+    REQUIRED_SHEETS.map((name) => [
+      name,
+      (SHEET_ALIASES[name] ?? [name]).find((alias) => workbook.Sheets[alias]) ?? null,
+    ]),
+  )
+}
 
 function toRows(workbook, sheetName) {
   const sheet = workbook.Sheets[sheetName]
@@ -56,7 +66,8 @@ function readWorkbook(input) {
 export function parseNovusProject(input, { fileName, yearZero, projectionYears } = {}) {
   logger.info('parsing workbook', { fileName, yearZero, projectionYears })
   const workbook = readWorkbook(input)
-  const missing = REQUIRED_SHEETS.filter((name) => !workbook.Sheets[name])
+  const sheets = resolveSheets(workbook)
+  const missing = REQUIRED_SHEETS.filter((name) => !sheets[name])
   if (missing.length) {
     logger.warn('workbook missing required sheets', { fileName, missing })
     return {
@@ -70,7 +81,7 @@ export function parseNovusProject(input, { fileName, yearZero, projectionYears }
     }
   }
 
-  const rows = Object.fromEntries(REQUIRED_SHEETS.map((name) => [name, toRows(workbook, name)]))
+  const rows = Object.fromEntries(REQUIRED_SHEETS.map((name) => [name, toRows(workbook, sheets[name])]))
   const detected = detectYearZero(rows)
   const selected = Number.isInteger(yearZero) ? yearZero : (detected.suggested ?? DEFAULT_YEAR_ZERO)
   const projection = clampProjectionYears(projectionYears)

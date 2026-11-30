@@ -48,7 +48,7 @@ function normalizeCapacityLine(line, years) {
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
+const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -
@@ -56,14 +56,17 @@ const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
  */
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase()
-  if (upperName.startsWith('MOD ')) return 'direct'
-  if (upperName.startsWith('MOID ')) return 'indirect'
-  if (upperName.startsWith('IM ') || upperName.includes('INGENIERO')) return 'engineering'
+  // Spanish: MOD (direct), MOID (indirect), IM (engineering).
+  // English template: DL (direct labor), IL (indirect labor), ME (engineering).
+  if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct'
+  if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect'
+  if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering'
+  if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering'
   if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering'
 
   const normalizedType = String(type ?? '').trim().toLowerCase()
-  if (normalizedType === 'administracion') return 'administrative'
-  if (normalizedType === 'operacion') return 'indirect'
+  if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative'
+  if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect'
   return null
 }
 

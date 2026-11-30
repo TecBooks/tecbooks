@@ -17,6 +17,8 @@ const logger = new Logger('ComputeFixedAssets')
 const KNOWN_RATE_FIELD_BY_MATCH = [
   { match: 'equipo de transporte', field: 'depreciationTransport' },
   { match: 'transport equipment', field: 'depreciationTransport' },
+  // "transportation equipment" does not contain "transport equipment" - English template.
+  { match: 'transportation equipment', field: 'depreciationTransport' },
   { match: 'edificios', field: 'depreciationBuildings' },
   { match: 'buildings', field: 'depreciationBuildings' },
   { match: 'equipo de computo', field: 'depreciationCompute' },

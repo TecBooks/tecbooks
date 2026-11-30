@@ -15,6 +15,7 @@ const logger = new Logger("OutflowCalculations");
 const KNOWN_ASSET_CATEGORY_MATCH = [
   { match: "equipo de transporte", key: "transport" },
   { match: "transport equipment", key: "transport" },
+  { match: "transportation equipment", key: "transport" },
   { match: "edificios", key: "buildings" },
   { match: "buildings", key: "buildings" },
   { match: "equipo de computo", key: "compute" },
