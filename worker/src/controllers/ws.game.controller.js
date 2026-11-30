@@ -8,6 +8,7 @@ import {
   getTeamMembers,
   getTeamState,
 } from "../services/team-assignment.service.js";
+import { updateGamePremise } from "../services/premises.service.js";
 
 export async function broadcastPresence({ room, exclude }) {
   const teamState = await getTeamState(room.ctx.storage);
@@ -186,6 +187,13 @@ export async function endRound({ room }) {
 
 export async function studentAction({ room, user, payload }) {
   room.broadcast({ type: "action", by: user.name, payload });
+}
+
+export async function updatePremise({ room, payload }) {
+  const gameId = await room.ctx.storage.get("projectGameId");
+  if (!Number.isInteger(gameId)) throw new Error("Project premises are unavailable");
+  await updateGamePremise(room.env.DB, { gameId, ...payload });
+  room.broadcast({ type: "premise_updated", path: payload.path, index: payload.index, value: payload.value });
 }
 
 function roundStartedMessage(gameState, serverNow) {
