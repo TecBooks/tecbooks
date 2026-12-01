@@ -1,98 +1,133 @@
-import React from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Box, Button, TextField, Typography, Alert, Link as MuiLink } from '@mui/material'
-import { useSignIn } from '@clerk/react'
-import GenericHeader from '@/components/global/GenericHeader'
-import { useAuth } from '@/contexts/AuthContext'
-import { loginRequest, registerRequest, forgotPasswordRequest } from '@/sims/project-feasibility/api/auth.api'
-import './Login.css'
+import React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  Alert,
+  Link as MuiLink,
+} from "@mui/material";
+import { useSignIn } from "@clerk/react";
+import GenericHeader from "@/components/global/GenericHeader";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  loginRequest,
+  registerRequest,
+  forgotPasswordRequest,
+} from "@/sims/project-feasibility/api/auth.api";
+import "./Login.css";
 
 const signInSchema = z.object({
-  email: z.string().min(1, 'Please fill in all fields').email('Invalid email format'),
-  password: z.string().min(1, 'Please fill in all fields'),
-})
+  email: z
+    .string()
+    .min(1, "Please fill in all fields")
+    .email("Invalid email format"),
+  password: z.string().min(1, "Please fill in all fields"),
+});
 
 const forgotPasswordSchema = z.object({
-  email: z.string().min(1, 'Please fill in all fields').email('Invalid email format'),
-})
+  email: z
+    .string()
+    .min(1, "Please fill in all fields")
+    .email("Invalid email format"),
+});
 
 const signUpSchema = z.object({
-  firstName: z.string().min(1, 'Please fill in all fields'),
-  lastName: z.string().min(1, 'Please fill in all fields'),
-  email: z.string().min(1, 'Please fill in all fields').email('Invalid email format'),
-  password: z.string().min(8, 'Password must be at least 8 characters long'),
-})
+  firstName: z.string().min(1, "Please fill in all fields"),
+  lastName: z.string().min(1, "Please fill in all fields"),
+  email: z
+    .string()
+    .min(1, "Please fill in all fields")
+    .email("Invalid email format"),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
+});
 
 const SIGN_IN_ERROR_MESSAGES = {
-  form_identifier_not_found: 'Please sign up or contact the administrator',
-  user_banned: 'Account deactivated, contact the administrator',
-  form_password_incorrect: 'Incorrect password',
-}
+  form_identifier_not_found: "Please sign up or contact the administrator",
+  user_banned: "Account deactivated, contact the administrator",
+  form_password_incorrect: "Incorrect password",
+};
 
 const SIGN_UP_ERROR_MESSAGES = {
-  email_already_registered: 'An account with this email already exists',
-  weak_password: 'Password is too weak, please choose a stronger one',
-}
+  email_already_registered: "An account with this email already exists",
+  weak_password: "Password is too weak, please choose a stronger one",
+};
 
 function useCompleteAuth(redirectTo) {
-  const { login } = useAuth()
-  const { isLoaded: clerkLoaded, signIn, setActive } = useSignIn()
-  const navigate = useNavigate()
+  const { login } = useAuth();
+  const { isLoaded: clerkLoaded, signIn, setActive } = useSignIn();
+  const navigate = useNavigate();
 
   return async ({ user, clerkTicket }) => {
     if (clerkTicket && clerkLoaded) {
-      const result = await signIn.create({ strategy: 'ticket', ticket: clerkTicket })
-      if (result.status === 'complete') {
-        await setActive({ session: result.createdSessionId })
+      const result = await signIn.create({
+        strategy: "ticket",
+        ticket: clerkTicket,
+      });
+      if (result.status === "complete") {
+        await setActive({ session: result.createdSessionId });
       }
     }
 
-    login(user)
-    navigate(redirectTo, { replace: true })
-  }
+    login(user);
+    navigate(redirectTo, { replace: true });
+  };
 }
 
 function ForgotPasswordForm({ onBack }) {
-  const [sent, setSent] = React.useState(false)
+  const [sent, setSent] = React.useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(forgotPasswordSchema) })
+  } = useForm({ resolver: zodResolver(forgotPasswordSchema) });
 
   const onSubmit = async ({ email }) => {
     try {
-      await forgotPasswordRequest(email)
+      await forgotPasswordRequest(email);
     } catch {
       // Silencioso a proposito - el backend ya no revela si el email existe,
       // asi que el frontend tampoco distingue "no existe" de "fallo de red".
     }
-    setSent(true)
-  }
+    setSent(true);
+  };
 
   if (sent) {
     return (
       <Box className="auth-form-inner">
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#073a5a' }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "#073a5a" }}>
           Check your email
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          If that email has an account, we sent a link to reset your password. It expires in 15 minutes.
+          If that email has an account, we sent a link to reset your password.
+          It expires in 15 minutes.
         </Typography>
-        <MuiLink component="button" type="button" onClick={onBack} underline="hover" sx={{ mt: 1 }}>
+        <MuiLink
+          component="button"
+          type="button"
+          onClick={onBack}
+          underline="hover"
+          sx={{ mt: 1 }}
+        >
           Back to Sign In
         </MuiLink>
       </Box>
-    )
+    );
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate className="auth-form-inner">
-      <Typography variant="h5" sx={{ fontWeight: 700, color: '#073a5a' }}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="auth-form-inner"
+    >
+      <Typography variant="h5" sx={{ fontWeight: 700, color: "#073a5a" }}>
         Reset Password
       </Typography>
 
@@ -104,45 +139,64 @@ function ForgotPasswordForm({ onBack }) {
         label="Email"
         type="email"
         size="small"
-        {...register('email')}
+        {...register("email")}
         error={!!errors.email}
         helperText={errors.email?.message}
       />
 
-      <Button type="submit" variant="contained" disabled={isSubmitting} sx={{ bgcolor: '#073a5a', borderRadius: 999, py: 1, mt: 1 }}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isSubmitting}
+        sx={{ bgcolor: "#073a5a", borderRadius: 999, py: 1, mt: 1 }}
+      >
         Send Reset Link
       </Button>
 
-      <MuiLink component="button" type="button" onClick={onBack} underline="hover" sx={{ mt: 1 }}>
+      <MuiLink
+        component="button"
+        type="button"
+        onClick={onBack}
+        underline="hover"
+        sx={{ mt: 1 }}
+      >
         Back to Sign In
       </MuiLink>
     </Box>
-  )
+  );
 }
 
 function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
-  const completeAuth = useCompleteAuth(redirectTo)
+  const completeAuth = useCompleteAuth(redirectTo);
 
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(signInSchema) })
+  } = useForm({ resolver: zodResolver(signInSchema) });
 
   const onSubmit = async ({ email, password }) => {
     try {
-      const { user, clerkTicket } = await loginRequest(email, password)
-      await completeAuth({ user, clerkTicket })
+      const { user, clerkTicket } = await loginRequest(email, password);
+      await completeAuth({ user, clerkTicket });
     } catch (err) {
-      const code = err.response?.data?.error
-      setError('root', { message: SIGN_IN_ERROR_MESSAGES[code] || 'Unable to sign in, please try again' })
+      const code = err.response?.data?.error;
+      setError("root", {
+        message:
+          SIGN_IN_ERROR_MESSAGES[code] || "Unable to sign in, please try again",
+      });
     }
-  }
+  };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate className="auth-form-inner">
-      <Typography variant="h5" sx={{ fontWeight: 700, color: '#073a5a' }}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="auth-form-inner"
+    >
+      <Typography variant="h5" sx={{ fontWeight: 700, color: "#073a5a" }}>
         Sign In
       </Typography>
 
@@ -152,7 +206,7 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
         label="Email"
         type="email"
         size="small"
-        {...register('email')}
+        {...register("email")}
         error={!!errors.email}
         helperText={errors.email?.message}
       />
@@ -161,35 +215,52 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
         label="Password"
         type="password"
         size="small"
-        {...register('password')}
+        {...register("password")}
         error={!!errors.password}
         helperText={errors.password?.message}
       />
 
-      <MuiLink component="button" type="button" onClick={onForgotPassword} underline="hover" sx={{ alignSelf: 'flex-end', fontSize: '0.8rem' }}>
+      <MuiLink
+        component="button"
+        type="button"
+        onClick={onForgotPassword}
+        underline="hover"
+        sx={{ alignSelf: "flex-end", fontSize: "0.8rem" }}
+      >
         Forgot password?
       </MuiLink>
 
-      <Button type="submit" variant="contained" disabled={isSubmitting} sx={{ bgcolor: '#073a5a', borderRadius: 999, py: 1, mt: 1 }}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isSubmitting}
+        sx={{ bgcolor: "#073a5a", borderRadius: 999, py: 1, mt: 1 }}
+      >
         Sign In
       </Button>
 
-      <MuiLink component="button" type="button" onClick={onSwitch} underline="hover" sx={{ display: { xs: 'block', sm: 'none' }, mt: 1 }}>
+      <MuiLink
+        component="button"
+        type="button"
+        onClick={onSwitch}
+        underline="hover"
+        sx={{ display: { xs: "block", sm: "none" }, mt: 1 }}
+      >
         Don't have an account? Sign Up
       </MuiLink>
     </Box>
-  )
+  );
 }
 
 function SignUpForm({ onSwitch, redirectTo }) {
-  const completeAuth = useCompleteAuth(redirectTo)
+  const completeAuth = useCompleteAuth(redirectTo);
 
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(signUpSchema) })
+  } = useForm({ resolver: zodResolver(signUpSchema) });
 
   const onSubmit = async ({ firstName, lastName, email, password }) => {
     try {
@@ -198,17 +269,26 @@ function SignUpForm({ onSwitch, redirectTo }) {
         password,
         first_name: firstName,
         last_name: lastName,
-      })
-      await completeAuth({ user, clerkTicket })
+      });
+      await completeAuth({ user, clerkTicket });
     } catch (err) {
-      const code = err.response?.data?.error
-      setError('root', { message: SIGN_UP_ERROR_MESSAGES[code] || 'Unable to create account, please try again' })
+      const code = err.response?.data?.error;
+      setError("root", {
+        message:
+          SIGN_UP_ERROR_MESSAGES[code] ||
+          "Unable to create account, please try again",
+      });
     }
-  }
+  };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate className="auth-form-inner">
-      <Typography variant="h5" sx={{ fontWeight: 700, color: '#073a5a' }}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="auth-form-inner"
+    >
+      <Typography variant="h5" sx={{ fontWeight: 700, color: "#073a5a" }}>
         Create Account
       </Typography>
 
@@ -217,7 +297,7 @@ function SignUpForm({ onSwitch, redirectTo }) {
       <TextField
         label="First Name"
         size="small"
-        {...register('firstName')}
+        {...register("firstName")}
         error={!!errors.firstName}
         helperText={errors.firstName?.message}
       />
@@ -225,7 +305,7 @@ function SignUpForm({ onSwitch, redirectTo }) {
       <TextField
         label="Last Name"
         size="small"
-        {...register('lastName')}
+        {...register("lastName")}
         error={!!errors.lastName}
         helperText={errors.lastName?.message}
       />
@@ -234,7 +314,7 @@ function SignUpForm({ onSwitch, redirectTo }) {
         label="Email"
         type="email"
         size="small"
-        {...register('email')}
+        {...register("email")}
         error={!!errors.email}
         helperText={errors.email?.message}
       />
@@ -243,37 +323,56 @@ function SignUpForm({ onSwitch, redirectTo }) {
         label="Password"
         type="password"
         size="small"
-        {...register('password')}
+        {...register("password")}
         error={!!errors.password}
-        helperText={errors.password?.message || 'At least 8 characters'}
+        helperText={errors.password?.message || "At least 8 characters"}
       />
 
-      <Button type="submit" variant="contained" disabled={isSubmitting} sx={{ bgcolor: '#073a5a', borderRadius: 999, py: 1, mt: 1 }}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isSubmitting}
+        sx={{ bgcolor: "#073a5a", borderRadius: 999, py: 1, mt: 1 }}
+      >
         Sign Up
       </Button>
 
-      <MuiLink component="button" type="button" onClick={onSwitch} underline="hover" sx={{ display: { xs: 'block', sm: 'none' }, mt: 1 }}>
+      <MuiLink
+        component="button"
+        type="button"
+        onClick={onSwitch}
+        underline="hover"
+        sx={{ display: { xs: "block", sm: "none" }, mt: 1 }}
+      >
         Already have an account? Sign In
       </MuiLink>
     </Box>
-  )
+  );
 }
 
-const POST_LOGIN_REDIRECT = '/sims/project-feasibility'
+const POST_LOGIN_REDIRECT = "/home";
 
 function Login() {
-  const location = useLocation()
-  const redirectTo = typeof location.state?.from === 'string' ? location.state.from : POST_LOGIN_REDIRECT
-  const [rightPanelActive, setRightPanelActive] = React.useState(false)
-  const [showForgotPassword, setShowForgotPassword] = React.useState(false)
+  const location = useLocation();
+  const redirectTo =
+    typeof location.state?.from === "string"
+      ? location.state.from
+      : POST_LOGIN_REDIRECT;
+  const [rightPanelActive, setRightPanelActive] = React.useState(false);
+  const [showForgotPassword, setShowForgotPassword] = React.useState(false);
 
   return (
     <>
       <GenericHeader pageName="Sign In" />
       <Box className="auth-wrapper">
-        <Box className={`auth-container${rightPanelActive ? ' right-panel-active' : ''}`}>
+        <Box
+          className={`auth-container${rightPanelActive ? " right-panel-active" : ""}`}
+        >
           <Box className="auth-form-container auth-sign-up-container">
-            <SignUpForm onSwitch={() => setRightPanelActive(false)} redirectTo={redirectTo} />
+            <SignUpForm
+              onSwitch={() => setRightPanelActive(false)}
+              redirectTo={redirectTo}
+            />
           </Box>
 
           <Box className="auth-form-container auth-sign-in-container">
@@ -295,9 +394,14 @@ function Login() {
                   Welcome Back!
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 1 }}>
-                  Already have an account? Sign in to keep exploring your projects.
+                  Already have an account? Sign in to keep exploring your
+                  projects.
                 </Typography>
-                <Button variant="outlined" className="auth-ghost-btn" onClick={() => setRightPanelActive(false)}>
+                <Button
+                  variant="outlined"
+                  className="auth-ghost-btn"
+                  onClick={() => setRightPanelActive(false)}
+                >
                   Sign In
                 </Button>
               </Box>
@@ -307,9 +411,14 @@ function Login() {
                   Hello, Friend!
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 1 }}>
-                  Don't have an account yet? Sign up and start your project feasibility simulation.
+                  Don't have an account yet? Sign up and start your project
+                  feasibility simulation.
                 </Typography>
-                <Button variant="outlined" className="auth-ghost-btn" onClick={() => setRightPanelActive(true)}>
+                <Button
+                  variant="outlined"
+                  className="auth-ghost-btn"
+                  onClick={() => setRightPanelActive(true)}
+                >
                   Sign Up
                 </Button>
               </Box>
@@ -318,7 +427,7 @@ function Login() {
         </Box>
       </Box>
     </>
-  )
+  );
 }
 
-export default Login
+export default Login;
