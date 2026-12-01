@@ -1,4 +1,5 @@
 import React from "react";
+import { Alert } from "@mui/material";
 import EditableTable from "@/components/global/EditableTable";
 import { equitySlice } from "@/store/balance.store";
 import useEffectiveBalanceTotals from "@/sims/project-feasibility/balance/useEffectiveBalanceTotals.js";
@@ -22,8 +23,11 @@ const EQUITY_ROWS = [
 function Equity({ project, currency }) {
   useTableRowsSync(project.gameId, equitySlice, "equity");
   const cbm = project.cbm;
-  const years = cbm.timeline.years;
-  const totalsByYear = useEffectiveBalanceTotals(cbm, project.gameId);
+  const years = cbm?.timeline?.years ?? [];
+  const { error, totals: totalsByYear } = useEffectiveBalanceTotals(cbm, project.gameId);
+  if (error) {
+    return <Alert severity="error" sx={{ fontSize: 18 }}>{error}</Alert>;
+  }
 
   const { legacy, periodUtility, acumUtility } = computeEquity(totalsByYear, years);
   const equityByRow = { legacy, periodUtility, acumUtility };

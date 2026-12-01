@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -49,6 +49,29 @@ import {
   longTermPassiveSlice,
   equitySlice,
 } from "@/store/balance.store";
+
+class StatementErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <Alert severity="error" sx={{ fontSize: 18 }}>
+          This statement can&apos;t be calculated. The project is missing
+          information these tables need. {this.state.error.message}
+        </Alert>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const TABS = [
   // { id: "premises", label: "Premises" },
@@ -276,6 +299,17 @@ function TabContent({ activeTab, programId, projectId, project, currency }) {
   );
   const projectWithCbm = { ...project, cbm };
 
+  useEffect(() => {
+    if (!cbm) return;
+    console.log("[TecBooks] project CBM", {
+      programId,
+      projectId,
+      gameId: project.gameId,
+      name: project.name,
+      cbm,
+    });
+  }, [cbm, programId, projectId, project.gameId, project.name]);
+
   if (placeholder) {
     return (
       <MockStatement
@@ -311,9 +345,21 @@ function TabContent({ activeTab, programId, projectId, project, currency }) {
   if (activeTab.id === "inflows") return <Income project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "outflows") return <Outflows project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "income-statement") return <Ratios project={projectWithCbm} currency={currency}/>;
-  if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency}/>;
-  if (activeTab.id === "balance") return <Balance project={projectWithCbm} currency={currency}/>;
-  if (activeTab.id === "ratios") return <FinancialRatios project={projectWithCbm} currency={currency}/>;
+  if (activeTab.id === "cash-flows" || activeTab.id === "balance" || activeTab.id === "ratios") {
+    const panel =
+      activeTab.id === "cash-flows" ? (
+        <CashFlow project={projectWithCbm} currency={currency} />
+      ) : activeTab.id === "balance" ? (
+        <Balance project={projectWithCbm} currency={currency} />
+      ) : (
+        <FinancialRatios project={projectWithCbm} currency={currency} />
+      );
+    return (
+      <StatementErrorBoundary key={`${projectId}-${activeTab.id}`}>
+        {panel}
+      </StatementErrorBoundary>
+    );
+  }
 
   return (
     <MockStatement

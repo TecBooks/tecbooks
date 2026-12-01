@@ -73,16 +73,41 @@ function buildDefaultCurrentPassiveRow(years) {
  *
  * @param {Object} cbm
  * @param {number} gameId
- * @returns {Object} keyed by year: { currentActivesTotal, deferedActivesTotal,
- *   totalActives, currentPassivesTotal, longTermPassivesTotal, totalPassives,
+ * @returns {{ error: string|null, totals: Object }} totals keyed by year:
+ *   { currentActivesTotal, deferedActivesTotal, totalActives,
+ *   currentPassivesTotal, longTermPassivesTotal, totalPassives,
  *   inventory, netSales, netIncome }
  */
 function useEffectiveBalanceTotals(cbm, gameId) {
-  const years = cbm.timeline.years;
+  const years = Array.isArray(cbm?.timeline?.years) ? cbm.timeline.years : [];
 
-  const actives = computeActives(cbm);
-  const passivesData = computePassives(cbm);
-  const { costOfSalesByYear } = buildCostOfSales(cbm);
+  let actives = { currentActives: {}, deferedActives: {}, fixedAssets: [] };
+  let passivesData = { currentPassives: {}, longTermPassives: {} };
+  let statementError = null;
+  try {
+    actives = computeActives(cbm);
+    passivesData = computePassives(cbm);
+  } catch (error) {
+    statementError = error?.message || "Could not compute the balance from this project.";
+  }
+
+  let built = { error: statementError };
+  if (!statementError) {
+    try {
+      built = buildCostOfSales(cbm);
+    } catch (error) {
+      built = {
+        error: error?.message || "Could not compute this statement from the available data.",
+      };
+    }
+  }
+  if (!statementError && built.error) statementError = built.error;
+  if (!statementError && years.length === 0) {
+    statementError = "This project has no timeline, so the statement cannot be built.";
+  }
+  const costRowByYear = Object.fromEntries(
+    (built.costOfSalesByYear ?? []).map((row) => [row.year, row]),
+  );
 
   const dispatch = useDispatch();
   const defaultCurrentPassiveRow = React.useMemo(
@@ -168,7 +193,7 @@ function useEffectiveBalanceTotals(cbm, gameId) {
     passivesData.longTermPassives[year]?.[rowKey] ?? 0;
 
   const byYear = {};
-  years.forEach((year, idx) => {
+  if (!statementError) years.forEach((year) => {
     const currentActivesTotal = currentActivesSlice.effectiveTotal(
       {
         overrides: currentActivesOverrides,
@@ -231,12 +256,12 @@ function useEffectiveBalanceTotals(cbm, gameId) {
       longTermPassivesTotal,
       totalPassives,
       inventory,
-      netSales: costOfSalesByYear[idx].netSales,
-      netIncome: costOfSalesByYear[idx].netIncome,
+      netSales: costRowByYear[year]?.netSales ?? 0,
+      netIncome: costRowByYear[year]?.netIncome ?? 0,
     };
   });
 
-  return byYear;
+  return { error: statementError, totals: byYear };
 }
 
 export default useEffectiveBalanceTotals;
