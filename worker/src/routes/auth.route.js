@@ -6,6 +6,7 @@ import {
   logoutController,
   forgotPasswordController,
   resetPasswordController,
+  currentSessionController,
 } from '../controllers/auth.controller.js';
 
 export const authRoute = new Hono();
@@ -16,3 +17,4 @@ authRoute.post('/register', registerController);
 authRoute.post('/logout', logoutController);
 authRoute.post('/forgot-password', forgotPasswordController);
 authRoute.post('/reset-password', resetPasswordController);
+authRoute.get('/session', currentSessionController);

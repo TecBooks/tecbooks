@@ -25,6 +25,11 @@ export async function logoutRequest() {
   return data
 }
 
+export async function currentSessionRequest() {
+  const { data } = await workerApi.get('/api/auth/session')
+  return data
+}
+
 export async function forgotPasswordRequest(email) {
   const { data } = await workerApi.post('/api/auth/forgot-password', { email })
   return data

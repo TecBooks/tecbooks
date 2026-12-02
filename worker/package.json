@@ -19,7 +19,6 @@
     "tail:develop": "wrangler tail --env develop"
   },
   "dependencies": {
-    "@clerk/backend": "latest",
     "bcryptjs": "^2.4.3",
     "hono": "^4.6.0",
     "zod": "^4.1.12"

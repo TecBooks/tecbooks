@@ -6,12 +6,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
+  IconButton,
+  InputAdornment,
   TextField,
   Typography,
   Alert,
   Link as MuiLink,
 } from "@mui/material";
-import { useSignIn } from "@clerk/react";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import GenericHeader from "@/components/global/GenericHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -59,20 +62,9 @@ const SIGN_UP_ERROR_MESSAGES = {
 
 function useCompleteAuth(redirectTo) {
   const { login } = useAuth();
-  const { isLoaded: clerkLoaded, signIn, setActive } = useSignIn();
   const navigate = useNavigate();
 
-  return async ({ user, clerkTicket }) => {
-    if (clerkTicket && clerkLoaded) {
-      const result = await signIn.create({
-        strategy: "ticket",
-        ticket: clerkTicket,
-      });
-      if (result.status === "complete") {
-        await setActive({ session: result.createdSessionId });
-      }
-    }
-
+  return (user) => {
     login(user);
     navigate(redirectTo, { replace: true });
   };
@@ -168,6 +160,7 @@ function ForgotPasswordForm({ onBack }) {
 
 function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
   const completeAuth = useCompleteAuth(redirectTo);
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const {
     register,
@@ -178,8 +171,8 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
 
   const onSubmit = async ({ email, password }) => {
     try {
-      const { user, clerkTicket } = await loginRequest(email, password);
-      await completeAuth({ user, clerkTicket });
+      const { user } = await loginRequest(email, password);
+      completeAuth(user);
     } catch (err) {
       const code = err.response?.data?.error;
       setError("root", {
@@ -213,11 +206,27 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
 
       <TextField
         label="Password"
-        type="password"
+        type={showPassword ? "text" : "password"}
         size="small"
         {...register("password")}
         error={!!errors.password}
         helperText={errors.password?.message}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                edge="end"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        }}
       />
 
       <MuiLink
@@ -254,6 +263,7 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
 
 function SignUpForm({ onSwitch, redirectTo }) {
   const completeAuth = useCompleteAuth(redirectTo);
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const {
     register,
@@ -264,13 +274,13 @@ function SignUpForm({ onSwitch, redirectTo }) {
 
   const onSubmit = async ({ firstName, lastName, email, password }) => {
     try {
-      const { user, clerkTicket } = await registerRequest({
+      const { user } = await registerRequest({
         email,
         password,
         first_name: firstName,
         last_name: lastName,
       });
-      await completeAuth({ user, clerkTicket });
+      completeAuth(user);
     } catch (err) {
       const code = err.response?.data?.error;
       setError("root", {
@@ -321,11 +331,27 @@ function SignUpForm({ onSwitch, redirectTo }) {
 
       <TextField
         label="Password"
-        type="password"
+        type={showPassword ? "text" : "password"}
         size="small"
         {...register("password")}
         error={!!errors.password}
         helperText={errors.password?.message || "At least 8 characters"}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                edge="end"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        }}
       />
 
       <Button

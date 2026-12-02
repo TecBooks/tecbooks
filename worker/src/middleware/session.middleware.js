@@ -1,5 +1,6 @@
-import { verify } from 'hono/jwt';
 import { getCookie } from 'hono/cookie';
+import { toSafeUser } from '../mappers/user.mapper.js';
+import { resolveAuthSession } from '../services/session.service.js';
 
 export const SESSION_INVALID = 'session_invalid';
 
@@ -15,17 +16,10 @@ export async function sessionMiddleware(context, next) {
     throw sessionInvalid();
   }
 
-  try {
-    const payload = await verify(token, context.env.JWT_SECRET, 'HS256');
-    const userId = Number(payload.sub);
-    if (!Number.isInteger(userId) || userId < 1) {
-      throw sessionInvalid();
-    }
-    context.set('userId', userId);
-  } catch (error) {
-    if (error.status === 401) throw error;
-    throw sessionInvalid();
-  }
+  const session = await resolveAuthSession(context.env, token);
+  if (!session) throw sessionInvalid();
 
+  context.set('userId', session.id);
+  context.set('authUser', toSafeUser(session));
   await next();
 }

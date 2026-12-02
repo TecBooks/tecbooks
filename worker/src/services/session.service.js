@@ -1,38 +1,50 @@
-import { sign } from 'hono/jwt';
-import { createClerkSignInTicket } from './clerk-auth.service.js';
+import {
+  createSession,
+  deleteSession,
+  deleteUserSessions,
+  findActiveSession,
+} from '../models/sessions.model.js';
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-async function createSessionToken(env, user) {
-  try {
-    return await sign(
-      {
-        sub: String(user.id),
-        role_id: user.role_id,
-        school_id: user.school_id,
-        exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-      },
-      env.JWT_SECRET,
-      'HS256'
-    );
-  } catch (error) {
-    console.error('[session.service] createSessionToken failed:', error);
-    throw error;
-  }
+function createSessionToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashSessionToken(token) {
+  const tokenBytes = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest('SHA-256', tokenBytes);
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
 }
 
 export async function buildAuthSession(env, user) {
-  try {
-    const [token, clerkTicket] = await Promise.all([
-      createSessionToken(env, user),
-      createClerkSignInTicket(env, user.clerk_user_id),
-    ]);
+  const token = createSessionToken();
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const tokenHash = await hashSessionToken(token);
 
-    return { token, clerkTicket };
-  } catch (error) {
-    if (!error.status) {
-      console.error('[session.service] buildAuthSession failed:', error);
-    }
-    throw error;
-  }
+  await createSession(env.DB, {
+    tokenHash,
+    userId: user.id,
+    expiresAt,
+  });
+
+  return { token };
+}
+
+export async function resolveAuthSession(env, token) {
+  const tokenHash = await hashSessionToken(token);
+  return findActiveSession(env.DB, tokenHash, Math.floor(Date.now() / 1000));
+}
+
+export async function revokeAuthSession(env, token) {
+  if (!token) return;
+  const tokenHash = await hashSessionToken(token);
+  await deleteSession(env.DB, tokenHash);
+}
+
+export async function revokeUserSessions(env, userId) {
+  await deleteUserSessions(env.DB, userId);
 }
