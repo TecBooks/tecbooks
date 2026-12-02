@@ -44,6 +44,12 @@ function classifyEmployeeCategory(name, type) {
   const normalizedType = String(type ?? '').trim().toLowerCase();
   if (normalizedType === 'administracion') return 'administrative';
   if (normalizedType === 'operacion') return 'indirect';
+  // Same English Classification labels as applyDerivedBase.js. InputNovus
+  // rows still match the Spanish name prefixes above.
+  if (normalizedType === 'direct labor') return 'direct';
+  if (normalizedType === 'indirect labor') return 'indirect';
+  if (normalizedType === 'engineering') return 'engineering';
+  if (normalizedType === 'administration' || normalizedType === 'administrative') return 'administrative';
   return null;
 }
 
@@ -180,7 +186,30 @@ function mapAssets(cbm, years) {
   return assets;
 }
 
+// The standard CBM is not a Novus workbook. Its services array would otherwise
+// be written as zero-cost expenses, and its employees object is not a list.
+function novusModel(cbm) {
+  if (!cbm?.general || !Array.isArray(cbm?.products_and_services)) return cbm
+  const start = asNumber(cbm.general.first_projection_year, null)
+  const horizon = asNumber(cbm.general.projection_horizon, null)
+  const end = start !== null && horizon !== null && horizon > 0 ? start + horizon - 1 : null
+  return {
+    ...cbm,
+    metadata: {
+      ...(cbm.metadata ?? {}),
+      name: cbm.general.company_name || cbm.metadata?.name,
+    },
+    timeline: {
+      startYear: start ?? undefined,
+      endYear: end ?? undefined,
+    },
+    services: [],
+    employees: [],
+  }
+}
+
 export function mapCbmToGamePlan(cbm, fallbackName) {
+  cbm = novusModel(cbm)
   const years = timelineYears(cbm);
   const premises = cbm?.premises ?? {};
   const line = cbm?.capacity?.line ?? {};

@@ -20,7 +20,7 @@ Copy `worker/src/routes/programs.route.js` and `auth`. Pages and React component
 - Child: `feasibility_projects` (`program_id`, `name`, `game_id`, `r2_key`). Not VAN `projects`.
 - `games.class_id`: find-or-create class **"Project Feasibility"** under school slug **`general`**.
 - Original Excel → R2 binding **`env.R2`**. Object key: `feasibility/{userId}/{programId}/{gameId}/{filename}`. Persist that string as `r2_key`. No R2 access key in `.env`; bucket name is `wrangler.jsonc` → `r2_buckets[].bucket_name`.
-- Do **not** persist `derivedBase` or a `cbm_json` blob.
+- Do **not** persist `derivedBase`, and do **not** put a CBM document on `GET /api/programs`. A standard workbook is stored as `standard_models.document` (`game_id`, JSON). `GET /api/feasibility/:gameId` returns that document when the row exists. InputNovus projects are still exploded into the Novus tables.
 - `employees.schedule` is a schema default (`full-time` row in migrations). Not an Excel field.
 
 ## Catalog (list / sidebar / cards)
@@ -49,6 +49,9 @@ Upload is multipart: `name`, `projects` (JSON, CBM **without** `derivedBase`), `
 
 **New work:** add a tab-scoped GET + TanStack key (table above in `technical-debt.md`). Query Novus tables by `gameId` (`premises`, `expenses`, `game_team_employees`, `game_team_assets`, `boms`, `capacity`, purchase orders). Never hardcode `gameId = 1`. `enabled: Number.isInteger(gameId) && gameId > 0`.
 
+## Excel dialects
+
+Upload parsing stays in `parseNovusProject`. A workbook with sheets `General`, `PREMISES`, and `Dictionary` is TECBooks Standard 1.0. `buildStandardProject` reads the base sheets into the standard CBM (`general`, `products_and_services`, and the rest of `standard-cmb.factory.js`). Industry and Operaciones are not read. InputNovus workbooks keep the `sheets.js` readers. The original dashboard calculators stay on the original CBM. `ProjectDashboard` calls `isStandardProject` once, after the CBM has loaded: a CBM with `general` and `products_and_services` renders `src/components/sims/program/standard/`, and those components import `src/sims/project-feasibility/standard/calculations.js`.
 ## Years (horizon)
 
 - Year zero and projection length are picked by the user at upload (`NewProgram` → "Year zero" picker, pre-selected by `parse/yearZero.js` `detectYearZero`; "Projection" picker, 2-15 years (`MIN/MAX_PROJECTION_YEARS`), default 10). Horizon = year zero .. +N (`horizonYears(yearZero, projectionYears)`). Size series by `timeline.years.length`, never by `HORIZON_LENGTH` (legacy 11).

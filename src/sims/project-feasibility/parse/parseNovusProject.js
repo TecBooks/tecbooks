@@ -17,6 +17,8 @@ import {
   readPremisas,
   readServicios,
 } from './sheets.js'
+import { isStandardWorkbook, readStandardWorkbook } from './standard/readStandardWorkbook.js'
+import { buildStandardProject } from './standard/buildStandardProject.js'
 
 const logger = new Logger('ParseNovusProject')
 
@@ -38,15 +40,20 @@ function readWorkbook(input) {
 }
 
 /**
- * Parse one Novus project workbook.
+ * Parse one project workbook.
  *
- * Year zero: `options.yearZero` (what the user picked at upload) or, when not
- * given, the one the workbook's own sheets suggest (parse/yearZero.js).
- * Projection: `options.projectionYears` (2-15, default 10). The horizon is
- * year zero .. year zero + projectionYears, and every sheet is read against
- * it (extra year columns past it are ignored).
+ * A TECBooks Standard 1.0 file (General + PREMISES + Dictionary) becomes the
+ * standard CBM. Every other workbook stays on the InputNovus readers.
  *
- * Returns { project, validation, yearZero: { selected, suggested, candidates, projectionYears } }.
+ * Year zero for an InputNovus file: `options.yearZero` (what the user picked
+ * at upload) or, when not given, the one the workbook's own sheets suggest
+ * (parse/yearZero.js). Projection: `options.projectionYears` (2-15, default
+ * 10). The horizon is year zero .. year zero + projectionYears, and every
+ * sheet is read against it (extra year columns past it are ignored).
+ *
+ * Returns { project, validation, yearZero }. For an InputNovus file, yearZero
+ * is { selected, suggested, candidates, projectionYears }. For a standard
+ * file it is null: that workbook already names its first projection year.
  * `validation` includes the year report: a skipped or missing year column is
  * an error (blocks the upload), a blank cell is a warning.
  *
@@ -56,6 +63,16 @@ function readWorkbook(input) {
 export function parseNovusProject(input, { fileName, yearZero, projectionYears } = {}) {
   logger.info('parsing workbook', { fileName, yearZero, projectionYears })
   const workbook = readWorkbook(input)
+  if (isStandardWorkbook(workbook)) {
+    const project = buildStandardProject(readStandardWorkbook(workbook))
+    logger.debug('standard workbook parsed', { fileName })
+    return {
+      project,
+      validation: { valid: true, errors: [], warnings: [] },
+      yearZero: null,
+    }
+  }
+
   const missing = REQUIRED_SHEETS.filter((name) => !workbook.Sheets[name])
   if (missing.length) {
     logger.warn('workbook missing required sheets', { fileName, missing })

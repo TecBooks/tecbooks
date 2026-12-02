@@ -93,8 +93,8 @@ function ProjectEvaluationSummary({ project, currency }) {
     [project, years],
   );
 
-  const loadedMarketRate = opex.nationalLeadingRate[years[0]] || 0;
-  const loadedInflation = opex.nationalInflation[years[0]] || 0;
+  const loadedMarketRate = opex.nationalLeadingRate?.[years[0]] || 0;
+  const loadedInflation = opex.nationalInflation?.[years[0]] || 0;
 
   React.useEffect(() => {
     setMarketRate(loadedMarketRate);
