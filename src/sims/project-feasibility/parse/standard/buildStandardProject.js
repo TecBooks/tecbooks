@@ -288,6 +288,7 @@ export function buildStandardProject(captured) {
   return {
     metadata: {
       standard_version: standardVersion,
+      name: general.company_name,
     },
     general,
     premises: assignPremises(tables),

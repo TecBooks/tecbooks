@@ -20,7 +20,7 @@ Copy `worker/src/routes/programs.route.js` and `auth`. Pages and React component
 - Child: `feasibility_projects` (`program_id`, `name`, `game_id`, `r2_key`). Not VAN `projects`.
 - `games.class_id`: find-or-create class **"Project Feasibility"** under school slug **`general`**.
 - Original Excel → R2 binding **`env.R2`**. Object key: `feasibility/{userId}/{programId}/{gameId}/{filename}`. Persist that string as `r2_key`. No R2 access key in `.env`; bucket name is `wrangler.jsonc` → `r2_buckets[].bucket_name`.
-- Do **not** persist `derivedBase` or a `cbm_json` blob.
+- Do **not** persist `derivedBase`, and do **not** put a CBM document on `GET /api/programs`. A standard workbook is stored as `standard_models.document` (`game_id`, JSON). `GET /api/feasibility/:gameId` returns that document when the row exists. InputNovus projects are still exploded into the Novus tables.
 - `employees.schedule` is a schema default (`full-time` row in migrations). Not an Excel field.
 
 ## Catalog (list / sidebar / cards)

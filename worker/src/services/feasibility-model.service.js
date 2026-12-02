@@ -22,6 +22,7 @@ import {
   listTeamEmployees,
 } from '../models/feasibility-read.model.js';
 import { mapGameRowsToCbm } from '../mappers/game-to-cbm.mapper.js';
+import { getStandardModel } from '../models/standard-model.model.js';
 
 export async function getFeasibilityModel(database, { gameId, userId }) {
   const game = await getOwnedGame(database, gameId, userId);
@@ -30,6 +31,9 @@ export async function getFeasibilityModel(database, { gameId, userId }) {
     error.status = 404;
     throw error;
   }
+
+  const standard = await getStandardModel(database, gameId);
+  if (standard) return standard;
 
   const teamId = await getGameTeamId(database, gameId);
   const employees = teamId ? await listTeamEmployees(database, teamId) : [];

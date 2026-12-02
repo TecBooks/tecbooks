@@ -1,18 +1,10 @@
-// Empty results for the standard dashboard. Each function is the calculation
-// the matching standard component imports. They read the standard CBM and
-// return the sections that component renders.
+// Each function is the calculation the matching standard component imports.
+// Inflows reads the standard CBM. The other tabs are still empty shells.
+
+export { computeInflows } from './inflows.js'
 
 function sections(list) {
   return { sections: list.map(([id, title]) => ({ id, title, rows: [] })) }
-}
-
-export function computeInflows() {
-  return sections([
-    ["sales", "Sales"],
-    ["unit-profit", "Unit Profit Margin"],
-    ["unit-costs", "Unit Costs"],
-    ["unit-price", "Unit Price"],
-  ])
 }
 
 export function computeOutflows() {

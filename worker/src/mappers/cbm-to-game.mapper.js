@@ -179,11 +179,18 @@ function mapAssets(cbm) {
 // be written as zero-cost expenses, and its employees object is not a list.
 function novusModel(cbm) {
   if (!cbm?.general || !Array.isArray(cbm?.products_and_services)) return cbm
+  const start = asNumber(cbm.general.first_projection_year, null)
+  const horizon = asNumber(cbm.general.projection_horizon, null)
+  const end = start !== null && horizon !== null && horizon > 0 ? start + horizon - 1 : null
   return {
     ...cbm,
     metadata: {
       ...(cbm.metadata ?? {}),
       name: cbm.general.company_name || cbm.metadata?.name,
+    },
+    timeline: {
+      startYear: start ?? undefined,
+      endYear: end ?? undefined,
     },
     services: [],
     employees: [],

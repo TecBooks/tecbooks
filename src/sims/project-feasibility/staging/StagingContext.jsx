@@ -97,10 +97,13 @@ export function StagingProvider({ children }) {
     setConfirmError(null)
     const payload = {
       name: programName.trim(),
-      projects: items.map(({ project }) => {
+      projects: items.map(({ project, fileName }) => {
         const { derivedBase: _derivedBase, ...cbm } = project
+        const name = String(
+          project.metadata?.name || project.general?.company_name || fileName || 'Project',
+        ).trim()
         return {
-          name: project.metadata.name,
+          name: name || 'Project',
           cbm,
         }
       }),

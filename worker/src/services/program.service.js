@@ -20,6 +20,7 @@ import {
   insertPremises,
 } from '../models/project-write.model.js';
 import { mapCbmToGamePlan } from '../mappers/cbm-to-game.mapper.js';
+import { insertStandardModel } from '../models/standard-model.model.js';
 import { toProgramResponse } from '../mappers/program.mapper.js';
 import { deleteProjectWorkbook, projectObjectKey, putProjectWorkbook } from './r2.service.js';
 
@@ -226,6 +227,9 @@ export async function createProgram(env, { name, projects, files, createdBy }) {
       });
       const gameId = await persistGameFromPlan(env.DB, plan, { classId, createdBy });
       createdGameIds.push(gameId);
+      if (project.cbm?.general && Array.isArray(project.cbm?.products_and_services)) {
+        await insertStandardModel(env.DB, gameId, project.cbm);
+      }
 
       const r2Key = projectObjectKey({
         createdBy,
