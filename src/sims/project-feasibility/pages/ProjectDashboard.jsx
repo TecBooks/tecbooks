@@ -25,6 +25,13 @@ import Ratios from "@/components/sims/program/Ratios";
 import Balance from "@/components/sims/program/Balance";
 import CashFlow from "@/components/sims/program/CashFlow";
 import FinancialRatios from "@/components/sims/program/FinancialRatios";
+import StandardIncome from "@/components/sims/program/standard/Income.jsx";
+import StandardOutflows from "@/components/sims/program/standard/Outflows.jsx";
+import StandardRatios from "@/components/sims/program/standard/Ratios.jsx";
+import StandardCashFlow from "@/components/sims/program/standard/CashFlow.jsx";
+import StandardBalance from "@/components/sims/program/standard/Balance.jsx";
+import StandardFinancialRatios from "@/components/sims/program/standard/FinancialRatios.jsx";
+import { isStandardProject } from "../standard/isStandardProject.js";
 import useFeasibilityModel from "@/hooks/sims/project/useFeasibilityModel";
 import { PageTour } from "@/tours/PageTour";
 import TourButton from "@/components/global/TourButton";
@@ -340,6 +347,15 @@ function TabContent({ activeTab, programId, projectId, project, currency }) {
         Couldn&apos;t load this project&apos;s rows from the server.
       </Alert>
     );
+  }
+
+  if (isStandardProject(projectWithCbm)) {
+    if (activeTab.id === "inflows") return <StandardIncome project={projectWithCbm} currency={currency} />;
+    if (activeTab.id === "outflows") return <StandardOutflows project={projectWithCbm} currency={currency} />;
+    if (activeTab.id === "income-statement") return <StandardRatios project={projectWithCbm} currency={currency} />;
+    if (activeTab.id === "cash-flows") return <StandardCashFlow project={projectWithCbm} currency={currency} />;
+    if (activeTab.id === "balance") return <StandardBalance project={projectWithCbm} currency={currency} />;
+    if (activeTab.id === "ratios") return <StandardFinancialRatios project={projectWithCbm} currency={currency} />;
   }
 
   if (activeTab.id === "inflows") return <Income project={projectWithCbm} currency={currency}/>;
