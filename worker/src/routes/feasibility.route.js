@@ -3,6 +3,10 @@ import { loggerMiddleware } from '../middleware/logger.middleware.js';
 import { sessionMiddleware } from '../middleware/session.middleware.js';
 import { getFeasibilityModelController } from '../controllers/feasibility-model.controller.js';
 import {
+  changePlayerSupplierController,
+  getPlayerSuppliersController,
+} from '../controllers/feasibility-supplier.controller.js';
+import {
   listTableRowsController,
   replaceTableRowsController,
   deleteTableRowController,
@@ -19,4 +23,7 @@ feasibilityRoute.use('*', sessionMiddleware);
 feasibilityRoute.get('/:gameId/rows', listTableRowsController);
 feasibilityRoute.put('/:gameId/rows/:tableKey', replaceTableRowsController);
 feasibilityRoute.delete('/:gameId/rows/:tableKey/:rowId', deleteTableRowController);
+// Student supplier arrangement (team members only).
+feasibilityRoute.get('/:gameId/suppliers', getPlayerSuppliersController);
+feasibilityRoute.put('/:gameId/suppliers/:requiredMaterialId', changePlayerSupplierController);
 feasibilityRoute.get('/:gameId', getFeasibilityModelController);
