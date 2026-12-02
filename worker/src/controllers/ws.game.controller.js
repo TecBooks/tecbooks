@@ -1,4 +1,121 @@
-import { getCurrentGameForTeacher } from "../services/game-room.service.js";
+import {
+  closeGameRoom,
+  getCurrentGameForTeacher,
+} from "../services/game-room.service.js";
+import {
+  assignStudent,
+  assertStudentCanChooseTeam,
+  getTeamMembers,
+  getTeamState,
+} from "../services/team-assignment.service.js";
+import { updateGamePremise } from "../services/premises.service.js";
+
+export async function broadcastPresence({ room, exclude }) {
+  const teamState = await getTeamState(room.ctx.storage);
+  room.broadcast(
+    {
+      type: "presence",
+      online: room.online(exclude),
+      teams: teamState?.teams ?? [],
+      teamMembers: teamState ? getTeamMembers(teamState) : [],
+      teamAssignments: teamState?.assignments ?? {},
+      allowTeamChanges: teamState?.allowStudentChanges ?? false,
+    },
+    exclude,
+  );
+}
+
+export async function updateTeamState({ room, update }) {
+  const teamState = await room.ctx.storage.transaction(async (transaction) => {
+    const current = await transaction.get("teamState");
+    const next = await update(current, (key) => transaction.get(key));
+    await transaction.put("teamState", next);
+    return next;
+  });
+  await publishTeamState({ room, teamState });
+}
+
+export async function startGameState({ room, gameState }) {
+  const teamState = await room.ctx.storage.transaction(async (transaction) => {
+    const current = await transaction.get("gameState");
+    if ((current?.status ?? "lobby") !== "lobby") {
+      throw new Error("The game cannot be started from its current state");
+    }
+
+    const currentTeams = await transaction.get("teamState");
+    const nextTeams = { ...currentTeams, allowStudentChanges: false };
+    await transaction.put("teamState", nextTeams);
+    await transaction.put("gameState", gameState);
+    return nextTeams;
+  });
+  await publishTeamState({ room, teamState });
+}
+
+export async function publishTeamState({ room, teamState }) {
+  for (const ws of room.ctx.getWebSockets()) {
+    const user = ws.deserializeAttachment();
+    if (user?.role === "student") {
+      user.teamId = teamState.assignments[user.userId] ?? null;
+      ws.serializeAttachment(user);
+    }
+  }
+  await broadcastPresence({ room });
+}
+
+export async function assignStudentToTeam({ room, payload }) {
+  await updateTeamState({
+    room,
+    update: async (teamState, get) => {
+      const gameState = await get("gameState");
+      if ((gameState?.status ?? "lobby") !== "lobby") {
+        throw new Error("Teams cannot be changed after the game starts");
+      }
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          teamState.assignments,
+          payload.studentId,
+        )
+      ) {
+        throw new Error("Student is not connected to this game");
+      }
+
+      return assignStudent(teamState, payload.studentId, payload.teamId);
+    },
+  });
+}
+
+export async function setStudentTeamChanges({ room, payload }) {
+  if (typeof payload.enabled !== "boolean") {
+    throw new Error("Team change setting must be a boolean");
+  }
+
+  await updateTeamState({
+    room,
+    update: async (teamState, get) => {
+      const gameState = await get("gameState");
+      if ((gameState?.status ?? "lobby") !== "lobby") {
+        throw new Error(
+          "Team changes can only be configured before the game starts",
+        );
+      }
+      return {
+        ...teamState,
+        allowStudentChanges: payload.enabled,
+      };
+    },
+  });
+}
+
+export async function chooseStudentTeam({ room, user, payload }) {
+  await updateTeamState({
+    room,
+    update: async (teamState, get) => {
+      const gameState = await get("gameState");
+      assertStudentCanChooseTeam(teamState, gameState?.status ?? "lobby");
+      return assignStudent(teamState, user.userId, payload.teamId);
+    },
+  });
+}
 
 export async function startGame({ room, user }) {
   const gameId = await room.ctx.storage.get("gameId");
@@ -9,6 +126,9 @@ export async function startGame({ room, user }) {
   }
   if (gameState?.status === "game_over") {
     throw new Error("The game is over");
+  }
+  if ((gameState?.status ?? "lobby") !== "lobby") {
+    throw new Error("The game cannot be started from its current state");
   }
 
   const { timeRoundSeconds, totalRounds } = await getCurrentGameForTeacher(
@@ -26,7 +146,7 @@ export async function startGame({ room, user }) {
     endsAt,
   };
 
-  await room.ctx.storage.put("gameState", nextState);
+  await startGameState({ room, gameState: nextState });
   await room.ctx.storage.setAlarm(endsAt);
   room.broadcast(roundStartedMessage(nextState, serverNow));
 }
@@ -44,6 +164,9 @@ export async function endRound({ room }) {
   if (gameState.currentRound >= gameState.totalRounds) {
     const finishedState = { ...gameState, status: "game_over" };
     await room.ctx.storage.put("gameState", finishedState);
+    // Persist only the end of the game to D1 (not every state change): the
+    // join code stops working and the cron won't have to close it.
+    await closeGameRoom(room.env, await room.ctx.storage.get("gameId"));
     room.broadcast({
       type: "game_over",
       currentRound: finishedState.currentRound,
@@ -64,6 +187,13 @@ export async function endRound({ room }) {
 
 export async function studentAction({ room, user, payload }) {
   room.broadcast({ type: "action", by: user.name, payload });
+}
+
+export async function updatePremise({ room, payload }) {
+  const gameId = await room.ctx.storage.get("projectGameId");
+  if (!Number.isInteger(gameId)) throw new Error("Project premises are unavailable");
+  await updateGamePremise(room.env.DB, { gameId, ...payload });
+  room.broadcast({ type: "premise_updated", path: payload.path, index: payload.index, value: payload.value });
 }
 
 function roundStartedMessage(gameState, serverNow) {

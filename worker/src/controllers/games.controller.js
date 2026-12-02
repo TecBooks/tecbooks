@@ -1,5 +1,6 @@
 import authenticate, { resolveGameIdentity } from "../utils/authenticate";
 import { createGameSessionToken } from "../utils/game-session-token";
+import { rejectWebSocket, WS_CLOSE } from "../utils/ws-close-codes";
 import {
   createGameRoom,
   findActiveGameRoom,
@@ -19,7 +20,15 @@ export async function createGame(c) {
   const { name, numTeams, timePerRound, selectedTags } = await c.req.json();
 
   // Validación básica
-  if (!name || !Array.isArray(selectedTags) || selectedTags.length === 0) {
+  if (
+    !name ||
+    !Number.isInteger(numTeams) ||
+    numTeams < 2 ||
+    !Number.isInteger(timePerRound) ||
+    timePerRound < 10 ||
+    !Array.isArray(selectedTags) ||
+    selectedTags.length !== 1
+  ) {
     return c.json({ error: "Invalid payload" }, 400);
   }
 
@@ -31,7 +40,12 @@ export async function createGame(c) {
 
   // Verificar que todos existan
   const placeholders = projectIds.map(() => "?").join(",");
-  const { results } = await validateProjects(c, placeholders, projectIds);
+  const { results } = await validateProjects(
+    c,
+    placeholders,
+    projectIds,
+    userId,
+  );
 
   if (results[0].n !== projectIds.length) {
     return c.json({ error: "Some projects do not exist" }, 400);
@@ -81,7 +95,10 @@ export async function getGameRoom(c) {
     );
   }
 
-  return c.json({ code: room.code });
+  return c.json({
+    code: room.code,
+    projectSelection: toProjectSelection(room),
+  });
 }
 
 export async function joinGameRoom(c) {
@@ -99,18 +116,38 @@ export async function joinGameRoom(c) {
   }
 
   const body = await c.req.json();
+  const hasDisplayName = body?.displayName !== undefined;
+  const displayName =
+    typeof body?.displayName === "string" ? body.displayName.trim() : null;
   if (
     !body ||
     typeof body !== "object" ||
     Array.isArray(body) ||
-    (body.sessionToken != null && typeof body.sessionToken !== "string")
+    (body.sessionToken != null && typeof body.sessionToken !== "string") ||
+    (hasDisplayName &&
+      (typeof body.displayName !== "string" ||
+        displayName.length === 0 ||
+        displayName.length > 60))
   ) {
-    return c.json({ error: "Invalid session token" }, 400);
+    return c.json({ error: "Invalid session or display name" }, 400);
   }
 
   const previousToken = body.sessionToken;
   const previousIdentity = await resolveGameIdentity(c, previousToken, room);
   if (previousIdentity) {
+    if (
+      previousIdentity.role === "student" &&
+      displayName &&
+      previousIdentity.name !== displayName
+    ) {
+      const sessionToken = await createGameSessionToken(c.env.JWT_SECRET, {
+        code,
+        role: "student",
+        subject: previousIdentity.id,
+        name: displayName,
+      });
+      return c.json({ code, sessionToken });
+    }
     return c.json({ code, sessionToken: previousToken });
   }
 
@@ -118,7 +155,7 @@ export async function joinGameRoom(c) {
     code,
     role: "student",
     subject: crypto.randomUUID(),
-    name: "Player",
+    name: displayName ?? "Player",
   });
 
   return c.json({ code, sessionToken }, 201);
@@ -157,17 +194,11 @@ export async function connectCode(c) {
 
   const room = await findActiveGameRoom(c.env.DB, c.req.param("code"));
   if (!room) {
-    return c.json(
-      {
-        error:
-          "Sorry, the game room you are looking for does not exists or has been cloesd",
-      },
-      404,
-    );
+    return rejectWebSocket(WS_CLOSE.ROOM_NOT_FOUND, "Room not found or closed");
   }
 
   const identity = await authenticate(c, room);
-  if (!identity) return c.text("Unauthorized", 401);
+  if (!identity) return rejectWebSocket(WS_CLOSE.UNAUTHORIZED, "Unauthorized");
 
   const stub = c.env.GAME_ROOM.get(
     c.env.GAME_ROOM.idFromName(`games-${room.game_id}`),
@@ -178,8 +209,25 @@ export async function connectCode(c) {
   headers.set("X-User-Id", String(identity.id));
   headers.set("X-Name", identity.name);
   headers.set("X-Game-Id", String(room.game_id));
+  headers.set("X-Num-Teams", String(room.n_teams));
+  headers.set("X-Program-Id", String(room.program_id ?? ""));
+  headers.set("X-Project-Id", String(room.project_id ?? ""));
+  headers.set("X-Project-Game-Id", String(room.project_game_id ?? ""));
+  headers.set("X-Program-Name", encodeURIComponent(room.program_name ?? ""));
+  headers.set("X-Project-Name", encodeURIComponent(room.project_name ?? ""));
 
   return stub.fetch(new Request(c.req.raw, { headers }));
+}
+
+function toProjectSelection(room) {
+  if (!room.project_id || !room.program_id || !room.project_game_id) return null;
+  return {
+    programId: room.program_id,
+    programName: room.program_name,
+    projectId: room.project_id,
+    projectName: room.project_name,
+    gameId: room.project_game_id,
+  };
 }
 
 async function getRoom(c) {
