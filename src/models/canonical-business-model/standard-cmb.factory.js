@@ -1,9 +1,9 @@
 
 
-COUNTRIES = []
-BOM_UNITS=  []
-CURRENCIES = []
-ASSET_CLASSES = [
+export const COUNTRIES = []
+export const BOM_UNITS = []
+export const CURRENCIES = []
+export const ASSET_CLASSES = [
     "Vehicles",
     "Machinery and equipment",
     "Computer equipment",
@@ -12,12 +12,12 @@ ASSET_CLASSES = [
     "Buildings and construction",
     "Software and licenses (amortization)",
 ]
-INSTALLED_CAPACITY_CATEGORIES = [
+export const INSTALLED_CAPACITY_CATEGORIES = [
     "Physical",
     "Operation",
     "Capacity",
 ]
-EXPENSE_CATEGORIES = [
+export const EXPENSE_CATEGORIES = [
     "Utilities",
     "Property",
     "Administrative expenses",
@@ -27,7 +27,7 @@ EXPENSE_CATEGORIES = [
     "Other",
 ]
 
-function buildEmptyCanonicalBusinessModel() {
+export function buildEmptyCanonicalBusinessModel() {
     return {
         metadata: {
             standard_version: "",
@@ -95,6 +95,8 @@ function buildEmptyCanonicalBusinessModel() {
 
         demand: {
             seasonality: [0.00],
+            // Year-1 volumes from Monthly seasonality. One series for the workbook, not per product.
+            monthly_sales: [0],
             historical_sales: [
                 {
                     key: "",
@@ -103,23 +105,29 @@ function buildEmptyCanonicalBusinessModel() {
                     volume: 0.00
                 },
             ],
-            other_income: [
-                {
-                    key: "",
-                    name: "",
-                    item: "",
-                    amount: [0.00],
-                },
-            ],
-            // idk where else to put this for now:
-            // i don't even understand it rlly
-            direct_cost_params: [
-                {
-                    value: 0.00,
-                    unit: "",
-                },
-            ]
         },
+
+        // Income that is not volume × price.
+        other_income: [
+            {
+                key: "",
+                item: "",
+                category: "",
+                unit: "",
+                amount: [0.00],
+            },
+        ],
+
+        // Named scalars from Bill of Materials › Direct cost parameters.
+        // A value that is only the sum of component costs is not stored.
+        direct_cost_params: [
+            {
+                key: "",
+                name: "",
+                value: 0.00,
+                unit: "",
+            },
+        ],
 
         products_and_services: [
             {

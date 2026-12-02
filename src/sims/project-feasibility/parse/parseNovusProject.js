@@ -15,7 +15,7 @@ import {
   readServicios,
 } from './sheets.js'
 import { isStandardWorkbook, readStandardWorkbook } from './standard/readStandardWorkbook.js'
-import { projectFromStandard } from './standard/projectFromStandard.js'
+import { buildStandardProject } from './standard/buildStandardProject.js'
 
 const logger = new Logger('ParseNovusProject')
 
@@ -49,7 +49,7 @@ function finishProject(project, fileName) {
 
 /**
  * Parse one project workbook. Standard 1.0 files (General + PREMISES + Dictionary)
- * take the table reader. Every other workbook stays on the InputNovus sheet readers.
+ * become the standard CBM. Every other workbook stays on the InputNovus sheet readers.
  * @param {ArrayBuffer | Uint8Array | object} input
  * @param {{ fileName?: string }} [options]
  */
@@ -57,10 +57,12 @@ export function parseNovusProject(input, { fileName } = {}) {
   logger.info('parsing workbook', { fileName })
   const workbook = readWorkbook(input)
   if (isStandardWorkbook(workbook)) {
-    const project = createProjectClass({ fileName })
-    project.metadata.source = 'tecbooks-standard-1.0'
-    projectFromStandard(project, readStandardWorkbook(workbook))
-    return finishProject(project, fileName)
+    const project = buildStandardProject(readStandardWorkbook(workbook))
+    logger.debug('standard workbook parsed', { fileName })
+    return {
+      project,
+      validation: { valid: true, errors: [], warnings: [] },
+    }
   }
 
   const missing = REQUIRED_SHEETS.filter((name) => !workbook.Sheets[name])

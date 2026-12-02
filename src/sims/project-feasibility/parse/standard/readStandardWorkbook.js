@@ -2,10 +2,22 @@ import * as XLSX from 'xlsx'
 import { normalizeLabel } from '../cells.js'
 import { STANDARD_SHEETS, tableStorageKey } from './keyMap.js'
 
-function sheetRows(workbook, sheetName) {
+function sheetGrid(workbook, sheetName) {
   const sheet = workbook.Sheets[sheetName]
-  if (!sheet) return []
-  return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: undefined, raw: true })
+  if (!sheet?.['!ref']) return []
+  const range = XLSX.utils.decode_range(sheet['!ref'])
+  const rows = []
+  for (let r = range.s.r; r <= range.e.r; r += 1) {
+    const values = []
+    const formulas = []
+    for (let c = 0; c <= range.e.c; c += 1) {
+      const cell = sheet[XLSX.utils.encode_cell({ r, c })]
+      values[c] = cell?.v
+      formulas[c] = cell?.f
+    }
+    rows.push({ values, formulas })
+  }
+  return rows
 }
 
 export function isStandardWorkbook(workbook) {
@@ -30,7 +42,7 @@ function inferType(columns) {
 
 function dictionaryTypes(workbook) {
   const types = new Map()
-  const rows = sheetRows(workbook, 'Dictionary')
+  const rows = sheetGrid(workbook, 'Dictionary').map((row) => row.values)
   let header = null
   for (const row of rows) {
     const label = normalizeLabel(row?.[0])
@@ -53,13 +65,14 @@ function dictionaryTypes(workbook) {
 
 function cellsFrom(header, row) {
   const cells = {}
+  const formulas = {}
   header.forEach((column, index) => {
     if (!column) return
-    const value = row?.[index]
-    if (value === undefined || value === null || value === '') return
-    cells[column] = value
+    const value = row.values?.[index]
+    if (value !== undefined && value !== null && value !== '') cells[column] = value
+    if (row.formulas?.[index]) formulas[column] = row.formulas[index]
   })
-  return cells
+  return { cells, formulas }
 }
 
 function tablesOnSheet(sheetName, rows, typeByTitle) {
@@ -84,11 +97,11 @@ function tablesOnSheet(sheetName, rows, typeByTitle) {
   }
 
   for (const row of rows) {
-    const label = row?.[0]
+    const label = row.values?.[0]
     const normalized = normalizeLabel(label)
     if (normalized === 'table') {
       commit()
-      current = { title: String(row?.[1] ?? '').trim(), header: null, rows: [] }
+      current = { title: String(row.values?.[1] ?? '').trim(), header: null, rows: [] }
       continue
     }
     if (!current) continue
@@ -97,11 +110,11 @@ function tablesOnSheet(sheetName, rows, typeByTitle) {
       continue
     }
     if (!current.header) {
-      if (normalized === 'key') current.header = headerLabels(row)
+      if (normalized === 'key') current.header = headerLabels(row.values)
       else current = null
       continue
     }
-    current.rows.push({ key: String(label).trim(), cells: cellsFrom(current.header, row) })
+    current.rows.push({ key: String(label).trim(), ...cellsFrom(current.header, row) })
   }
   commit()
   return tables
@@ -111,12 +124,13 @@ function tablesOnSheet(sheetName, rows, typeByTitle) {
  * Read every TABLE in a TECBooks Standard 1.0 workbook.
  * Dictionary supplies the table type by title. Its sheet column is ignored:
  * some files label PREMISES as "Assumptions".
+ * Each row keeps the Excel formula of a cell when the file stored one.
  */
 export function readStandardWorkbook(workbook) {
   const typeByTitle = dictionaryTypes(workbook)
   const tables = {}
   for (const sheetName of workbook.SheetNames ?? []) {
-    for (const table of tablesOnSheet(sheetName, sheetRows(workbook, sheetName), typeByTitle)) {
+    for (const table of tablesOnSheet(sheetName, sheetGrid(workbook, sheetName), typeByTitle)) {
       tables[tableStorageKey(table.sheet, table.title)] = table
     }
   }

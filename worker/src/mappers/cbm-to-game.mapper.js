@@ -175,7 +175,23 @@ function mapAssets(cbm) {
   return assets;
 }
 
+// The standard CBM is not a Novus workbook. Its services array would otherwise
+// be written as zero-cost expenses, and its employees object is not a list.
+function novusModel(cbm) {
+  if (!cbm?.general || !Array.isArray(cbm?.products_and_services)) return cbm
+  return {
+    ...cbm,
+    metadata: {
+      ...(cbm.metadata ?? {}),
+      name: cbm.general.company_name || cbm.metadata?.name,
+    },
+    services: [],
+    employees: [],
+  }
+}
+
 export function mapCbmToGamePlan(cbm, fallbackName) {
+  cbm = novusModel(cbm)
   const years = timelineYears(cbm);
   const premises = cbm?.premises ?? {};
   const line = cbm?.capacity?.line ?? {};

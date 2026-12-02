@@ -6,7 +6,9 @@ const logger = new Logger("ComputeSales");
 
 function computeSales(project) {
   const { production } = cbmToCostTableInputs(project);
+  console.log("Production: ", production)
   const { costRawMaterials } = computeProductionCosts(project);
+  console.log("Cost Raw Materials: ", costRawMaterials)
 
   const saleIncome = Object.entries(production.purchaseOrders).reduce(
     (acc, [key, value]) => {

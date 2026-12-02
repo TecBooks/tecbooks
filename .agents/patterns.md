@@ -51,7 +51,7 @@ Upload is multipart: `name`, `projects` (JSON, CBM **without** `derivedBase`), `
 
 ## Excel dialects
 
-Upload parsing stays in `parseNovusProject`. A workbook with sheets `General`, `PREMISES`, and `Dictionary` is TECBooks Standard 1.0 (`parse/standard/`). Every table is kept on `project.standard`. Keys that match an existing CBM field are copied onto that field. InputNovus workbooks keep the `sheets.js` readers and do not grow a `standard` key. The original dashboard calculators stay on the original CBM. `ProjectDashboard` calls `isStandardProject` once, after the CBM has loaded: a CBM with `general` and `products_and_services` renders `src/components/sims/program/standard/`, and those components import `src/sims/project-feasibility/standard/calculations.js`.
+Upload parsing stays in `parseNovusProject`. A workbook with sheets `General`, `PREMISES`, and `Dictionary` is TECBooks Standard 1.0. `buildStandardProject` reads the base sheets into the standard CBM (`general`, `products_and_services`, and the rest of `standard-cmb.factory.js`). Industry and Operaciones are not read. InputNovus workbooks keep the `sheets.js` readers. The original dashboard calculators stay on the original CBM. `ProjectDashboard` calls `isStandardProject` once, after the CBM has loaded: a CBM with `general` and `products_and_services` renders `src/components/sims/program/standard/`, and those components import `src/sims/project-feasibility/standard/calculations.js`.
 
 ## Client folders
 

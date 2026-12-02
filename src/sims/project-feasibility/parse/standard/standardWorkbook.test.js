@@ -37,69 +37,89 @@ describe('InputNovus upload is unchanged', () => {
   })
 })
 
-describe('Standard 1.0 capture', () => {
-  it('reads Agribusiness into the existing slots and leaves hectare tasks out of machines', () => {
-    const { project, validation } = parse('work/templates/Template__Agribusiness.xlsx')
+describe('Standard 1.0 reads into the standard CBM', () => {
+  const transformative = parse('work/templates/ProcesosTransformativos_Estandarizado.xlsx').project
+  const realEstate = parse('work/templates/Template_Financiero_RealEstate_Estandarizado.xlsx').project
+  const humanCapital = parse('work/templates/Template_TECBooks_Human_Capital_EN (1).xlsx').project
 
-    expect(project.metadata.source).toBe('tecbooks-standard-1.0')
-    expect(project.metadata.businessFamily).toBe('Agribusiness')
-    expect(project.metadata.name).toContain('Hass avocado')
-    expect(project.bom.productName).toBe('Hass avocado')
-    expect(project.bom.salePrice).toBe(28000)
-    expect(project.premises.fxClose[0]).toBe(18)
-    expect(project.demand.monthShares[0]).toBe(0.12)
-    expect(project.demand.yearlyTotals).toContainEqual({ year: 2025, total: 2418 })
-    expect(project.demand.yearZeroYear).toBe(2025)
-    expect(project.demand.yearZeroTotal).toBe(2418)
-    expect(project.bom.parts[0]).toMatchObject({ id: 'bom_fe001', quantity: 1 })
-    expect(project.bom.parts[0].cost).toBeCloseTo(463.192721257237, 6)
-    expect(project.capacity.machines).toEqual([])
-    expect(project.capacity.line.secondsPerUnit.every((value) => value === undefined)).toBe(true)
-    expect(project.standard.tables['Industry / Orchard parameters']).toBeTruthy()
-    expect(project.standard.unmappedKeys).toContain('mature_hectares')
-    expect(project.standard.unmappedKeys).toContain('task_pruning')
-    expect(project.assets.byCategory['Machinery and equipment']?.length).toBeGreaterThan(0)
-
-    const operator = project.derivedBase.employees.find((employee) => employee.name.startsWith('Field worker'))
-    expect(operator.category).toBe('direct')
-    expect(operator.quantity).toBe(47)
-
-    expect(validation.errors).toEqual([])
-    const { production } = cbmToCostTableInputs(project)
-    expect(production.purchaseOrders[2025]).toBe(2418)
-    expect(() => computeFixedAssetsByCategory(project, HORIZON_YEARS)).not.toThrow()
+  it('keeps the original CBM fields off the standard project', () => {
+    expect(transformative.standard).toBeUndefined()
+    expect(transformative.derivedBase).toBeUndefined()
+    expect(transformative.bom).toBeUndefined()
+    expect(transformative.general.business_family).toBe('Transformative Processes')
+    expect(transformative.general.initial_cash_balance).toBe(1000000)
+    expect(transformative.metadata.standard_version).toBeTruthy()
   })
 
-  it('maps a manufactured process to a machine and ignores a plant that has none', () => {
-    const transformative = parse('work/templates/ProcesosTransformativos_Estandarizado.xlsx').project
-    const machine = transformative.capacity.machines.find((item) => item.code === 'op_001')
-    expect(machine).toMatchObject({ processSeconds: 60, operators: 6, cycleTime: 10 })
-    expect(() => cbmToCostTableInputs(transformative)).not.toThrow()
-    expect(() => computeFixedAssetsByCategory(transformative, HORIZON_YEARS)).not.toThrow()
+  it('reads transformative products, payroll inputs, and the loan', () => {
+    const product = transformative.products_and_services[0]
+    expect(product.key).toBe('military_drone')
+    expect(product.sales_volume.volume_by_unit[0]).toBe(16000)
+    expect(product.sales_price.price_by_unit[0]).toBe(7700)
+    expect(product.bom.length).toBeGreaterThan(1)
+    expect(product.bom[0].cost).toEqual(expect.any(Number))
+    expect(product.bom[0].cost_per_unit).toBeUndefined()
 
-    const realEstate = parse('work/templates/Template_Financiero_RealEstate_Estandarizado.xlsx').project
-    expect(realEstate.capacity.machines).toEqual([])
-    expect(() => cbmToCostTableInputs(realEstate)).not.toThrow()
-    expect(() => computeFixedAssetsByCategory(realEstate, HORIZON_YEARS)).not.toThrow()
+    expect(transformative.demand.monthly_sales[9]).toBe(2000)
+    expect(transformative.demand.monthly_sales[10]).toBe(6000)
+    expect(transformative.demand.monthly_sales[11]).toBe(8000)
+    expect(transformative.demand.seasonality).toHaveLength(12)
 
-    const manufacturing = parse('work/templates/TECBooks_Manufacturing_Standard_EN_v1.0.xlsx').project
-    expect(manufacturing.capacity.machines).toEqual([])
-    expect(manufacturing.capacity.line.secondsPerUnit.every((value) => value === undefined)).toBe(true)
-    expect(manufacturing.standard.unmappedKeys).toContain('units_per_hour')
-    expect(() => cbmToCostTableInputs(manufacturing)).not.toThrow()
-    expect(() => computeFixedAssetsByCategory(manufacturing, HORIZON_YEARS)).not.toThrow()
+    const plate = transformative.capacity.processes.find((row) => row.key === 'op_001')
+    expect(plate).toMatchObject({ process_time: 60, operators: 6 })
+    expect(plate.cycle_time).toBeUndefined()
+    expect(plate.efficiency[0]).toBeCloseTo(0.0952380952380952, 8)
+
+    const operator = transformative.employees.positions.find((row) => row.key === 'production_operator')
+    expect(operator.base_salary).toBe(12000)
+    expect(operator.christmas_bonus).toBeCloseTo(3.461532, 5)
+    expect(operator.total_monthly_cost).toBeUndefined()
+    const headcount = transformative.employees.headcounts.find((row) => row.key === 'headcount_production_operator')
+    expect(headcount.amount[0]).toBe(23)
+
+    expect(transformative.direct_cost_params).toEqual([])
+    expect(transformative.other_income).toEqual([])
+    expect(transformative.financing.loans[0]).toMatchObject({
+      percent_invested: 1,
+      base_rate: '',
+      fixed_rate: 0.16,
+      term: 60,
+      principal_grace_period: 0,
+      fixed_amount: 0,
+    })
   })
 
-  it('opens human capital on the existing calculators with an empty factory', () => {
-    const { project, validation } = parse('work/templates/Template_TECBooks_Human_Capital_EN (1).xlsx')
-    expect(project.capacity.machines).toEqual([])
-    expect(validation.errors).toContain('BOM must have at least one part')
-    expect(validation.errors.some((error) => error.includes('Laboratory'))).toBe(false)
-    expect(project.bom.productName).toBe('High school')
-    expect(project.bom.salePrice).toBe(133000)
-    expect(project.demand.yearZeroYear).toBe(2026)
-    const { production } = cbmToCostTableInputs(project)
-    expect(production.purchaseOrders[2026]).toBeCloseTo(1403.33333333333, 4)
-    expect(() => computeFixedAssetsByCategory(project, HORIZON_YEARS)).not.toThrow()
+  it('keeps the real-estate budget that comes from Industry and drops the bill-of-materials sum', () => {
+    expect(realEstate.direct_cost_params).toEqual([
+      expect.objectContaining({
+        key: 'total_works_budget',
+        value: 436990000,
+        unit: 'pesos',
+      }),
+    ])
+    expect(realEstate.direct_cost_params.some((row) => row.key === 'development_cost_per_saleable_m2')).toBe(false)
+    expect(realEstate.financing.loans[0]).toMatchObject({
+      base_rate: 'central_bank_policy_rate',
+      percent_invested: 0.5,
+      term: 120,
+      principal_grace_period: 36,
+    })
+    expect(realEstate.products_and_services.length).toBeGreaterThan(1)
+  })
+
+  it('reads human-capital other income and enrollment as the volume series', () => {
+    expect(humanCapital.other_income).toHaveLength(4)
+    expect(humanCapital.other_income[0]).toMatchObject({
+      key: 'continuing_education_and_certificate_programs',
+      category: 'Other income',
+      unit: 'pesos per year',
+    })
+    expect(humanCapital.other_income[0].amount[0]).toBe(60000000)
+    expect(humanCapital.direct_cost_params).toEqual([])
+
+    const school = humanCapital.products_and_services.find((row) => row.key === 'high_school')
+    expect(school.sales_volume.key).toBe('enrollment_high_school')
+    expect(school.sales_volume.volume_by_unit[0]).toBeCloseTo(1403.33333333333, 4)
+    expect(school.sales_price.price_by_unit[0]).toBe(133000)
   })
 })
