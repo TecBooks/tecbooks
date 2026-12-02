@@ -6,6 +6,7 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
+import RequireAuth from "@/sims/project-feasibility/pages/RequireAuth.jsx";
 import React from "react";
 import RotateMessage from "./components/global/RotateMessage";
 import HomePage from "./pages/HomePage";
@@ -36,7 +37,8 @@ const queryClient = new QueryClient({
         if (isSessionInvalidError(error)) return false;
         return failureCount < 3;
       },
-      refetchOnWindowFocus: (query) => !isSessionInvalidError(query.state.error),
+      refetchOnWindowFocus: (query) =>
+        !isSessionInvalidError(query.state.error),
     },
   },
 });
@@ -55,42 +57,43 @@ function App() {
               <div className="App blue-to-white">
                 <RotateMessage />
                 <Routes>
-                  <Route path="/" element={<Navigate to="/home" />} />
-                  <Route path="/home" element={<HomePage />} />
-
-                  <Route path="/dashboard/*" element={<Dashboard />} />
-
-                  <Route
-                    path="/modules/templates"
-                    element={<TemplateSelector />}
-                  />
-                  <Route
-                    path="/modules/templates/upload"
-                    element={<TemplateUpload />}
-                  />
-                  <Route
-                    path="/modules/custom-excel"
-                    element={<CustomExcelBuilder />}
-                  />
-
-                  <Route path="/mxrep/*" element={<MxRepRouter />} />
-
-                  <Route path="/sims" element={<Outlet />}>
-                    <Route
-                      path="project-evaluation"
-                      element={<Investments />}
-                    />
-                    <Route path="forecasting" element={<Forecasts />} />
-                    <Route
-                      path="project-feasibility/*"
-                      element={<ProjectFeasibility />}
-                    />
-                  </Route>
-
                   <Route path="/login" element={<Login />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route element={<RequireAuth />}>
+                    <Route path="/" element={<Navigate to="/home" />} />
+                    <Route path="/home" element={<HomePage />} />
 
-                  <Route path="/faq" element={<FAQ />} />
+                    <Route path="/dashboard/*" element={<Dashboard />} />
+
+                    <Route
+                      path="/modules/templates"
+                      element={<TemplateSelector />}
+                    />
+                    <Route
+                      path="/modules/templates/upload"
+                      element={<TemplateUpload />}
+                    />
+                    <Route
+                      path="/modules/custom-excel"
+                      element={<CustomExcelBuilder />}
+                    />
+
+                    <Route path="/mxrep/*" element={<MxRepRouter />} />
+
+                    <Route path="/sims" element={<Outlet />}>
+                      <Route
+                        path="project-evaluation"
+                        element={<Investments />}
+                      />
+                      <Route path="forecasting" element={<Forecasts />} />
+                      <Route
+                        path="project-feasibility/*"
+                        element={<ProjectFeasibility />}
+                      />
+                    </Route>
+
+                    <Route path="/faq" element={<FAQ />} />
+                  </Route>
                 </Routes>
               </div>
             </NavigationProvider>

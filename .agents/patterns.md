@@ -12,7 +12,7 @@ Copy `worker/src/routes/programs.route.js` and `auth`. Pages and React component
 
 ## Identity and storage
 
-- Session cookie is the auth source of truth: httpOnly JWT `session`, 7 days. `localStorage.tecbooks_user` is display-only and must not keep the UI “logged in” after the cookie dies.
+- Session cookie is the auth source of truth: httpOnly, random opaque `session` token stored as a SHA-256 hash in D1, 7 days. The browser restores the current user from `GET /api/auth/session`; local storage must not keep the UI “logged in” after the cookie expires or is revoked.
 - Worker session failures: `401 { "error": "session_invalid" }` from `session.middleware` only. Login 401s use other codes (`form_identifier_not_found`, `form_password_incorrect`).
 - Client: shared axios lives in `src/utils/worker.util.js`. Its interceptor calls `logout` on `session_invalid` only — never on status 401 alone. TanStack skips retry/refetch for that code.
 

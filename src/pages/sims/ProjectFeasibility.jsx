@@ -1,7 +1,7 @@
 import React from "react";
 import { Box } from "@mui/material";
 import GenericHeader from "@/components/global/GenericHeader";
-import RequireAuth from "@/sims/project-feasibility/pages/RequireAuth.jsx";
+
 import ProgramsPortal from "@/sims/project-feasibility/pages/ProgramsPortal.jsx";
 import ProgramsWorkspace from "@/sims/project-feasibility/pages/ProgramsWorkspace.jsx";
 import ProjectDashboard from "@/sims/project-feasibility/pages/ProjectDashboard.jsx";
@@ -37,56 +37,56 @@ function ProjectFeasibility() {
         <Routes>
           <Route index element={<Navigate to="programs" replace />} />
 
-          <Route element={<RequireAuth />}>
-            <Route element={<ProgramsWorkspace />}>
-              <Route path="programs" element={<ProgramsPortal />} />
-              <Route path="game/:code" element={<GameLobby />} />
-
-              <Route
-                path="programs/:programId/:projectId"
-                element={<ProjectDashboard />}
-              />
-
-              <Route path="programs/join-game" element={<JoinLobby />} />
-              <Route path="programs/create-game" element={<CreateGame />} />
-            </Route>
+          {/* <Route element={<RequireAuth />}> */}
+          <Route element={<ProgramsWorkspace />}>
+            <Route path="programs" element={<ProgramsPortal />} />
+            <Route path="game/:code" element={<GameLobby />} />
 
             <Route
-              path="programs/new"
-              element={
-                <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                  <StagingProvider>
-                    <NewProgram />
-                  </StagingProvider>
-                </Box>
-              }
+              path="programs/:programId/:projectId"
+              element={<ProjectDashboard />}
             />
 
-            <Route
-              path="programs/create-game"
-              element={
-                <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                  <CreateGame />
-                </Box>
-              }
-            />
-            <Route
-              path="programs/join-game"
-              element={
-                <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                  <JoinLobby />
-                </Box>
-              }
-            />
-            <Route
-              path="game/:code"
-              element={
-                <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                  <GameLobby />
-                </Box>
-              }
-            />
+            <Route path="programs/join-game" element={<JoinLobby />} />
+            <Route path="programs/create-game" element={<CreateGame />} />
           </Route>
+
+          <Route
+            path="programs/new"
+            element={
+              <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <StagingProvider>
+                  <NewProgram />
+                </StagingProvider>
+              </Box>
+            }
+          />
+
+          <Route
+            path="programs/create-game"
+            element={
+              <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <CreateGame />
+              </Box>
+            }
+          />
+          <Route
+            path="programs/join-game"
+            element={
+              <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <JoinLobby />
+              </Box>
+            }
+          />
+          <Route
+            path="game/:code"
+            element={
+              <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <GameLobby />
+              </Box>
+            }
+          />
+          {/* </Route> */}
         </Routes>
       </Box>
     </Box>
