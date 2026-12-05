@@ -222,11 +222,19 @@ export async function insertAssetsForTeam(database, teamId, assets) {
   for (const asset of assets) {
     const row = await database
       .prepare(
-        `INSERT INTO assets (name, category, maintenance_cost)
-         VALUES (?, ?, ?)
+        `INSERT INTO assets (
+          name, category, maintenance_cost, process_seconds, cycle_time, needed_operators
+        ) VALUES (?, ?, ?, ?, ?, ?)
          RETURNING id`
       )
-      .bind(asset.name, asset.category, asset.unitPrice)
+      .bind(
+        asset.name,
+        asset.category,
+        asset.unitPrice,
+        asset.processSeconds ?? null,
+        asset.cycleTime ?? null,
+        asset.neededOperators ?? null
+      )
       .first();
 
     const yearly = (asset.acquisitionByYear ?? [])

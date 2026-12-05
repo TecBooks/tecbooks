@@ -9,6 +9,14 @@ import {
   getTeamState,
 } from "../services/team-assignment.service.js";
 import { updateGamePremise } from "../services/premises.service.js";
+import {
+  getMachineSecondsPerUnit,
+  MAX_PRODUCTION_LINES,
+  validateProductionLineUpdate,
+} from "../config/production-lines.config.js";
+import {
+  getProductionTeam,
+} from "../services/production-lines.service.js";
 
 export async function broadcastPresence({ room, exclude }) {
   const teamState = await getTeamState(room.ctx.storage);
@@ -194,6 +202,117 @@ export async function updatePremise({ room, payload }) {
   if (!Number.isInteger(gameId)) throw new Error("Project premises are unavailable");
   await updateGamePremise(room.env.DB, { gameId, ...payload });
   room.broadcast({ type: "premise_updated", path: payload.path, index: payload.index, value: payload.value });
+}
+
+export async function buyProductionLine({ room, user, payload }) {
+  const { teamId, state } = await updateProductionTeam({
+    room,
+    user,
+    update: (team, productionState) => {
+      const lineId = Number(payload.lineId);
+      if (!Number.isInteger(lineId) || lineId < 2 || lineId > MAX_PRODUCTION_LINES) {
+        throw new Error("Choose a valid production line");
+      }
+      const nextLockedLine = team.lines.find((line) => !line.open);
+      if (!nextLockedLine || nextLockedLine.id !== lineId) {
+        throw new Error("Production lines must be opened in order");
+      }
+      const machine = productionState.machines.find(
+        (candidate) => candidate.id === Number(payload.machineId),
+      );
+      if (!machine || !Number.isFinite(machine.purchaseCost) || machine.purchaseCost <= 0) {
+        throw new Error("Choose a machine with a valid purchase cost");
+      }
+      if (team.balance < machine.purchaseCost) {
+        throw new Error("The team does not have enough money to buy this machine");
+      }
+
+      const line = {
+        ...nextLockedLine,
+        open: true,
+        machineId: machine.id,
+        machineName: machine.name,
+        machinePurchaseCost: machine.purchaseCost,
+        secondsPerUnit: getMachineSecondsPerUnit(machine),
+      };
+      return {
+        ...team,
+        balance: team.balance - machine.purchaseCost,
+        lines: team.lines.map((current) =>
+          current.id === line.id ? line : current,
+        ),
+      };
+    },
+  });
+  publishProductionTeam({ room, state, teamId });
+}
+
+export async function updateProductionLine({ room, user, payload }) {
+  const { teamId, state } = await updateProductionTeam({
+    room,
+    user,
+    update: (team) => {
+      const lineId = Number(payload.lineId);
+      const line = team.lines.find((current) => current.id === lineId);
+      if (!line || !line.open) throw new Error("This production line is not open");
+      const updatedLine = validateProductionLineUpdate(
+        line,
+        payload.field,
+        payload.value,
+      );
+      return {
+        ...team,
+        lines: team.lines.map((current) =>
+          current.id === lineId ? updatedLine : current,
+        ),
+      };
+    },
+  });
+  publishProductionTeam({ room, state, teamId });
+}
+
+async function updateProductionTeam({ room, user, update }) {
+  if (user.role !== "student") {
+    throw new Error("Only students can change their team's production");
+  }
+  const teamId = user.teamId;
+  if (!teamId) throw new Error("Join a team before managing its production");
+
+  const state = await room.ctx.storage.transaction(async (transaction) => {
+    const gameState = await transaction.get("gameState");
+    if (gameState?.status !== "running") {
+      throw new Error("Production can only be changed after the game starts");
+    }
+
+    const current = await transaction.get("productionState");
+    if (!current?.teams?.[teamId]) throw new Error("Team production was not found");
+    const nextTeam = update(current.teams[teamId], current);
+    const next = {
+      ...current,
+      teams: { ...current.teams, [teamId]: nextTeam },
+    };
+    await transaction.put("productionState", next);
+    return next;
+  });
+  return { teamId, state };
+}
+
+function publishProductionTeam({ room, state, teamId }) {
+  const team = getProductionTeam(state, teamId);
+  const message = JSON.stringify({
+    type: "production_updated",
+    teamId,
+    team,
+  });
+  for (const ws of room.ctx.getWebSockets()) {
+    const user = ws.deserializeAttachment();
+    if (user?.role !== "teacher" && user?.teamId !== teamId) continue;
+    try {
+      ws.send(message);
+    } catch (error) {
+      console.error("Could not publish team production update", error);
+    }
+  }
 }
 
 function roundStartedMessage(gameState, serverNow) {

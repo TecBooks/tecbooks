@@ -4,6 +4,11 @@ import {
   getTeamMembers,
 } from "../services/team-assignment.service.js";
 import { getGamePremises } from "../services/premises.service.js";
+import {
+  ensureProductionState,
+  getProductionPayload,
+  loadProductionLineSetup,
+} from "../services/production-lines.service.js";
 
 export async function connectSocket(room, request) {
   const gameId = Number(request.headers.get("X-Game-Id"));
@@ -53,9 +58,6 @@ export async function connectSocket(room, request) {
     Number.isInteger(projectSelection.gameId) &&
     projectSelection.gameId > 0;
 
-  room.ctx.acceptWebSocket(server, [me.role]);
-  server.serializeAttachment(me);
-
   await room.ctx.storage.put("gameId", gameId);
   if (hasProjectSelection) {
     await room.ctx.storage.put("projectGameId", projectSelection.gameId);
@@ -63,6 +65,21 @@ export async function connectSocket(room, request) {
   const premises = hasProjectSelection
     ? await getGamePremises(room.env.DB, projectSelection.gameId)
     : null;
+  let production = null;
+  if (hasProjectSelection) {
+    const setup = await loadProductionLineSetup(
+      room.env.DB,
+      projectSelection.gameId,
+    );
+    const state = await ensureProductionState(
+      room.ctx.storage,
+      setup,
+      teamState.teams,
+    );
+    production = getProductionPayload(state, me.role, me.teamId);
+  }
+  room.ctx.acceptWebSocket(server, [me.role]);
+  server.serializeAttachment(me);
   server.send(
     JSON.stringify({
       type: "welcome",
@@ -74,6 +91,7 @@ export async function connectSocket(room, request) {
       allowTeamChanges: teamState.allowStudentChanges,
       projectSelection: hasProjectSelection ? projectSelection : null,
       premises,
+      production,
     }),
   );
   if (gameState?.status === "running") {

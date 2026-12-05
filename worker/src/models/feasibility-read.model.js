@@ -103,6 +103,9 @@ export async function listTeamAssets(database, teamId) {
          a.name,
          a.category,
          a.maintenance_cost,
+         a.process_seconds,
+         a.cycle_time,
+         a.needed_operators,
          gta.unit_price
        FROM game_team_assets gta
        JOIN assets a ON a.id = gta.asset_id

@@ -1,11 +1,21 @@
-import { Alert, Box, Tab, Tabs, Typography } from "@mui/material";
-import { useState } from "react";
+import {
+  Alert,
+  Box,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Tab,
+  Tabs,
+  Typography,
+} from "@mui/material";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { TeacherLobby } from "@/components/sims/program/game/TeacherLobby";
 import { StudentLobby } from "@/components/sims/program/game/StudentLobby";
-import ProjectDashboard from "./ProjectDashboard";
 import { PremisesEditor } from "@/components/sims/program/game/PremisesEditor";
+import ProjectDashboard from "./ProjectDashboard";
 
 export default function GameLobby() {
   const { code } = useParams();
@@ -17,6 +27,7 @@ export default function GameLobby() {
     me,
     projectSelection,
     premises,
+    productionData,
     online,
     teams,
     teamMembers,
@@ -80,9 +91,23 @@ export default function GameLobby() {
           </Typography>
         </Box>
         {me.role === "teacher" ? (
-          <TeacherRunningWorkspace projectSelection={projectSelection} premises={premises} send={send} />
+          <TeacherRunningWorkspace
+            premises={premises}
+            productionData={productionData}
+            teams={teams}
+            gameSelection={projectSelection}
+            socketError={socketError}
+            send={send}
+          />
         ) : (
-          <ProjectDashboard gameSelection={projectSelection} livePremises={premises} />
+          <ProjectDashboard
+            gameSelection={projectSelection}
+            livePremises={premises}
+            productionData={productionData}
+            productionTeamId={teamAssignments[me.userId] || me.teamId}
+            socketError={socketError}
+            send={send}
+          />
         )}
       </>
     );
@@ -135,16 +160,72 @@ export default function GameLobby() {
   );
 }
 
-function TeacherRunningWorkspace({ projectSelection, premises, send }) {
+function TeacherRunningWorkspace({
+  premises,
+  productionData,
+  teams,
+  gameSelection,
+  socketError,
+  send,
+}) {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [selectedTeamId, setSelectedTeamId] = useState("");
+
+  useEffect(() => {
+    if (!teams.some((team) => team.id === selectedTeamId)) {
+      setSelectedTeamId(teams[0]?.id ?? "");
+    }
+  }, [teams, selectedTeamId]);
+
   return (
     <Box sx={{ px: { xs: 2, md: 4 }, pb: 4 }}>
-      <Tabs value={activeTab} onChange={(_event, value) => setActiveTab(value)} sx={{ mb: 2 }}>
-        <Tab value="dashboard" label="Tablero" />
-        <Tab value="premises" label="Ajustes de partida" />
-      </Tabs>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          mb: 2,
+          flexWrap: "wrap",
+        }}
+      >
+        <Tabs
+          value={activeTab}
+          onChange={(_event, value) => setActiveTab(value)}
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          <Tab value="dashboard" label="Tablero" />
+          <Tab value="premises" label="Ajustes de partida" />
+        </Tabs>
+        {activeTab === "dashboard" && (
+          <FormControl size="small" sx={{ minWidth: 180, ml: "auto" }}>
+            <InputLabel id="production-team-label">Equipo</InputLabel>
+            <Select
+              labelId="production-team-label"
+              value={selectedTeamId}
+              label="Equipo"
+              onChange={(event) => setSelectedTeamId(event.target.value)}
+            >
+              {teams.map((team) => (
+                <MenuItem key={team.id} value={team.id}>
+                  {team.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
+      </Box>
       {activeTab === "dashboard" ? (
-        <ProjectDashboard gameSelection={projectSelection} livePremises={premises} />
+        selectedTeamId && (
+          <ProjectDashboard
+            gameSelection={gameSelection}
+            livePremises={premises}
+            productionData={productionData}
+            productionTeamId={selectedTeamId}
+            readOnly
+            send={send}
+            socketError={socketError}
+          />
+        )
       ) : (
         <PremisesEditor premisesData={premises} onUpdate={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })} />
       )}

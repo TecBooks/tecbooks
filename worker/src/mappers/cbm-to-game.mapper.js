@@ -164,6 +164,9 @@ function mapAssets(cbm) {
       category: 'machine',
       unitPrice: sumSeries(machine.acquisitionByYear),
       acquisitionByYear: machine.acquisitionByYear ?? [],
+      processSeconds: asNumber(machine.processSeconds),
+      cycleTime: asNumber(machine.cycleTime),
+      neededOperators: asNumber(machine.operators),
     });
   }
   return assets;

@@ -173,7 +173,14 @@ export function mapGameRowsToCbm({
       ),
     };
     if (asset.category === 'machine') {
-      machines.push({ ...item, description: asset.name, operators: 0 });
+      machines.push({
+        ...item,
+        description: asset.name,
+        operators: asNumber(asset.needed_operators, 0),
+        processSeconds: asNumber(asset.process_seconds),
+        cycleTime: asNumber(asset.cycle_time),
+        unitPrice: asNumber(asset.unit_price, 0),
+      });
       continue;
     }
     // byCategory keeps every category as-saved (whatever readInversion found,
