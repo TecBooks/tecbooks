@@ -28,7 +28,13 @@ import FinancialRatios from "@/components/sims/program/FinancialRatios";
 import useFeasibilityModel from "@/hooks/sims/project/useFeasibilityModel";
 import { PageTour } from "@/tours/PageTour";
 import TourButton from "@/components/global/TourButton";
-import { HORIZON_YEARS } from "../constants";
+import ExportButton from "@/components/global/ExportButton.jsx";
+import {
+  buildWorkbook,
+  collectSheets,
+  downloadWorkbook,
+} from "@/utils/sims/excelExport.js";
+import { projectYears } from "../constants";
 import {
   findProgramProject,
   projectDisplayName,
@@ -145,6 +151,18 @@ function MockStatement({ title, rows, years, blank = false }) {
   );
 }
 
+// Resolves when predicate() is true, or after timeoutMs (never throws).
+function waitUntil(predicate, timeoutMs = 15000) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const tick = () => {
+      if (predicate() || Date.now() - started > timeoutMs) resolve();
+      else setTimeout(tick, 250);
+    };
+    tick();
+  });
+}
+
 function ProjectDashboard() {
   const { programId, projectId } = useParams();
   const { programs, status } = usePrograms();
@@ -182,6 +200,33 @@ function ProjectDashboard() {
       }),
     [project?.id],
   );
+  const contentRef = React.useRef(null);
+
+  // Full project: visits every tab in turn, waits for its tables/charts to
+  // render, collects them, then restores the tab the user was on.
+  const exportFullProject = async (progress = () => {}) => {
+    const original = tab;
+    const sheets = [];
+    try {
+      for (let index = 0; index < TABS.length; index += 1) {
+        const id = TABS[index].id;
+        progress(`Reading ${TABS[index].label} (${index + 1} of ${TABS.length})…`);
+        setTab(index);
+        await waitUntil(() => {
+          const el = contentRef.current;
+          return el?.dataset.tab === id && el.querySelector("table, svg, canvas") !== null;
+        });
+        // Let charts finish their animation before they are captured.
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        sheets.push(...(await collectSheets(contentRef.current, TABS[index].label)));
+      }
+    } finally {
+      setTab(original);
+    }
+    progress("Building the Excel file…");
+    const name = `${projectDisplayName(project)}-full-project`;
+    await downloadWorkbook(await buildWorkbook(sheets), name);
+  };
 
   if (status === "loading") return null;
 
@@ -231,6 +276,15 @@ function ProjectDashboard() {
             <MenuItem value="USD">USD</MenuItem>
           </Select>
         </FormControl>
+        <ExportButton
+          getRoot={() => contentRef.current}
+          fileName={`${projectDisplayName(project)}-${activeTab.id}`}
+          label="Download Excel"
+        />
+        <ExportButton
+          onExport={exportFullProject}
+          label="Download full project"
+        />
       </Box>
 
       <Tabs
@@ -250,7 +304,7 @@ function ProjectDashboard() {
         ))}
       </Tabs>
 
-      <Box id="project-dashboard-content">
+      <Box id="project-dashboard-content" ref={contentRef} data-tab={activeTab.id}>
         <Box sx={{ mt: 2 }}>
           <Provider store={editsStore}>
             <TabContent
@@ -320,7 +374,7 @@ function TabContent({ activeTab, programId, projectId, project, currency }) {
       key={`${programId}-${projectId}-${activeTab.id}`}
       title={activeTab.label}
       rows={BALANCE_ROWS}
-      years={HORIZON_YEARS.slice(0, 4)}
+      years={projectYears(projectWithCbm?.cbm).slice(0, 4)}
     />
   );
 }

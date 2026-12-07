@@ -1,6 +1,6 @@
 import { computeAssetDepreciation, computeCumulativeInvestment } from '@/utils/dashboard/costCalculations'
 import { assetValueInYear } from '@/utils/dashboard/assetSchedule.js'
-import { mapAssetsToYears, yearMapFromSeries } from '@/sims/project-feasibility/costTable/cbmToCostTableInputs'
+import { mapAssetsToYears, timelineStart, yearMapFromSeries } from '@/sims/project-feasibility/costTable/cbmToCostTableInputs'
 import { Logger } from '../utils/logger.js'
 
 const logger = new Logger('ComputeFixedAssets')
@@ -17,6 +17,8 @@ const logger = new Logger('ComputeFixedAssets')
 const KNOWN_RATE_FIELD_BY_MATCH = [
   { match: 'equipo de transporte', field: 'depreciationTransport' },
   { match: 'transport equipment', field: 'depreciationTransport' },
+  // "transportation equipment" does not contain "transport equipment" - English template.
+  { match: 'transportation equipment', field: 'depreciationTransport' },
   { match: 'edificios', field: 'depreciationBuildings' },
   { match: 'buildings', field: 'depreciationBuildings' },
   { match: 'equipo de computo', field: 'depreciationCompute' },
@@ -123,13 +125,14 @@ export function computeFixedAssetsByCategory(cbm, years) {
   if (machinery) categories[machinery.label] = machinery.assets
 
   const result = {}
+  const start = timelineStart(cbm)
   for (const [category, rawAssets] of Object.entries(categories)) {
-    const assets = mapAssetsToYears(rawAssets, years)
+    const assets = mapAssetsToYears(rawAssets, years, start)
 
     const items = assets.map((asset) => {
       const rateSeries = rateSeriesForItem(cbm, category, asset.name)
       const rateByYear = rateSeries
-        ? yearMapFromSeries(rateSeries, years)
+        ? yearMapFromSeries(rateSeries, years, start)
         : Object.fromEntries(years.map((year) => [year, 0]))
 
       const cumulativeByYear = computeItemCumulativeByYear(asset, years)

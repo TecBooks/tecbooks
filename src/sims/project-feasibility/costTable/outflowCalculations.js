@@ -1,6 +1,7 @@
 import {
   cbmToOperatingExpenseInputs,
   mapAssetsToYears,
+  timelineStart,
 } from "./cbmToCostTableInputs";
 import { assetsCapexInYear } from "@/utils/dashboard/assetSchedule.js";
 import { Logger } from "../utils/logger.js";
@@ -14,6 +15,7 @@ const logger = new Logger("OutflowCalculations");
 const KNOWN_ASSET_CATEGORY_MATCH = [
   { match: "equipo de transporte", key: "transport" },
   { match: "transport equipment", key: "transport" },
+  { match: "transportation equipment", key: "transport" },
   { match: "edificios", key: "buildings" },
   { match: "buildings", key: "buildings" },
   { match: "equipo de computo", key: "compute" },
@@ -66,7 +68,7 @@ export function computeCapexByYear(cbm, years) {
   const extraAssetsByCategory = Object.fromEntries(
     extraCategories.map((category) => [
       category,
-      mapAssetsToYears(categories[category], years),
+      mapAssetsToYears(categories[category], years, timelineStart(cbm)),
     ]),
   );
 

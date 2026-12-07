@@ -14,14 +14,24 @@ import {
   createProjEvalStore,
   replaceProjEvalReducer,
 } from "@/store/project-evaluation.store";
+import ExportButton from "@/components/global/ExportButton.jsx";
 
 function InvestmentsSimContent() {
+  const rootRef = React.useRef(null);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div ref={rootRef} className="flex flex-col h-screen overflow-hidden">
+      <div className="flex justify-end px-6 pt-2" data-export-skip="">
+        <ExportButton
+          getRoot={() => rootRef.current}
+          fileName="investment-simulator"
+          label="Download Excel"
+        />
+      </div>
       <div className="flex-1 min-h-0 px-6 py-3 flex justify-around items-stretch gap-3">
         <div className="basis-[58%] flex flex-col gap-4 min-h-0">
           <InputSection />
