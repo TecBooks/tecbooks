@@ -48,22 +48,40 @@ function normalizeCapacityLine(line, years) {
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
+const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -
  * same Empleados_2 template, same classification rules. Keep both in sync.
  */
+const STANDARD_CLASSIFICATION = {
+  'direct labor': 'direct',
+  'indirect labor': 'indirect',
+  engineering: 'engineering',
+  administration: 'administrative',
+  administrative: 'administrative',
+}
+
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase()
-  if (upperName.startsWith('MOD ')) return 'direct'
-  if (upperName.startsWith('MOID ')) return 'indirect'
-  if (upperName.startsWith('IM ') || upperName.includes('INGENIERO')) return 'engineering'
+  // Spanish: MOD (direct), MOID (indirect), IM (engineering).
+  // English template: DL (direct labor), IL (indirect labor), ME (engineering).
+  if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct'
+  if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect'
+  if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering'
+
+  // Standard 1.0 "Classification" labels. Checked before the name guesses so a
+  // Standard row like "Maintenance engineer" with "Indirect labor" stays indirect.
+  // InputNovus never writes these labels, so its results do not change.
+  const normalizedType = String(type ?? '').trim().toLowerCase()
+  const byStandardLabel = STANDARD_CLASSIFICATION[normalizedType]
+  if (byStandardLabel) return byStandardLabel
+
+  if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering'
   if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering'
 
-  const normalizedType = String(type ?? '').trim().toLowerCase()
-  if (normalizedType === 'administracion') return 'administrative'
-  if (normalizedType === 'operacion') return 'indirect'
+  if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative'
+  if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect'
   return null
 }
 

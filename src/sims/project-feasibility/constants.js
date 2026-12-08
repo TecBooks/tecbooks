@@ -67,4 +67,17 @@ export const MAX_FILE_BYTES = 5 * 1024 * 1024
 export const MAX_PROJECTS_PER_PROGRAM = 10
 export const ALLOWED_EXTENSIONS = ['.xlsx', '.xls']
 
-export const SKIP_SERVICES_SUBCATEGORY = /sueldos y salarios/i
+// Services rows for salaries are skipped (employees come from Empleados_2).
+export const SKIP_SERVICES_SUBCATEGORY = /sueldos y salarios|wages and salaries/i
+
+// Sheet names per language. The parser reads whichever alias the workbook has,
+// so the Spanish (InputNovus) and English templates both load.
+export const SHEET_ALIASES = {
+  Premisas: ['Premisas', 'Premises'],
+  COs: ['COs'],
+  Capacidad: ['Capacidad', 'Capacity'],
+  BOM: ['BOM'],
+  Inversion: ['Inversion', 'Investment'],
+  Empleados_2: ['Empleados_2', 'Employees_2'],
+  Servicios: ['Servicios', 'Services'],
+}

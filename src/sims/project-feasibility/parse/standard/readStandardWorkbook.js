@@ -15,7 +15,8 @@ function sheetGrid(workbook, sheetName) {
       values[c] = cell?.v
       formulas[c] = cell?.f
     }
-    rows.push({ values, formulas })
+    // `sheetRow` is the 1-based Excel row, so a warning can point to the cell.
+    rows.push({ values, formulas, sheetRow: r + 1 })
   }
   return rows
 }
@@ -114,7 +115,7 @@ function tablesOnSheet(sheetName, rows, typeByTitle) {
       else current = null
       continue
     }
-    current.rows.push({ key: String(label).trim(), ...cellsFrom(current.header, row) })
+    current.rows.push({ key: String(label).trim(), sheet: sheetName, sheetRow: row.sheetRow, ...cellsFrom(current.header, row) })
   }
   commit()
   return tables

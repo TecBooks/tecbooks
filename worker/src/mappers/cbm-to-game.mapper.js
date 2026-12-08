@@ -2,7 +2,7 @@ const DEFAULT_START_YEAR = 2025;
 const DEFAULT_END_YEAR = 2035;
 const DEFAULT_PERIODS = 60;
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES'];
+const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER'];
 
 
 function asNumber(value, fallback = null) {
@@ -34,22 +34,32 @@ function computeAnnualCapacity({ secondsPerUnit, hoursShift, shifts, productionL
     : 0;
 }
 
+// Standard 1.0 "Classification" labels (same table as applyDerivedBase.js).
+const STANDARD_CLASSIFICATION = {
+  'direct labor': 'direct',
+  'indirect labor': 'indirect',
+  engineering: 'engineering',
+  administration: 'administrative',
+  administrative: 'administrative',
+};
+
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase();
-  if (upperName.startsWith('MOD ')) return 'direct';
-  if (upperName.startsWith('MOID ')) return 'indirect';
-  if (upperName.startsWith('IM ') || upperName.includes('INGENIERO')) return 'engineering';
-  if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering';
+  // Same rules and order as applyDerivedBase.js (keep in sync): name prefixes,
+  // then the Standard Classification label, then name guesses, then InputNovus types.
+  if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct';
+  if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect';
+  if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering';
 
   const normalizedType = String(type ?? '').trim().toLowerCase();
-  if (normalizedType === 'administracion') return 'administrative';
-  if (normalizedType === 'operacion') return 'indirect';
-  // Same English Classification labels as applyDerivedBase.js. InputNovus
-  // rows still match the Spanish name prefixes above.
-  if (normalizedType === 'direct labor') return 'direct';
-  if (normalizedType === 'indirect labor') return 'indirect';
-  if (normalizedType === 'engineering') return 'engineering';
-  if (normalizedType === 'administration' || normalizedType === 'administrative') return 'administrative';
+  const byStandardLabel = STANDARD_CLASSIFICATION[normalizedType];
+  if (byStandardLabel) return byStandardLabel;
+
+  if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering';
+  if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering';
+
+  if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative';
+  if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect';
   return null;
 }
 

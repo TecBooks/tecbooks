@@ -19,6 +19,7 @@ import { computeCashBalanceByYear } from "@/sims/project-feasibility/costTable/c
 import formatCurrency from "@/utils/sims/program/formatCurrency.util";
 import { buildKpiAlerts } from "@/sims/project-feasibility/validation/kpiAlerts.js";
 import KpiAlerts from "./KpiAlerts.jsx";
+import ExportButton from "@/components/global/ExportButton.jsx";
 
 function formatPct(value) {
   return `${(Number(value) * 100).toFixed(2)}%`;
@@ -81,6 +82,7 @@ function ProjectEvaluationSummary({ project, currency }) {
   const [riskPremium, setRiskPremium] = React.useState(0.1);
   const [marketRate, setMarketRate] = React.useState(0);
   const [inflation, setInflation] = React.useState(0);
+  const rootRef = React.useRef(null);
 
   const result = React.useMemo(() => buildCostOfSales(project.cbm), [project]);
 
@@ -119,7 +121,13 @@ function ProjectEvaluationSummary({ project, currency }) {
   });
 
   return (
-    <Box>
+    <Box ref={rootRef}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
+        <ExportButton
+          getRoot={() => rootRef.current}
+          fileName={`marr-irr-npv-${years[0]}-${years[years.length - 1]}`}
+        />
+      </Box>
       <p className="mb-3 text-[17.5px] text-slate-500">
         MARR, IRR and NPV based on the project's full {years.length}-year cash flow ({years[0]}-
         {years[years.length - 1]}) - the accept/reject call below follows directly from them.

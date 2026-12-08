@@ -1,9 +1,8 @@
 import computeProductionCost, {
   toCostPerWorkOrder,
 } from "@/sims/project-feasibility/income/computeProductionCosts";
-import { sumAnnualSalariesByTitle } from "@/sims/project-feasibility/income/sumAnnualSalariesByTitle";
 import { cbmToCostTableInputs } from "@/sims/project-feasibility/costTable/cbmToCostTableInputs";
-import { computeNetSales } from "@/utils/dashboard/costCalculations";
+import { computeNetSales, sumSalariesByCategory } from "@/utils/dashboard/costCalculations";
 
 function emptyIncome() {
   return {
@@ -26,7 +25,9 @@ function useIncome(project) {
   const productionCosts = toCostPerWorkOrder(
     computeProductionCost(project),
     production,
-    sumAnnualSalariesByTitle(inputs.employees),
+    // Same buckets as the Cost Table and the IRR: applyDerivedBase's category
+    // (name prefix, Standard Classification, then name/type rules).
+    sumSalariesByCategory(inputs.employees),
     project.premises,
   )
   const years = Object.keys(productionCosts.total)
