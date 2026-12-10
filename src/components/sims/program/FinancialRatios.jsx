@@ -1,4 +1,5 @@
 import React from "react";
+import { Alert } from "@mui/material";
 import TableContainer from "@/components/global/TableContainer";
 import useEffectiveBalanceTotals from "@/sims/project-feasibility/balance/useEffectiveBalanceTotals.js";
 import { RATIO_DEFINITIONS } from "@/sims/project-feasibility/balance/ratioDefinitions.js";
@@ -6,8 +7,15 @@ import RatiosChart from "./RatiosChart.jsx";
 
 function FinancialRatios({ project, currency }) {
   const cbm = project.cbm;
-  const years = cbm.timeline.years;
-  const totalsByYear = useEffectiveBalanceTotals(cbm, project.gameId);
+  const years = cbm?.timeline?.years ?? [];
+  const { error, totals: totalsByYear } = useEffectiveBalanceTotals(cbm, project.gameId);
+  if (error) {
+    return (
+      <Alert severity="error" sx={{ fontSize: 18 }}>
+        {error}
+      </Alert>
+    );
+  }
 
   const columns = [
     { key: "concept", label: "Ratio" },

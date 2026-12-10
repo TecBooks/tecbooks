@@ -109,6 +109,7 @@ function StagedProjectCard({ item, onRemove, onHorizonChange, disabled }) {
           </Typography>
           <Typography variant="body2" sx={{ fontSize: 18, opacity: 0.6 }} noWrap>
             {item.fileName}
+            {item.template ? ` · ${item.template.label}` : ''}
           </Typography>
         </Box>
         <IconButton edge="end" aria-label="remove" onClick={onRemove} size="small">
@@ -184,7 +185,7 @@ function NewProgram() {
   // warning, the coherence checks, year-zero sources, and the data the checks
   // read (premises, demand, capacity, BOM, investment, employees, services).
   const exportValidation = async () => {
-    const summary = [['File', 'Status', 'Errors', 'Warnings', 'Year zero', 'Projection (years)', 'Suggested year zero']]
+    const summary = [['File', 'Status', 'Errors', 'Warnings', 'Year zero', 'Projection (years)', 'Suggested year zero', 'Template', 'Read as']]
     const problems = [['File', 'Severity', 'Message']]
     const checks = [['File', 'Severity', 'Id', 'Title', 'Message']]
     const sources = [['File', 'Sheet', 'First year']]
@@ -207,6 +208,8 @@ function NewProgram() {
         yearZero?.selected ?? '',
         yearZero?.projectionYears ?? '',
         yearZero?.suggested ?? '',
+        item.template?.label ?? '',
+        item.strategy?.label ?? '',
       ])
       errors.forEach((message) => problems.push([item.fileName, 'Error', message]))
       warnings.forEach((message) => problems.push([item.fileName, 'Warning', message]))
@@ -217,6 +220,8 @@ function NewProgram() {
         sources.push([item.fileName, candidate.sheet, candidate.firstYear]),
       )
 
+      // The data sheet lists CBM inputs; a Standard document has its own shape.
+      if (!project.derivedBase) return
       const years = project.timeline.years
       const seriesRows = (label, series) => [label, ...(series ?? []).map((value) => value ?? '')]
       const yearHeader = ['Concept', ...years]

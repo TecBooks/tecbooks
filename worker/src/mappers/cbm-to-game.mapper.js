@@ -34,17 +34,30 @@ function computeAnnualCapacity({ secondsPerUnit, hoursShift, shifts, productionL
     : 0;
 }
 
+// Standard 1.0 "Classification" labels (same table as applyDerivedBase.js).
+const STANDARD_CLASSIFICATION = {
+  'direct labor': 'direct',
+  'indirect labor': 'indirect',
+  engineering: 'engineering',
+  administration: 'administrative',
+  administrative: 'administrative',
+};
+
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase();
-  // Same rules as applyDerivedBase.js (keep in sync). Spanish MOD/MOID/IM and
-  // English DL/IL/ME, plus "operations"/"administration" types.
+  // Same rules and order as applyDerivedBase.js (keep in sync): name prefixes,
+  // then the Standard Classification label, then name guesses, then InputNovus types.
   if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct';
   if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect';
   if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering';
+
+  const normalizedType = String(type ?? '').trim().toLowerCase();
+  const byStandardLabel = STANDARD_CLASSIFICATION[normalizedType];
+  if (byStandardLabel) return byStandardLabel;
+
   if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering';
   if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering';
 
-  const normalizedType = String(type ?? '').trim().toLowerCase();
   if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative';
   if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect';
   return null;
@@ -183,7 +196,30 @@ function mapAssets(cbm, years) {
   return assets;
 }
 
+// The standard CBM is not a Novus workbook. Its services array would otherwise
+// be written as zero-cost expenses, and its employees object is not a list.
+function novusModel(cbm) {
+  if (!cbm?.general || !Array.isArray(cbm?.products_and_services)) return cbm
+  const start = asNumber(cbm.general.first_projection_year, null)
+  const horizon = asNumber(cbm.general.projection_horizon, null)
+  const end = start !== null && horizon !== null && horizon > 0 ? start + horizon - 1 : null
+  return {
+    ...cbm,
+    metadata: {
+      ...(cbm.metadata ?? {}),
+      name: cbm.general.company_name || cbm.metadata?.name,
+    },
+    timeline: {
+      startYear: start ?? undefined,
+      endYear: end ?? undefined,
+    },
+    services: [],
+    employees: [],
+  }
+}
+
 export function mapCbmToGamePlan(cbm, fallbackName) {
+  cbm = novusModel(cbm)
   const years = timelineYears(cbm);
   const premises = cbm?.premises ?? {};
   const line = cbm?.capacity?.line ?? {};

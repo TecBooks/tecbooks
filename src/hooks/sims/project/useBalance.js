@@ -7,10 +7,17 @@ import computeActives from "@/sims/project-feasibility/balance/computeActives.js
 function useBalance(project) {
   project = project.cbm;
 
-  const actives = computeActives(project);
-  const passives = computePassives(project);
-
-  return { actives, passives };
+  try {
+    const actives = computeActives(project);
+    const passives = computePassives(project);
+    return { actives, passives, error: null };
+  } catch (error) {
+    return {
+      actives: null,
+      passives: null,
+      error: error?.message || "Could not compute the balance from this project.",
+    };
+  }
 }
 
 export default useBalance;

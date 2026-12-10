@@ -55,7 +55,7 @@ export function StagingProvider({ children }) {
         nextErrors.push({ fileName: file.name, messages: [gate] })
         continue
       }
-      const { project, validation, yearZero } = await parseNovusProjectFile(file)
+      const { project, validation, yearZero, template, strategy } = await parseNovusProjectFile(file)
       if (!project) {
         nextErrors.push({
           fileName: file.name,
@@ -66,7 +66,7 @@ export function StagingProvider({ children }) {
       // Staged even when invalid: most errors are year problems the user
       // fixes by picking another year zero (re-parse, see setYearZero) -
       // canConfirm still requires every staged item to be valid.
-      accepted.push({ fileName: file.name, file, project, validation, yearZero })
+      accepted.push({ fileName: file.name, file, project, validation, yearZero, template, strategy })
       logger.info('staged project CBM (client, before POST)', {
         fileName: file.name,
         yearZero,
@@ -93,10 +93,10 @@ export function StagingProvider({ children }) {
     }
     setIsParsing(true)
     try {
-      const { project, validation, yearZero } = await parseNovusProjectFile(item.file, options)
+      const { project, validation, yearZero, template, strategy } = await parseNovusProjectFile(item.file, options)
       if (!project) return
       setItems((prev) =>
-        prev.map((current, i) => (i === index ? { ...current, project, validation, yearZero } : current)),
+        prev.map((current, i) => (i === index ? { ...current, project, validation, yearZero, template, strategy } : current)),
       )
     } finally {
       setIsParsing(false)
@@ -118,10 +118,13 @@ export function StagingProvider({ children }) {
     setConfirmError(null)
     const payload = {
       name: programName.trim(),
-      projects: items.map(({ project }) => {
+      projects: items.map(({ project, fileName }) => {
         const { derivedBase: _derivedBase, ...cbm } = project
+        const name = String(
+          project.metadata?.name || project.general?.company_name || fileName || 'Project',
+        ).trim()
         return {
-          name: project.metadata.name,
+          name: name || 'Project',
           cbm,
         }
       }),

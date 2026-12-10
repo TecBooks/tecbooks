@@ -1,5 +1,5 @@
 import React from "react";
-import { IconButton, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
+import { Alert, IconButton, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import useBalance from "@/hooks/sims/project/useBalance";
 import CollapsibleSection from "@/components/global/CollapsibleSection";
@@ -26,9 +26,12 @@ const ACTIVES_TOTAL_ROWS = [
 
 function TotalActives({ project, actives, currency }) {
   const cbm = project.cbm;
-  const years = cbm.timeline.years;
-  const totalsByYear = useEffectiveBalanceTotals(cbm, project.gameId);
+  const years = cbm?.timeline?.years ?? [];
+  const { error, totals: totalsByYear } = useEffectiveBalanceTotals(cbm, project.gameId);
   const [isExpanded, setIsExpanded] = React.useState(false);
+  if (error) {
+    return <Alert severity="error" sx={{ fontSize: 18 }}>{error}</Alert>;
+  }
 
   const fixedNetValue = (year) =>
     actives.fixedAssets?.find((item) => String(item.year) === String(year))?.netValue || 0;
@@ -114,6 +117,14 @@ function TotalActives({ project, actives, currency }) {
 
 function Balance({ project, currency }) {
   const balance = useBalance(project);
+  const statement = useEffectiveBalanceTotals(project.cbm, project.gameId);
+  if (balance.error || statement.error) {
+    return (
+      <Alert severity="error" sx={{ fontSize: 18 }}>
+        {balance.error || statement.error}
+      </Alert>
+    );
+  }
 
   return (
     <div className="flex flex-col mt-3 p-3">

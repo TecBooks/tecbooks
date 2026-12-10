@@ -16,6 +16,10 @@ const KNOWN_ASSET_CATEGORY_MATCH = [
   { match: "equipo de transporte", key: "transport" },
   { match: "transport equipment", key: "transport" },
   { match: "transportation equipment", key: "transport" },
+  // Standard 1.0 names the category "Vehicles". Without this it is counted as an
+  // extra category as well as the transport bucket (double cash outflow).
+  { match: "vehicle", key: "transport" },
+  { match: "vehiculo", key: "transport" },
   { match: "edificios", key: "buildings" },
   { match: "buildings", key: "buildings" },
   { match: "equipo de computo", key: "compute" },

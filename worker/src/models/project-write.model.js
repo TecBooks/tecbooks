@@ -503,6 +503,7 @@ export async function deleteGameGraph(database, gameId) {
     }
   }
 
+  await database.prepare('DELETE FROM standard_models WHERE game_id = ?').bind(gameId).run();
   await database.prepare('DELETE FROM expenses WHERE game_id = ?').bind(gameId).run();
   await database.prepare('DELETE FROM purchase_order_monthly_distribution WHERE game_id = ?').bind(gameId).run();
   await database.prepare('DELETE FROM purchase_order_yearly_total WHERE game_id = ?').bind(gameId).run();
