@@ -44,7 +44,7 @@ function Stat({ label, value, highlight }) {
  * ramp-up year's low order count would badly distort a per-unit labor cost
  * (matches the template's own Capacidad!E17 divisor, row 59).
  */
-function BreakEvenSummary({ project, currency }) {
+function BreakEvenSummary({ project, currency, readOnly = false }) {
   const [desiredProfit, setDesiredProfit] = React.useState(500000);
   const rootRef = React.useRef(null);
 
@@ -140,6 +140,7 @@ function BreakEvenSummary({ project, currency }) {
           label="Desired profit"
           type="number"
           size="small"
+          disabled={readOnly}
           value={desiredProfit}
           onChange={(event) =>
             setDesiredProfit(Number(event.target.value) || 0)

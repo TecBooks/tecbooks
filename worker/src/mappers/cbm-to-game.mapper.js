@@ -178,6 +178,9 @@ function mapAssets(cbm, years) {
       name: machine.description ?? machine.code ?? 'Machine',
       category: 'machine',
       ...mapAssetSeries(machine.acquisitionByYear, years),
+      processSeconds: asNumber(machine.processSeconds),
+      cycleTime: asNumber(machine.cycleTime),
+      neededOperators: asNumber(machine.operators),
     });
   }
   return assets;

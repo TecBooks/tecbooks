@@ -9,6 +9,8 @@ import {
   startGame,
   studentAction,
   updatePremise,
+  buyProductionLine,
+  updateProductionLine,
 } from "../controllers/ws.game.controller";
 import { requireAuth, requireTeacher } from "../middleware/ws.middlewares";
 import { createWsRouter } from "../utils/ws-router";
@@ -25,3 +27,5 @@ router.on("employees_get", requireAuth, getTeamEmployees);
 router.on("employee_create", requireAuth, createTeamEmployee);
 router.on("employee_update", requireAuth, updateTeamEmployee);
 router.on("employee_delete", requireAuth, deleteTeamEmployee);
+router.on("buy_production_line", requireAuth, buyProductionLine);
+router.on("update_production_line", requireAuth, updateProductionLine);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -17,6 +17,7 @@ import {
   Select, 
   MenuItem,
   InputLabel,
+  OutlinedInput,
 } from "@mui/material";
 import Construction from "@mui/icons-material/Construction";
 import Outflows from "@/components/sims/program/Outflows";
@@ -36,6 +37,8 @@ import {
   downloadWorkbook,
 } from "@/utils/sims/excelExport.js";
 import { projectYears } from "../constants";
+import convertCurrency from "../utils/currencyExchange";
+import ProductionLinesPanel from "../components/ProductionLinesPanel";
 import {
   findProgramProject,
   projectDisplayName,
@@ -165,8 +168,18 @@ function waitUntil(predicate, timeoutMs = 15000) {
 }
 
 // Calculator: mounted with no props (route programs/:programId/:projectId).
-// Game: GameLobby passes the room's project, live premises and team payroll.
-function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
+// Game: GameLobby passes the room's project, live premises, team payroll
+// (students) and the teams' production lines.
+function ProjectDashboard({
+  gameSelection,
+  livePremises,
+  liveEmployees,
+  productionData,
+  productionTeamId,
+  readOnly = false,
+  send,
+  socketError,
+} = {}) {
   const { programId, projectId } = useParams();
   const { programs, status } = usePrograms();
   const [tab, setTab] = useState(0);
@@ -185,6 +198,44 @@ function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
       }
     : routeProject.project;
   const [currency, setCurrency] = useState("MXN");
+  const [currencyRate, setCurrencyRate] = useState(1);
+  const [currencyError, setCurrencyError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    if (!gameSelection || currency === "MXN") {
+      setCurrencyRate(1);
+      setCurrencyError("");
+      return () => {
+        active = false;
+      };
+    }
+
+    setCurrencyRate(null);
+    setCurrencyError("");
+    convertCurrency("MXN", currency)
+      .then((rate) => {
+        if (active) setCurrencyRate(rate);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCurrencyRate(null);
+        setCurrencyError(error.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [currency, gameSelection]);
+
+  const formatMoney = (amount) => {
+    if (currencyRate === null) return "—";
+    return new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount * currencyRate);
+  };
 
   // Shared by Cost Table + Operating Expenses + Financial Result + Taxes +
   // Profit Summary + Balance Sheet (Current/Defered Actives, Passives,
@@ -273,7 +324,36 @@ function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
           {projectDisplayName(project)}
         </Typography>
         <TourButton tour={projectDashboardTour} />
-        <FormControl size="small" sx={{ minWidth: 160, ml: "auto", "& .MuiInputLabel-root": { fontSize: 18 }, "& .MuiSelect-select": { fontSize: 18 }, "& .MuiMenuItem-root": { fontSize: 18 } }}>
+        {gameSelection && (
+          <FormControl
+            size="small"
+            variant="outlined"
+            sx={{
+              ml: "auto",
+              width: 160,
+              minWidth: 160,
+              "& .MuiInputLabel-root": { fontSize: 18 },
+              "& .MuiOutlinedInput-input": { fontSize: 18 },
+            }}
+          >
+            <InputLabel htmlFor="team-balance">Balance</InputLabel>
+            <OutlinedInput
+              id="team-balance"
+              label="Balance"
+              readOnly
+              value={
+                productionData?.teams?.[productionTeamId]
+                  ? formatMoney(
+                      productionData.teams[productionTeamId].balance,
+                    )
+                  : "—"
+              }
+              title={currencyError || undefined}
+              inputProps={{ "aria-live": "polite", "aria-label": "Balance" }}
+            />
+          </FormControl>
+        )}
+        <FormControl size="small" sx={{ minWidth: 160, ml: gameSelection ? 0 : "auto", "& .MuiInputLabel-root": { fontSize: 18 }, "& .MuiSelect-select": { fontSize: 18 }, "& .MuiMenuItem-root": { fontSize: 18 } }}>
           <InputLabel id="currency-label">Currency</InputLabel>
 
           <Select
@@ -327,6 +407,14 @@ function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
               currency={currency}
               livePremises={livePremises}
               liveEmployees={liveEmployees}
+              gameSelection={gameSelection}
+              productionData={productionData}
+              productionTeamId={productionTeamId}
+              readOnly={readOnly}
+              currencyError={currencyError}
+              formatMoney={formatMoney}
+              send={send}
+              socketError={socketError}
             />
           </Provider>
         </Box>
@@ -335,10 +423,29 @@ function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
   );
 }
 
-function TabContent({ activeTab, programId, projectId, project, currency, livePremises, liveEmployees }) {
+function TabContent({
+  activeTab,
+  programId,
+  projectId,
+  project,
+  currency,
+  livePremises,
+  liveEmployees,
+  gameSelection,
+  productionData,
+  productionTeamId,
+  readOnly,
+  currencyError,
+  formatMoney,
+  send,
+  socketError,
+}) {
   const placeholder = PLACEHOLDER_TABS[activeTab.id];
   const { data: cbm, isPending, isError } = useFeasibilityModel(
-    LIVE_TAB_IDS.has(activeTab.id) ? project.gameId : undefined,
+    LIVE_TAB_IDS.has(activeTab.id) &&
+      !(gameSelection && activeTab.id === "inflows")
+      ? project.gameId
+      : undefined,
     "MXN",
     currency,
   );
@@ -360,6 +467,20 @@ function TabContent({ activeTab, programId, projectId, project, currency, livePr
         rows={placeholder.rows}
         years={placeholder.years}
         blank={placeholder.blank}
+      />
+    );
+  }
+
+  if (gameSelection && activeTab.id === "inflows") {
+    return (
+      <ProductionLinesPanel
+        productionData={productionData}
+        teamId={productionTeamId}
+        readOnly={readOnly}
+        currencyError={currencyError}
+        formatMoney={formatMoney}
+        send={send}
+        socketError={socketError}
       />
     );
   }
@@ -386,8 +507,8 @@ function TabContent({ activeTab, programId, projectId, project, currency, livePr
 
   if (activeTab.id === "inflows") return <Income project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "outflows") return <Outflows project={projectWithCbm} currency={currency}/>;
-  if (activeTab.id === "income-statement") return <Ratios project={projectWithCbm} currency={currency}/>;
-  if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency}/>;
+  if (activeTab.id === "income-statement") return <Ratios project={projectWithCbm} currency={currency} readOnly={readOnly}/>;
+  if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency} readOnly={readOnly}/>;
   if (activeTab.id === "balance") return <Balance project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "ratios") return <FinancialRatios project={projectWithCbm} currency={currency}/>;
 

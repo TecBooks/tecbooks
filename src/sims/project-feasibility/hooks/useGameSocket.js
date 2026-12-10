@@ -40,6 +40,7 @@ export function useGameSocket(code, token) {
   const [me, setMe] = useState(null);
   const [projectSelection, setProjectSelection] = useState(null);
   const [premises, setPremises] = useState(null);
+  const [productionData, setProductionData] = useState(null);
   const [online, setOnline] = useState([]);
   const [teams, setTeams] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
@@ -97,6 +98,7 @@ export function useGameSocket(code, token) {
           setMe(msg.you);
           setProjectSelection(msg.projectSelection);
           setPremises(msg.premises);
+          setProductionData(msg.production);
           setGameStatus(msg.status);
           setTeams(msg.teams || []);
           setTeamMembers(msg.teamMembers || []);
@@ -105,6 +107,15 @@ export function useGameSocket(code, token) {
           break;
         case "premise_updated":
           setPremises((current) => applyPremiseChange(current, msg));
+          break;
+        case "production_updated":
+          setProductionData((current) => {
+            if (!current) return current;
+            return {
+              ...current,
+              teams: { ...current.teams, [msg.teamId]: msg.team },
+            };
+          });
           break;
         case "presence":
           setOnline(msg.online);
@@ -223,6 +234,7 @@ export function useGameSocket(code, token) {
     me,
     projectSelection,
     premises,
+    productionData,
     online,
     teams,
     teamMembers,

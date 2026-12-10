@@ -4,7 +4,7 @@ import ProjectCostSummary from "@/sims/project-feasibility/costTable/ProjectCost
 import ProfitSummary from "@/sims/project-feasibility/costTable/ProfitSummary.jsx";
 import BreakEvenSummary from "@/sims/project-feasibility/costTable/BreakEvenSummary.jsx";
 
-function Ratios({ project, currency }) {
+function Ratios({ project, currency, readOnly = false }) {
   return (
     <>
       <CollapsibleSection title="Cost Table" defaultExpanded>
@@ -14,7 +14,11 @@ function Ratios({ project, currency }) {
         <ProfitSummary project={project} currency={currency}/>
       </CollapsibleSection>
       <CollapsibleSection title="Break-even Point">
-        <BreakEvenSummary project={project} currency={currency}/>
+        <BreakEvenSummary
+          project={project}
+          currency={currency}
+          readOnly={readOnly}
+        />
       </CollapsibleSection>
     </>
   );

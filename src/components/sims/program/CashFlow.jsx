@@ -5,7 +5,7 @@ import OutflowsTable from "@/sims/project-feasibility/costTable/OutflowsTable.js
 import ProjectEvaluationSummary from "@/sims/project-feasibility/costTable/ProjectEvaluationSummary.jsx";
 import NetFlowGraph from "@/sims/project-feasibility/costTable/NetFlowGraph.jsx";
 
-function CashFlow({ project, currency }) {
+function CashFlow({ project, currency, readOnly = false }) {
   return (
     <>
       <CollapsibleSection title="Cash Inflows" defaultExpanded>
@@ -18,7 +18,11 @@ function CashFlow({ project, currency }) {
         <NetFlowGraph project={project} currency={currency}/>
       </CollapsibleSection>
       <CollapsibleSection title="MARR / IRR / NPV">
-        <ProjectEvaluationSummary project={project} currency={currency}/>
+        <ProjectEvaluationSummary
+          project={project}
+          currency={currency}
+          readOnly={readOnly}
+        />
       </CollapsibleSection>
     </>
   );

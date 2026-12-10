@@ -27,13 +27,14 @@ function formatPct(value) {
 
 // Stores the rate as a decimal fraction (0.10 = 10%) but lets the user edit
 // in whole-percent terms (10 = 10%) with a % suffix - no decimal confusion.
-function PercentField({ label, value, onChange, helperText }) {
+function PercentField({ label, value, onChange, helperText, disabled = false }) {
   return (
     <TextField
       label={label}
       type="number"
       size="small"
       fullWidth
+      disabled={disabled}
       value={Number.isFinite(value) ? Number((value * 100).toFixed(2)) : 0}
       onChange={(event) => onChange(Number(event.target.value) / 100 || 0)}
       helperText={helperText}
@@ -78,7 +79,7 @@ function Stat({ label, value, highlight }) {
  * is built from) - reads both edits slices directly so it stays live
  * against overrides made in either table, same as Profit Summary does.
  */
-function ProjectEvaluationSummary({ project, currency }) {
+function ProjectEvaluationSummary({ project, currency, readOnly = false }) {
   const [riskPremium, setRiskPremium] = React.useState(0.1);
   const [marketRate, setMarketRate] = React.useState(0);
   const [inflation, setInflation] = React.useState(0);
@@ -140,6 +141,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Best Market Interest Rate"
               value={marketRate}
               onChange={setMarketRate}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -149,6 +151,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Inflation"
               value={inflation}
               onChange={setInflation}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -185,6 +188,7 @@ function ProjectEvaluationSummary({ project, currency }) {
           label="Risk Premium"
           value={riskPremium}
           onChange={setRiskPremium}
+          disabled={readOnly}
           helperText="No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
         />
       </Box>
