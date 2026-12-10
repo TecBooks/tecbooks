@@ -5,6 +5,7 @@ import { cbmToCostTableInputs } from "./cbmToCostTableInputs";
 import { computeBreakEven } from "./computeBreakEven.js";
 import BreakEvenChart from "./BreakEvenChart";
 import formatCurrency from "@/utils/sims/program/formatCurrency.util";
+import ExportButton from "@/components/global/ExportButton.jsx";
 
 function formatUnits(value) {
   const num = Number(value) || 0;
@@ -45,6 +46,7 @@ function Stat({ label, value, highlight }) {
  */
 function BreakEvenSummary({ project, currency }) {
   const [desiredProfit, setDesiredProfit] = React.useState(500000);
+  const rootRef = React.useRef(null);
 
   const result = React.useMemo(() => buildCostOfSales(project.cbm), [project]);
   const { production } = React.useMemo(
@@ -80,7 +82,10 @@ function BreakEvenSummary({ project, currency }) {
   }
 
   return (
-    <Box>
+    <Box ref={rootRef}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
+        <ExportButton getRoot={() => rootRef.current} fileName={`break-even-${row.year}`} label="Download Excel" />
+      </Box>
       <p className="mb-3 text-[17.5px] text-slate-500">
         Break-even for {row.year}, this project's first year: fixed costs,
         variable cost per unit and the sales volume/revenue needed to cover

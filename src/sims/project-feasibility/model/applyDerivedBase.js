@@ -1,5 +1,5 @@
 import { Logger } from '../utils/logger.js'
-import { HORIZON_YEARS } from '../constants.js'
+import { projectYears } from '../constants.js'
 
 const logger = new Logger('ApplyDerivedBase')
 
@@ -53,22 +53,22 @@ const LINE_FIELDS = [
  * otherwise" convention the rest of the app already uses - so every
  * consumer of project.capacity.line can assume an array, always.
  */
-function normalizeCapacityLine(line) {
+function normalizeCapacityLine(line, years) {
   const normalized = {}
   LINE_FIELDS.forEach((field) => {
     const value = line?.[field]
     if (Array.isArray(value)) {
       normalized[field] = value
     } else if (typeof value === 'number' && Number.isFinite(value)) {
-      normalized[field] = HORIZON_YEARS.map(() => value)
+      normalized[field] = years.map(() => value)
     } else {
-      normalized[field] = HORIZON_YEARS.map(() => undefined)
+      normalized[field] = years.map(() => undefined)
     }
   })
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
+const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -
@@ -76,14 +76,17 @@ const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
  */
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase()
-  if (upperName.startsWith('MOD ')) return 'direct'
-  if (upperName.startsWith('MOID ')) return 'indirect'
-  if (upperName.startsWith('IM ') || upperName.includes('INGENIERO')) return 'engineering'
+  // Spanish: MOD (direct), MOID (indirect), IM (engineering).
+  // English template: DL (direct labor), IL (indirect labor), ME (engineering).
+  if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct'
+  if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect'
+  if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering'
+  if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering'
   if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering'
 
   const normalizedType = String(type ?? '').trim().toLowerCase()
-  if (normalizedType === 'administracion') return 'administrative'
-  if (normalizedType === 'operacion') return 'indirect'
+  if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative'
+  if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect'
   return null
 }
 
@@ -120,11 +123,12 @@ export function applyDerivedBase(project) {
   // 0 only, for the one existing consumer (BreakEvenSummary's per-unit labor
   // cost) that expects a single year-zero number - annualCapacityByYear is
   // the new per-year series everything else should use going forward.
-  project.capacity.line = normalizeCapacityLine(project.capacity.line)
+  const years = projectYears(project)
+  project.capacity.line = normalizeCapacityLine(project.capacity.line, years)
   const line = project.capacity.line
 
   const { unitsPerHour, capacity: annualCapacity } = capacityForIndex(line, 0)
-  const annualCapacityByYear = HORIZON_YEARS.map((_, index) => capacityForIndex(line, index).capacity)
+  const annualCapacityByYear = years.map((_, index) => capacityForIndex(line, index).capacity)
 
   const machines = project.capacity.machines
   const operatorCount = machines.reduce((acc, machine) => acc + asNumber(machine.operators), 0)
