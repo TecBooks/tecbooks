@@ -7,6 +7,7 @@ import { buildUtilityCostRows } from "./income/UtilityCostTable";
 import { buildCompetitivePriceRows } from "./income/CompetitivePriceTable";
 import { buildSalesRows } from "./income/SalesTable";
 import { INFLOWS_TOOLTIPS } from "./income/inflowsTooltips";
+import PlayerBomSuppliers from "./income/PlayerBomSuppliers.jsx";
 
 function Income({ project, currency }) {
   const income = useIncome(project);
@@ -91,6 +92,8 @@ function Income({ project, currency }) {
       <CollapsibleSection title="Unit Costs & Unit Price" defaultExpanded>
         <TableContainer columns={columns} sections={costSections} layout="fixed" currency={currency} />
       </CollapsibleSection>
+
+      <PlayerBomSuppliers gameId={project?.gameId} currency={currency} />
     </div>
   );
 }

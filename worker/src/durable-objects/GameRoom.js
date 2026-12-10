@@ -22,6 +22,13 @@ export class GameRoom extends DurableObject {
   }
 
   async fetch(request) {
+    // Internal route used by the HTTP API to push an event to every socket of
+    // the game (e.g. a supplier change). Only the worker can reach a Durable
+    // Object through its binding, so this is not a public endpoint.
+    if (request.method === "POST" && new URL(request.url).pathname === "/broadcast") {
+      this.broadcast(await request.json());
+      return new Response(null, { status: 204 });
+    }
     return connectSocket(this, request);
   }
 

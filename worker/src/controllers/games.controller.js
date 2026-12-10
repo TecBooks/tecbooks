@@ -1,6 +1,7 @@
 import authenticate, { resolveGameIdentity } from "../utils/authenticate";
 import { createGameSessionToken } from "../utils/game-session-token";
 import { rejectWebSocket, WS_CLOSE } from "../utils/ws-close-codes";
+import { enrollStudentInGame } from "../services/player-supplier.service.js";
 import {
   createGameRoom,
   findActiveGameRoom,
@@ -132,6 +133,15 @@ export async function joinGameRoom(c) {
     return c.json({ error: "Invalid session or display name" }, 400);
   }
 
+  // The student is an account (JWT session cookie): link it to the game's
+  // team and give it its own copy of the team's supplier arrangement.
+  // project_game_id is the feasibility game (games.id) the team belongs to;
+  // room.game_id is the lobby room, a different id.
+  const userId = c.get("userId");
+  if (userId && room.project_game_id && Number(userId) !== Number(room.created_by)) {
+    await enrollStudentInGame(c.env.DB, { gameId: room.project_game_id, userId: Number(userId) });
+  }
+
   const previousToken = body.sessionToken;
   const previousIdentity = await resolveGameIdentity(c, previousToken, room);
   if (previousIdentity) {
@@ -154,7 +164,9 @@ export async function joinGameRoom(c) {
   const sessionToken = await createGameSessionToken(c.env.JWT_SECRET, {
     code,
     role: "student",
-    subject: crypto.randomUUID(),
+    // The token identifies the account, so the WebSocket and the player's
+    // supplier rows point at the same user.
+    subject: userId ? String(userId) : crypto.randomUUID(),
     name: displayName ?? "Player",
   });
 
