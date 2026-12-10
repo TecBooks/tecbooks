@@ -11,6 +11,26 @@ function pct(value) {
   return asNumber(value)
 }
 
+/**
+ * Employer cost of one position per month. ISR is withheld from the employee,
+ * not added to employer cost - excluded to match the template's own
+ * "Salario Integrado" column. Shared with the game payroll table so the
+ * number shown is the one the statements use.
+ */
+export function integratedSalary(employee) {
+  const salary = asNumber(employee.percepcion)
+  const benefitsTotal =
+    salary *
+      (pct(employee.imss) +
+        pct(employee.infonavit) +
+        pct(employee.valesDespensa) +
+        pct(employee.primaVacacional) +
+        pct(employee.fondoAhorro) +
+        pct(employee.comedor)) +
+    (salary / 30) * pct(employee.aguinaldo)
+  return { benefitsTotal, salarioIntegrado: salary + benefitsTotal }
+}
+
 const LINE_FIELDS = [
   'qualityYield',
   'secondsPerUnit',
@@ -119,18 +139,7 @@ export function applyDerivedBase(project) {
   const yearZeroOrdersSum = project.demand.yearZeroOrders.reduce((acc, n) => acc + asNumber(n), 0)
 
   const employees = project.employees.map((employee) => {
-    // ISR is withheld from the employee, not added to employer cost - excluded here
-    // to match the template's own "Salario Integrado" column.
-    const benefitsTotal =
-      asNumber(employee.percepcion) *
-      (pct(employee.imss) +
-        pct(employee.infonavit) +
-        pct(employee.valesDespensa) +
-        pct(employee.primaVacacional) +
-        pct(employee.fondoAhorro) +
-        pct(employee.comedor))
-        + asNumber(employee.percepcion) / 30 * pct(employee.aguinaldo)
-        
+    const { benefitsTotal } = integratedSalary(employee)
     const category = classifyEmployeeCategory(employee.name, employee.type)
     if (!category) {
       logger.warn('employee did not match any category - excluded from workforce totals', {

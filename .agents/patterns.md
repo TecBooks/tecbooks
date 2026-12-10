@@ -10,6 +10,10 @@ routes → logger + session → controllers → usecases → services → models
 
 Copy `worker/src/routes/programs.route.js` and `auth`. Pages and React components do **not** import axios. Feasibility HTTP lives in `src/sims/project-feasibility/api/`. Hooks call those functions.
 
+Game room testing: a player is the game session token from `POST /api/games/rooms/:code/join` (new random id per join, kept in the tab's `sessionStorage`), not the account. One login can fill a lobby: `pnpm --dir worker bots --code <room> --bots N` (`worker/scripts/lobby-bots.mjs`; localhost or the develop worker only; `--register` creates the bot login; `--shuffle` picks random teams when the teacher allows changes). By hand, each new tab (not a duplicated one) joins as another player.
+
+Team payroll in a game: each team edits its own copy of the project's employees. It lives in the GameRoom Durable Object (`teamEmployees: { [teamId]: Employee[] }`, seeded once from D1 via `listProjectEmployees`), never in D1, so the uploaded project stays untouched. WS messages: `employees_get` (student: own team; teacher: `payload.teamId`), `employee_create` / `employee_update` / `employee_delete` (students only, own team), answered with `team_employees` to that team and the teacher. Validation is `services/team-employees.service.js` (`sanitizeEmployee`; rates are decimals). The student dashboard recomputes with that payroll (`ProjectDashboard` `liveEmployees` → `applyDerivedBase`), and the table's "Integrated salary" uses the same `integratedSalary` helper.
+
 ## Identity and storage
 
 - Session cookie is the auth source of truth: httpOnly, random opaque `session` token stored as a SHA-256 hash in D1, 7 days. The browser restores the current user from `GET /api/auth/session`; local storage must not keep the UI “logged in” after the cookie expires or is revoked.

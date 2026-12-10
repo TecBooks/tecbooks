@@ -9,6 +9,13 @@ import {
   getTeamState,
 } from "../services/team-assignment.service.js";
 import { updateGamePremise } from "../services/premises.service.js";
+import {
+  createEmployee,
+  deleteEmployee,
+  listProjectEmployees,
+  seedTeamEmployees,
+  updateEmployee,
+} from "../services/team-employees.service.js";
 
 export async function broadcastPresence({ room, exclude }) {
   const teamState = await getTeamState(room.ctx.storage);
@@ -194,6 +201,81 @@ export async function updatePremise({ room, payload }) {
   if (!Number.isInteger(gameId)) throw new Error("Project premises are unavailable");
   await updateGamePremise(room.env.DB, { gameId, ...payload });
   room.broadcast({ type: "premise_updated", path: payload.path, index: payload.index, value: payload.value });
+}
+
+// --- Team payroll (services/team-employees.service.js) ---------------------
+
+// Every team's payroll; seeded once from the selected project's employees.
+async function loadTeamEmployees(room) {
+  const stored = await room.ctx.storage.get("teamEmployees");
+  if (stored) return stored;
+  const teamState = await getTeamState(room.ctx.storage);
+  const projectGameId = await room.ctx.storage.get("projectGameId");
+  const seeded = seedTeamEmployees(
+    teamState?.teams,
+    await listProjectEmployees(room.env.DB, projectGameId),
+    () => crypto.randomUUID(),
+  );
+  return room.ctx.storage.transaction(async (transaction) => {
+    const current = await transaction.get("teamEmployees");
+    if (current) return current;
+    await transaction.put("teamEmployees", seeded);
+    return seeded;
+  });
+}
+
+// A team's payroll goes to its members and to the teacher only.
+function sendTeamEmployees(room, teamId, employees) {
+  const data = JSON.stringify({ type: "team_employees", teamId, employees });
+  for (const ws of room.ctx.getWebSockets()) {
+    const who = ws.deserializeAttachment();
+    if (who?.role !== "teacher" && who?.teamId !== teamId) continue;
+    try {
+      ws.send(data);
+    } catch {
+      console.log("Error sending team employees to a socket");
+    }
+  }
+}
+
+export async function getTeamEmployees({ room, user, payload, reply }) {
+  const teamId = user.role === "teacher" ? payload?.teamId : user.teamId;
+  if (!teamId) throw new Error("Join a team first");
+  const all = await loadTeamEmployees(room);
+  reply({ type: "team_employees", teamId, employees: all[teamId] ?? [] });
+}
+
+async function changeTeamEmployees(room, user, change) {
+  if (user.role !== "student") throw new Error("Only students edit their team's payroll");
+  const teamId = user.teamId;
+  if (!teamId) throw new Error("Join a team first");
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status === "game_over") throw new Error("The game is over");
+
+  await loadTeamEmployees(room);
+  const employees = await room.ctx.storage.transaction(async (transaction) => {
+    const all = (await transaction.get("teamEmployees")) ?? {};
+    const next = change(all[teamId] ?? []);
+    await transaction.put("teamEmployees", { ...all, [teamId]: next });
+    return next;
+  });
+  sendTeamEmployees(room, teamId, employees);
+}
+
+export async function createTeamEmployee({ room, user, payload }) {
+  await changeTeamEmployees(room, user, (list) =>
+    createEmployee(list, payload?.employee, crypto.randomUUID()),
+  );
+}
+
+export async function updateTeamEmployee({ room, user, payload }) {
+  await changeTeamEmployees(room, user, (list) =>
+    updateEmployee(list, payload?.id, payload?.employee),
+  );
+}
+
+export async function deleteTeamEmployee({ room, user, payload }) {
+  await changeTeamEmployees(room, user, (list) => deleteEmployee(list, payload?.id));
 }
 
 function roundStartedMessage(gameState, serverNow) {

@@ -1,11 +1,12 @@
 import { Alert, Box, Tab, Tabs, Typography } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { TeacherLobby } from "@/components/sims/program/game/TeacherLobby";
 import { StudentLobby } from "@/components/sims/program/game/StudentLobby";
 import ProjectDashboard from "./ProjectDashboard";
 import { PremisesEditor } from "@/components/sims/program/game/PremisesEditor";
+import { EmployeesEditor } from "@/components/sims/program/game/EmployeesEditor";
 
 export default function GameLobby() {
   const { code } = useParams();
@@ -27,6 +28,7 @@ export default function GameLobby() {
     round,
     timeLeft,
     closeReason,
+    teamEmployees,
     send,
     reconnect,
   } = useGameSocket(code, token);
@@ -82,7 +84,15 @@ export default function GameLobby() {
         {me.role === "teacher" ? (
           <TeacherRunningWorkspace projectSelection={projectSelection} premises={premises} send={send} />
         ) : (
-          <ProjectDashboard gameSelection={projectSelection} livePremises={premises} />
+          <StudentRunningWorkspace
+            projectSelection={projectSelection}
+            premises={premises}
+            teamId={teamAssignments[me.userId] || me.teamId}
+            teamEmployees={teamEmployees}
+            connected={connected}
+            socketError={socketError}
+            send={send}
+          />
         )}
       </>
     );
@@ -132,6 +142,41 @@ export default function GameLobby() {
         onChooseTeam={handleChooseTeam}
       />
     </>
+  );
+}
+
+// Student during a game: the dashboard, calculated with the team's payroll,
+// and the payroll table the team edits together.
+function StudentRunningWorkspace({ projectSelection, premises, teamId, teamEmployees, connected, socketError, send }) {
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const employees = teamId ? teamEmployees[teamId] : undefined;
+
+  // Ask for the team's payroll on connect and whenever the team changes.
+  useEffect(() => {
+    if (connected && teamId) send({ type: "employees_get" });
+  }, [connected, teamId, send]);
+
+  return (
+    <Box sx={{ px: { xs: 2, md: 4 }, pb: 4 }}>
+      <Tabs value={activeTab} onChange={(_event, value) => setActiveTab(value)} sx={{ mb: 2 }}>
+        <Tab value="dashboard" label="Dashboard" />
+        <Tab value="payroll" label="Payroll" />
+      </Tabs>
+      {activeTab === "dashboard" ? (
+        <ProjectDashboard gameSelection={projectSelection} livePremises={premises} liveEmployees={employees} />
+      ) : !teamId ? (
+        <Alert severity="info">You are not in a team yet.</Alert>
+      ) : (
+        <EmployeesEditor
+          employees={employees ?? []}
+          loading={!employees}
+          error={socketError}
+          onCreate={(employee) => send({ type: "employee_create", payload: { employee } })}
+          onUpdate={(id, employee) => send({ type: "employee_update", payload: { id, employee } })}
+          onDelete={(id) => send({ type: "employee_delete", payload: { id } })}
+        />
+      )}
+    </Box>
   );
 }
 

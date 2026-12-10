@@ -26,6 +26,7 @@ import Balance from "@/components/sims/program/Balance";
 import CashFlow from "@/components/sims/program/CashFlow";
 import FinancialRatios from "@/components/sims/program/FinancialRatios";
 import useFeasibilityModel from "@/hooks/sims/project/useFeasibilityModel";
+import { applyDerivedBase } from "../model/applyDerivedBase";
 import { PageTour } from "@/tours/PageTour";
 import TourButton from "@/components/global/TourButton";
 import { HORIZON_YEARS } from "../constants";
@@ -145,7 +146,7 @@ function MockStatement({ title, rows, years, blank = false }) {
   );
 }
 
-function ProjectDashboard({ gameSelection, livePremises }) {
+function ProjectDashboard({ gameSelection, livePremises, liveEmployees }) {
   const { programId, projectId } = useParams();
   const { programs, status } = usePrograms();
   const [tab, setTab] = useState(0);
@@ -269,6 +270,7 @@ function ProjectDashboard({ gameSelection, livePremises }) {
               project={project}
               currency={currency}
               livePremises={livePremises}
+              liveEmployees={liveEmployees}
             />
           </Provider>
         </Box>
@@ -277,17 +279,22 @@ function ProjectDashboard({ gameSelection, livePremises }) {
   );
 }
 
-function TabContent({ activeTab, programId, projectId, project, currency, livePremises }) {
+function TabContent({ activeTab, programId, projectId, project, currency, livePremises, liveEmployees }) {
   const placeholder = PLACEHOLDER_TABS[activeTab.id];
   const { data: cbm, isPending, isError } = useFeasibilityModel(
     LIVE_TAB_IDS.has(activeTab.id) ? project.gameId : undefined,
     "MXN",
     currency,
   );
-  const projectWithCbm = {
-    ...project,
-    cbm: { ...cbm, premises: livePremises?.premises ?? cbm?.premises },
-  };
+  // In a game: the live premises (teacher) and the team's payroll (students)
+  // replace the stored ones, and derived values are recomputed from them.
+  const projectWithCbm = React.useMemo(() => {
+    const live = { ...cbm, premises: livePremises?.premises ?? cbm?.premises };
+    if (!cbm || !liveEmployees) return { ...project, cbm: live };
+    // applyDerivedBase rewrites capacity.line: copy it so the cached model is untouched.
+    const withPayroll = applyDerivedBase({ ...live, capacity: { ...cbm.capacity }, employees: liveEmployees });
+    return { ...project, cbm: withPayroll };
+  }, [project, cbm, livePremises, liveEmployees]);
 
   if (placeholder) {
     return (
