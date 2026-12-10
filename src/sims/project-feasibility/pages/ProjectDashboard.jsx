@@ -26,9 +26,16 @@ import Balance from "@/components/sims/program/Balance";
 import CashFlow from "@/components/sims/program/CashFlow";
 import FinancialRatios from "@/components/sims/program/FinancialRatios";
 import useFeasibilityModel from "@/hooks/sims/project/useFeasibilityModel";
+import { applyDerivedBase } from "../model/applyDerivedBase";
 import { PageTour } from "@/tours/PageTour";
 import TourButton from "@/components/global/TourButton";
-import { HORIZON_YEARS } from "../constants";
+import ExportButton from "@/components/global/ExportButton.jsx";
+import {
+  buildWorkbook,
+  collectSheets,
+  downloadWorkbook,
+} from "@/utils/sims/excelExport.js";
+import { projectYears } from "../constants";
 import {
   findProgramProject,
   projectDisplayName,
@@ -145,7 +152,21 @@ function MockStatement({ title, rows, years, blank = false }) {
   );
 }
 
-function ProjectDashboard({ gameSelection, livePremises }) {
+// Resolves when predicate() is true, or after timeoutMs (never throws).
+function waitUntil(predicate, timeoutMs = 15000) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const tick = () => {
+      if (predicate() || Date.now() - started > timeoutMs) resolve();
+      else setTimeout(tick, 250);
+    };
+    tick();
+  });
+}
+
+// Calculator: mounted with no props (route programs/:programId/:projectId).
+// Game: GameLobby passes the room's project, live premises and team payroll.
+function ProjectDashboard({ gameSelection, livePremises, liveEmployees } = {}) {
   const { programId, projectId } = useParams();
   const { programs, status } = usePrograms();
   const [tab, setTab] = useState(0);
@@ -191,6 +212,33 @@ function ProjectDashboard({ gameSelection, livePremises }) {
       }),
     [project?.id],
   );
+  const contentRef = React.useRef(null);
+
+  // Full project: visits every tab in turn, waits for its tables/charts to
+  // render, collects them, then restores the tab the user was on.
+  const exportFullProject = async (progress = () => {}) => {
+    const original = tab;
+    const sheets = [];
+    try {
+      for (let index = 0; index < TABS.length; index += 1) {
+        const id = TABS[index].id;
+        progress(`Reading ${TABS[index].label} (${index + 1} of ${TABS.length})…`);
+        setTab(index);
+        await waitUntil(() => {
+          const el = contentRef.current;
+          return el?.dataset.tab === id && el.querySelector("table, svg, canvas") !== null;
+        });
+        // Let charts finish their animation before they are captured.
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        sheets.push(...(await collectSheets(contentRef.current, TABS[index].label)));
+      }
+    } finally {
+      setTab(original);
+    }
+    progress("Building the Excel file…");
+    const name = `${projectDisplayName(project)}-full-project`;
+    await downloadWorkbook(await buildWorkbook(sheets), name);
+  };
 
   if (!gameSelection && status === "loading") return null;
 
@@ -240,6 +288,15 @@ function ProjectDashboard({ gameSelection, livePremises }) {
             <MenuItem value="USD">USD</MenuItem>
           </Select>
         </FormControl>
+        <ExportButton
+          getRoot={() => contentRef.current}
+          fileName={`${projectDisplayName(project)}-${activeTab.id}`}
+          label="Download Excel"
+        />
+        <ExportButton
+          onExport={exportFullProject}
+          label="Download full project"
+        />
       </Box>
 
       <Tabs
@@ -259,7 +316,7 @@ function ProjectDashboard({ gameSelection, livePremises }) {
         ))}
       </Tabs>
 
-      <Box id="project-dashboard-content">
+      <Box id="project-dashboard-content" ref={contentRef} data-tab={activeTab.id}>
         <Box sx={{ mt: 2 }}>
           <Provider store={editsStore}>
             <TabContent
@@ -269,6 +326,7 @@ function ProjectDashboard({ gameSelection, livePremises }) {
               project={project}
               currency={currency}
               livePremises={livePremises}
+              liveEmployees={liveEmployees}
             />
           </Provider>
         </Box>
@@ -277,17 +335,22 @@ function ProjectDashboard({ gameSelection, livePremises }) {
   );
 }
 
-function TabContent({ activeTab, programId, projectId, project, currency, livePremises }) {
+function TabContent({ activeTab, programId, projectId, project, currency, livePremises, liveEmployees }) {
   const placeholder = PLACEHOLDER_TABS[activeTab.id];
   const { data: cbm, isPending, isError } = useFeasibilityModel(
     LIVE_TAB_IDS.has(activeTab.id) ? project.gameId : undefined,
     "MXN",
     currency,
   );
-  const projectWithCbm = {
-    ...project,
-    cbm: { ...cbm, premises: livePremises?.premises ?? cbm?.premises },
-  };
+  // In a game: the live premises (teacher) and the team's payroll (students)
+  // replace the stored ones, and derived values are recomputed from them.
+  const projectWithCbm = React.useMemo(() => {
+    const live = { ...cbm, premises: livePremises?.premises ?? cbm?.premises };
+    if (!cbm || !liveEmployees) return { ...project, cbm: live };
+    // applyDerivedBase rewrites capacity.line: copy it so the cached model is untouched.
+    const withPayroll = applyDerivedBase({ ...live, capacity: { ...cbm.capacity }, employees: liveEmployees });
+    return { ...project, cbm: withPayroll };
+  }, [project, cbm, livePremises, liveEmployees]);
 
   if (placeholder) {
     return (
@@ -333,7 +396,7 @@ function TabContent({ activeTab, programId, projectId, project, currency, livePr
       key={`${programId}-${projectId}-${activeTab.id}`}
       title={activeTab.label}
       rows={BALANCE_ROWS}
-      years={HORIZON_YEARS.slice(0, 4)}
+      years={projectYears(projectWithCbm?.cbm).slice(0, 4)}
     />
   );
 }

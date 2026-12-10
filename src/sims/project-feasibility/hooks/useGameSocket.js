@@ -52,6 +52,9 @@ export function useGameSocket(code, token) {
   const [closeReason, setCloseReason] = useState(null);
   const [lastError, setLastError] = useState(null);
   const [reconnectNonce, setReconnectNonce] = useState(0);
+  // Team payroll by team id (team_employees messages): the student's own team,
+  // or any team the teacher asked for.
+  const [teamEmployees, setTeamEmployees] = useState({});
   const wsRef = useRef(null);
 
   useEffect(() => {
@@ -127,6 +130,9 @@ export function useGameSocket(code, token) {
             totalRounds: msg.totalRounds,
             endsAt: msg.endsAt - (msg.serverNow - Date.now()),
           });
+          break;
+        case "team_employees":
+          setTeamEmployees((current) => ({ ...current, [msg.teamId]: msg.employees ?? [] }));
           break;
         case "game_over":
           setGameStatus("game_over");
@@ -228,6 +234,7 @@ export function useGameSocket(code, token) {
     timeLeft,
     closeReason,
     lastError,
+    teamEmployees,
     send,
     reconnect,
   };

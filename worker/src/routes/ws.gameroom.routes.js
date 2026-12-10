@@ -1,6 +1,10 @@
 import {
   assignStudentToTeam,
   chooseStudentTeam,
+  createTeamEmployee,
+  deleteTeamEmployee,
+  getTeamEmployees,
+  updateTeamEmployee,
   setStudentTeamChanges,
   startGame,
   studentAction,
@@ -17,3 +21,7 @@ router.on("set_team_changes", requireTeacher, setStudentTeamChanges);
 router.on("choose_team", requireAuth, chooseStudentTeam);
 router.on("action", requireTeacher, studentAction);
 router.on("update_premise", requireTeacher, updatePremise);
+router.on("employees_get", requireAuth, getTeamEmployees);
+router.on("employee_create", requireAuth, createTeamEmployee);
+router.on("employee_update", requireAuth, updateTeamEmployee);
+router.on("employee_delete", requireAuth, deleteTeamEmployee);

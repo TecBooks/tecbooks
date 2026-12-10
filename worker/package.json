@@ -15,6 +15,7 @@
     "db:migrate:main": "wrangler d1 migrations apply tecbooks-db --remote",
     "db:migrate:develop": "wrangler d1 migrations apply tecbooks-db-develop --env develop --remote",
     "types": "wrangler types",
+    "bots": "node scripts/lobby-bots.mjs",
     "tail:main": "wrangler tail",
     "tail:develop": "wrangler tail --env develop"
   },

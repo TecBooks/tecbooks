@@ -1,5 +1,5 @@
 import { Logger } from '../utils/logger.js'
-import { HORIZON_YEARS } from '../constants.js'
+import { projectYears } from '../constants.js'
 
 const logger = new Logger('ApplyDerivedBase')
 
@@ -9,6 +9,26 @@ function asNumber(value) {
 
 function pct(value) {
   return asNumber(value)
+}
+
+/**
+ * Employer cost of one position per month. ISR is withheld from the employee,
+ * not added to employer cost - excluded to match the template's own
+ * "Salario Integrado" column. Shared with the game payroll table so the
+ * number shown is the one the statements use.
+ */
+export function integratedSalary(employee) {
+  const salary = asNumber(employee.percepcion)
+  const benefitsTotal =
+    salary *
+      (pct(employee.imss) +
+        pct(employee.infonavit) +
+        pct(employee.valesDespensa) +
+        pct(employee.primaVacacional) +
+        pct(employee.fondoAhorro) +
+        pct(employee.comedor)) +
+    (salary / 30) * pct(employee.aguinaldo)
+  return { benefitsTotal, salarioIntegrado: salary + benefitsTotal }
 }
 
 const LINE_FIELDS = [
@@ -33,22 +53,22 @@ const LINE_FIELDS = [
  * otherwise" convention the rest of the app already uses - so every
  * consumer of project.capacity.line can assume an array, always.
  */
-function normalizeCapacityLine(line) {
+function normalizeCapacityLine(line, years) {
   const normalized = {}
   LINE_FIELDS.forEach((field) => {
     const value = line?.[field]
     if (Array.isArray(value)) {
       normalized[field] = value
     } else if (typeof value === 'number' && Number.isFinite(value)) {
-      normalized[field] = HORIZON_YEARS.map(() => value)
+      normalized[field] = years.map(() => value)
     } else {
-      normalized[field] = HORIZON_YEARS.map(() => undefined)
+      normalized[field] = years.map(() => undefined)
     }
   })
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
+const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -
@@ -56,14 +76,17 @@ const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES']
  */
 function classifyEmployeeCategory(name, type) {
   const upperName = String(name ?? '').toUpperCase()
-  if (upperName.startsWith('MOD ')) return 'direct'
-  if (upperName.startsWith('MOID ')) return 'indirect'
-  if (upperName.startsWith('IM ') || upperName.includes('INGENIERO')) return 'engineering'
+  // Spanish: MOD (direct), MOID (indirect), IM (engineering).
+  // English template: DL (direct labor), IL (indirect labor), ME (engineering).
+  if (upperName.startsWith('MOD ') || upperName.startsWith('DL ')) return 'direct'
+  if (upperName.startsWith('MOID ') || upperName.startsWith('IL ')) return 'indirect'
+  if (upperName.startsWith('IM ') || upperName.startsWith('ME ')) return 'engineering'
+  if (upperName.includes('INGENIERO') || upperName.includes('ENGINEER')) return 'engineering'
   if (ENGINEERING_EXACT_NAMES.includes(upperName)) return 'engineering'
 
   const normalizedType = String(type ?? '').trim().toLowerCase()
-  if (normalizedType === 'administracion') return 'administrative'
-  if (normalizedType === 'operacion') return 'indirect'
+  if (normalizedType === 'administracion' || normalizedType === 'administration') return 'administrative'
+  if (normalizedType === 'operacion' || normalizedType === 'operations') return 'indirect'
   return null
 }
 
@@ -100,11 +123,12 @@ export function applyDerivedBase(project) {
   // 0 only, for the one existing consumer (BreakEvenSummary's per-unit labor
   // cost) that expects a single year-zero number - annualCapacityByYear is
   // the new per-year series everything else should use going forward.
-  project.capacity.line = normalizeCapacityLine(project.capacity.line)
+  const years = projectYears(project)
+  project.capacity.line = normalizeCapacityLine(project.capacity.line, years)
   const line = project.capacity.line
 
   const { unitsPerHour, capacity: annualCapacity } = capacityForIndex(line, 0)
-  const annualCapacityByYear = HORIZON_YEARS.map((_, index) => capacityForIndex(line, index).capacity)
+  const annualCapacityByYear = years.map((_, index) => capacityForIndex(line, index).capacity)
 
   const machines = project.capacity.machines
   const operatorCount = machines.reduce((acc, machine) => acc + asNumber(machine.operators), 0)
@@ -119,18 +143,7 @@ export function applyDerivedBase(project) {
   const yearZeroOrdersSum = project.demand.yearZeroOrders.reduce((acc, n) => acc + asNumber(n), 0)
 
   const employees = project.employees.map((employee) => {
-    // ISR is withheld from the employee, not added to employer cost - excluded here
-    // to match the template's own "Salario Integrado" column.
-    const benefitsTotal =
-      asNumber(employee.percepcion) *
-      (pct(employee.imss) +
-        pct(employee.infonavit) +
-        pct(employee.valesDespensa) +
-        pct(employee.primaVacacional) +
-        pct(employee.fondoAhorro) +
-        pct(employee.comedor))
-        + asNumber(employee.percepcion) / 30 * pct(employee.aguinaldo)
-        
+    const { benefitsTotal } = integratedSalary(employee)
     const category = classifyEmployeeCategory(employee.name, employee.type)
     if (!category) {
       logger.warn('employee did not match any category - excluded from workforce totals', {
