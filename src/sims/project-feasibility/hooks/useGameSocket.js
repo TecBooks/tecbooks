@@ -56,6 +56,10 @@ export function useGameSocket(code, token) {
   // Team payroll by team id (team_employees messages): the student's own team,
   // or any team the teacher asked for.
   const [teamEmployees, setTeamEmployees] = useState({});
+  // Team suppliers by team id (team_suppliers): { parts, suppliers, materialCostPerUnit }.
+  const [teamSuppliers, setTeamSuppliers] = useState({});
+  // Closed rounds: [{ round, results: { [teamId]: { year, netFlow, balance } } }].
+  const [roundResults, setRoundResults] = useState([]);
   const wsRef = useRef(null);
 
   useEffect(() => {
@@ -104,6 +108,7 @@ export function useGameSocket(code, token) {
           setTeamMembers(msg.teamMembers || []);
           setTeamAssignments(msg.teamAssignments || {});
           setAllowTeamChanges(msg.allowTeamChanges !== false);
+          setRoundResults(msg.roundResults || []);
           break;
         case "premise_updated":
           setPremises((current) => applyPremiseChange(current, msg));
@@ -144,6 +149,22 @@ export function useGameSocket(code, token) {
           break;
         case "team_employees":
           setTeamEmployees((current) => ({ ...current, [msg.teamId]: msg.employees ?? [] }));
+          break;
+        case "team_suppliers":
+          setTeamSuppliers((current) => ({
+            ...current,
+            [msg.teamId]: {
+              parts: msg.parts ?? [],
+              suppliers: msg.suppliers ?? [],
+              materialCostPerUnit: msg.materialCostPerUnit ?? 0,
+            },
+          }));
+          break;
+        case "round_closed":
+          setRoundResults((current) => [
+            ...current.filter((entry) => entry.round !== msg.round),
+            { round: msg.round, results: msg.results ?? {} },
+          ]);
           break;
         case "game_over":
           setGameStatus("game_over");
@@ -247,6 +268,8 @@ export function useGameSocket(code, token) {
     closeReason,
     lastError,
     teamEmployees,
+    teamSuppliers,
+    roundResults,
     send,
     reconnect,
   };

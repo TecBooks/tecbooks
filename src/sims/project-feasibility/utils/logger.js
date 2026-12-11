@@ -16,7 +16,9 @@ function resolveLevel() {
   const storage = safeLocalStorage()
   const stored = storage?.getItem(STORAGE_KEY)
   if (stored && LEVELS[stored] !== undefined) return stored
-  return import.meta.env.DEV ? 'debug' : 'warn'
+  // import.meta.env only exists under Vite; the worker also bundles this
+  // module (game year close), where it is undefined.
+  return import.meta.env?.DEV ? 'debug' : 'warn'
 }
 
 function record(entry) {

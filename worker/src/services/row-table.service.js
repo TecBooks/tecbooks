@@ -14,6 +14,11 @@ async function requireOwnedGame(database, gameId, userId) {
 /** { [tableKey]: [{ rowId, label, values: { [year]: value } }] } - grouped from the flat (row_id, year) rows. */
 export async function listTableRows(database, { gameId, userId }) {
   await requireOwnedGame(database, gameId, userId);
+  return listTableRowsForGame(database, gameId);
+}
+
+/** Same shape as listTableRows, for an already-authorized game (no owner check). */
+export async function listTableRowsForGame(database, gameId) {
   const rows = await listRowsForGame(database, gameId);
 
   const byTable = {};

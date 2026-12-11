@@ -78,6 +78,21 @@ export async function listBomPartsForPlayer(database, { bomId, teamId, userId })
   return results ?? [];
 }
 
+/** Every row of a BOM with its Excel price (game rooms seed suppliers from it). */
+export async function listBomRows(database, bomId) {
+  if (!bomId) return [];
+  const { results } = await database
+    .prepare(
+      `SELECT id, material_code, material, amount, price
+       FROM required_materials
+       WHERE bom_id = ?
+       ORDER BY id`,
+    )
+    .bind(bomId)
+    .all();
+  return results ?? [];
+}
+
 /** One BOM row, only if it belongs to the given BOM. */
 export async function getBomRow(database, { requiredMaterialId, bomId }) {
   return database

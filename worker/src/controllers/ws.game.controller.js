@@ -24,6 +24,13 @@ import {
 import {
   getProductionTeam,
 } from "../services/production-lines.service.js";
+import {
+  changeTeamSupplier,
+  loadSupplierSetup,
+  partCostsFor,
+  seedTeamSuppliers,
+  teamSupplierView,
+} from "../services/team-suppliers.service.js";
 
 export async function broadcastPresence({ room, exclude }) {
   const teamState = await getTeamState(room.ctx.storage);
@@ -176,6 +183,9 @@ export async function endRound({ room }) {
     return;
   }
 
+  // The round that just ended closes its project year for every team.
+  await closeRoundYear(room, gameState.currentRound);
+
   if (gameState.currentRound >= gameState.totalRounds) {
     const finishedState = { ...gameState, status: "game_over" };
     await room.ctx.storage.put("gameState", finishedState);
@@ -284,6 +294,142 @@ export async function updateTeamEmployee({ room, user, payload }) {
 
 export async function deleteTeamEmployee({ room, user, payload }) {
   await changeTeamEmployees(room, user, (list) => deleteEmployee(list, payload?.id));
+}
+
+// --- Team suppliers (services/team-suppliers.service.js) -------------------
+
+function randomInt(n) {
+  const buffer = new Uint32Array(1);
+  crypto.getRandomValues(buffer);
+  return buffer[0] % n;
+}
+
+// The project's BOM + catalog (read once) and every team's supplier per part,
+// seeded at random the first time anyone needs them.
+async function loadTeamSuppliers(room) {
+  let setup = await room.ctx.storage.get("supplierSetup");
+  if (!setup) {
+    const projectGameId = await room.ctx.storage.get("projectGameId");
+    if (!Number.isInteger(projectGameId)) throw new Error("The room's project is unavailable");
+    setup = await loadSupplierSetup(room.env.DB, projectGameId);
+  }
+  const teamState = await getTeamState(room.ctx.storage);
+  const seeded = seedTeamSuppliers(teamState?.teams, setup, randomInt);
+  return room.ctx.storage.transaction(async (transaction) => {
+    const storedSetup = (await transaction.get("supplierSetup")) ?? setup;
+    const assignments = (await transaction.get("teamSuppliers")) ?? seeded;
+    await transaction.put("supplierSetup", storedSetup);
+    await transaction.put("teamSuppliers", assignments);
+    return { setup: storedSetup, assignments };
+  });
+}
+
+// A team's suppliers go to its members and to the teacher only.
+function sendTeamSuppliers(room, teamId, view) {
+  const data = JSON.stringify({ type: "team_suppliers", teamId, ...view });
+  for (const ws of room.ctx.getWebSockets()) {
+    const who = ws.deserializeAttachment();
+    if (who?.role !== "teacher" && who?.teamId !== teamId) continue;
+    try {
+      ws.send(data);
+    } catch {
+      console.log("Error sending team suppliers to a socket");
+    }
+  }
+}
+
+export async function getTeamSuppliers({ room, user, payload, reply }) {
+  const teamId = user.role === "teacher" ? payload?.teamId : user.teamId;
+  if (!teamId) throw new Error("Join a team first");
+  const { setup, assignments } = await loadTeamSuppliers(room);
+  reply({ type: "team_suppliers", teamId, ...teamSupplierView(setup, assignments[teamId]) });
+}
+
+export async function changeTeamSupplierChoice({ room, user, payload }) {
+  if (user.role !== "student") throw new Error("Only students choose their team's suppliers");
+  const teamId = user.teamId;
+  if (!teamId) throw new Error("Join a team first");
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status !== "running") throw new Error("Suppliers can only be changed while the game runs");
+
+  const { setup } = await loadTeamSuppliers(room);
+  const assignment = await room.ctx.storage.transaction(async (transaction) => {
+    const all = (await transaction.get("teamSuppliers")) ?? {};
+    const next = changeTeamSupplier(all[teamId] ?? {}, setup, payload?.requiredMaterialId, payload?.supplierId);
+    await transaction.put("teamSuppliers", { ...all, [teamId]: next });
+    return next;
+  });
+  sendTeamSuppliers(room, teamId, teamSupplierView(setup, assignment));
+}
+
+// --- Round close = one project year (services/round-close.service.js) ------
+
+// Applies the year `round` stands for (round 1 = year zero) to every team's
+// balance: + that year's net cash flow with the team's payroll and suppliers.
+// A failure here must not stop the game: it is reported and the round moves on.
+async function closeRoundYear(room, round) {
+  try {
+    const projectGameId = await room.ctx.storage.get("projectGameId");
+    if (!Number.isInteger(projectGameId)) return;
+    const teams = (await getTeamState(room.ctx.storage))?.teams ?? [];
+    const employeesByTeam = await loadTeamEmployees(room);
+    const { assignments } = await loadTeamSuppliers(room);
+    const partCostsByTeam = Object.fromEntries(
+      Object.entries(assignments).map(([teamId, assignment]) => [teamId, partCostsFor(assignment)]),
+    );
+
+    const { closeTeamYears } = await import("../services/round-close.service.js");
+    const flows = await closeTeamYears(
+      room.env.DB,
+      projectGameId,
+      teams,
+      { employeesByTeam, partCostsByTeam },
+      round - 1,
+    );
+
+    const { state, results } = await room.ctx.storage.transaction(async (transaction) => {
+      const current = await transaction.get("productionState");
+      const teamsState = { ...(current?.teams ?? {}) };
+      const closed = {};
+      for (const [teamId, flow] of Object.entries(flows)) {
+        if (!teamsState[teamId]) continue;
+        const balance = teamsState[teamId].balance + flow.netFlow;
+        teamsState[teamId] = { ...teamsState[teamId], balance };
+        closed[teamId] = { ...flow, balance };
+      }
+      const next = current ? { ...current, teams: teamsState } : null;
+      if (next) await transaction.put("productionState", next);
+      const history = (await transaction.get("roundResults")) ?? [];
+      await transaction.put("roundResults", [...history, { round, results: closed }]);
+      return { state: next, results: closed };
+    });
+
+    if (state) {
+      for (const teamId of Object.keys(results)) publishProductionTeam({ room, state, teamId });
+    }
+    sendRoundClosed(room, round, results);
+  } catch (error) {
+    console.error("Round close failed", error);
+    room.broadcast({ type: "error", message: "The results of this round could not be calculated." });
+  }
+}
+
+// Each team sees its own result; the teacher sees every team's.
+function sendRoundClosed(room, round, results) {
+  for (const ws of room.ctx.getWebSockets()) {
+    const who = ws.deserializeAttachment();
+    const visible =
+      who?.role === "teacher"
+        ? results
+        : who?.teamId && results[who.teamId]
+          ? { [who.teamId]: results[who.teamId] }
+          : {};
+    try {
+      ws.send(JSON.stringify({ type: "round_closed", round, results: visible }));
+    } catch {
+      console.log("Error sending round results to a socket");
+    }
+  }
 }
 
 // --- Production lines (services/production-lines.service.js) --------------

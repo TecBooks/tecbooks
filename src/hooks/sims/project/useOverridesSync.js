@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import useTableRows from './useTableRows.js'
 import { replaceTableRowsRequest } from '@/sims/project-feasibility/api/rows.api.js'
+import { useGameRoomAccess } from '@/sims/project-feasibility/game/GameRoomAccessContext'
 
 const SAVE_DEBOUNCE_MS = 800
 
@@ -24,6 +25,8 @@ const SAVE_DEBOUNCE_MS = 800
 export default function useOverridesSync(gameId, slice, tableKey, rowKeys) {
   const dispatch = useDispatch()
   const { data } = useTableRows(gameId)
+  // A game-room player reads the teacher's project: edits stay in the session.
+  const readOnly = Boolean(useGameRoomAccess())
   const overrides = useSelector(slice.selectOverrides)
   const hydratedFor = useRef(null)
   const saveTimer = useRef(null)
@@ -52,7 +55,7 @@ export default function useOverridesSync(gameId, slice, tableKey, rowKeys) {
   }, [data, gameId])
 
   useEffect(() => {
-    if (hydratedFor.current !== gameId) return
+    if (readOnly || hydratedFor.current !== gameId) return
     if (!Number.isInteger(gameId) || gameId < 1) return
     clearTimeout(saveTimer.current)
     pendingSave.current = { gameId, tableKey, payload }
@@ -63,7 +66,7 @@ export default function useOverridesSync(gameId, slice, tableKey, rowKeys) {
     return () => clearTimeout(saveTimer.current)
     // payloadKey (not payload) so unrelated override edits don't re-save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payloadKey, gameId, tableKey])
+  }, [payloadKey, gameId, tableKey, readOnly])
 
   useEffect(() => {
     return () => {

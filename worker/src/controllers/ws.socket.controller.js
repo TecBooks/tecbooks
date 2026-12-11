@@ -78,6 +78,18 @@ export async function connectSocket(room, request) {
     );
     production = getProductionPayload(state, me.role, me.teamId);
   }
+  // Closed rounds so far: the teacher sees every team, a student only theirs.
+  const roundResults = ((await room.ctx.storage.get("roundResults")) ?? []).map(
+    ({ round, results }) => ({
+      round,
+      results:
+        me.role === "teacher"
+          ? results
+          : me.teamId && results[me.teamId]
+            ? { [me.teamId]: results[me.teamId] }
+            : {},
+    }),
+  );
   room.ctx.acceptWebSocket(server, [me.role]);
   server.serializeAttachment(me);
   server.send(
@@ -92,6 +104,7 @@ export async function connectSocket(room, request) {
       projectSelection: hasProjectSelection ? projectSelection : null,
       premises,
       production,
+      roundResults,
     }),
   );
   if (gameState?.status === "running") {

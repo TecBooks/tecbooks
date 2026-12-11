@@ -27,7 +27,7 @@ import Balance from "@/components/sims/program/Balance";
 import CashFlow from "@/components/sims/program/CashFlow";
 import FinancialRatios from "@/components/sims/program/FinancialRatios";
 import useFeasibilityModel from "@/hooks/sims/project/useFeasibilityModel";
-import { applyDerivedBase } from "../model/applyDerivedBase";
+import { applyTeamDecisions } from "../game/teamDecisions";
 import { PageTour } from "@/tours/PageTour";
 import TourButton from "@/components/global/TourButton";
 import ExportButton from "@/components/global/ExportButton.jsx";
@@ -168,12 +168,13 @@ function waitUntil(predicate, timeoutMs = 15000) {
 }
 
 // Calculator: mounted with no props (route programs/:programId/:projectId).
-// Game: GameLobby passes the room's project, live premises, team payroll
-// (students) and the teams' production lines.
+// Game: GameLobby passes the room's project, live premises, the team's payroll
+// and suppliers, and the teams' production lines.
 function ProjectDashboard({
   gameSelection,
   livePremises,
   liveEmployees,
+  liveSuppliers,
   productionData,
   productionTeamId,
   readOnly = false,
@@ -407,6 +408,7 @@ function ProjectDashboard({
               currency={currency}
               livePremises={livePremises}
               liveEmployees={liveEmployees}
+              liveSuppliers={liveSuppliers}
               gameSelection={gameSelection}
               productionData={productionData}
               productionTeamId={productionTeamId}
@@ -431,6 +433,7 @@ function TabContent({
   currency,
   livePremises,
   liveEmployees,
+  liveSuppliers,
   gameSelection,
   productionData,
   productionTeamId,
@@ -449,15 +452,31 @@ function TabContent({
     "MXN",
     currency,
   );
-  // In a game: the live premises (teacher) and the team's payroll (students)
-  // replace the stored ones, and derived values are recomputed from them.
+  // In a game: the teacher's live premises and the team's payroll and
+  // suppliers replace the stored ones and every statement is recomputed - the
+  // same applyTeamDecisions the worker uses to close each round's year. Room
+  // amounts are MXN; cbm.currencyRate converts them to the selected currency.
+  const partCosts = React.useMemo(
+    () =>
+      liveSuppliers
+        ? Object.fromEntries(
+            liveSuppliers.parts
+              .filter((part) => typeof part.unitCost === "number")
+              .map((part) => [part.requiredMaterialId, part.unitCost]),
+          )
+        : undefined,
+    [liveSuppliers],
+  );
   const projectWithCbm = React.useMemo(() => {
-    const live = { ...cbm, premises: livePremises?.premises ?? cbm?.premises };
-    if (!cbm || !liveEmployees) return { ...project, cbm: live };
-    // applyDerivedBase rewrites capacity.line: copy it so the cached model is untouched.
-    const withPayroll = applyDerivedBase({ ...live, capacity: { ...cbm.capacity }, employees: liveEmployees });
-    return { ...project, cbm: withPayroll };
-  }, [project, cbm, livePremises, liveEmployees]);
+    if (!cbm) return { ...project, cbm };
+    if (!livePremises && !liveEmployees && !partCosts) return { ...project, cbm };
+    const decided = applyTeamDecisions(
+      cbm,
+      { premises: livePremises?.premises, employees: liveEmployees, partCosts },
+      cbm.currencyRate ?? 1,
+    );
+    return { ...project, cbm: decided };
+  }, [project, cbm, livePremises, liveEmployees, partCosts]);
 
   if (placeholder) {
     return (

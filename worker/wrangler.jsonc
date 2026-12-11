@@ -6,6 +6,11 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// The game's year close reuses the frontend financial model
+	// (services/round-close.service.js), whose modules import "@/..." = ../src.
+	"alias": {
+		"@": "../src"
+	},
 	"durable_objects": {
 		"bindings": [
 			{

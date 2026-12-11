@@ -33,8 +33,15 @@ export async function getFeasibilityModel(database, { gameId, userId }) {
     error.status = 404;
     throw error;
   }
-  const playerUserId = owned ? null : userId;
+  return buildFeasibilityModel(database, game, { playerUserId: owned ? null : userId });
+}
 
+/**
+ * The CBM of an already-authorized `games` row (owner or game-room player).
+ * `playerUserId`: a team member's supplier prices for the BOM; null = Excel prices.
+ */
+export async function buildFeasibilityModel(database, game, { playerUserId = null } = {}) {
+  const gameId = game.id;
   const teamId = await getGameTeamId(database, gameId);
   const employees = teamId ? await listTeamEmployees(database, teamId) : [];
   const compensation = await listEmployeeCompensation(

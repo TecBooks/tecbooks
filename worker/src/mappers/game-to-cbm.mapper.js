@@ -372,6 +372,8 @@ export function mapGameRowsToCbm({
       salePrice: asNumber(bom?.sale_price),
       parts: (bomParts ?? []).map((part) => ({
         id: part.material_code,
+        // required_materials.id: game supplier prices are keyed by it.
+        requiredMaterialId: part.id,
         description: part.material,
         quantity: asNumber(part.amount, 0),
         cost: asNumber(part.price, 0),

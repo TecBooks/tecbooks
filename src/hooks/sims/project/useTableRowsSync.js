@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import useTableRows from './useTableRows.js'
 import { replaceTableRowsRequest } from '@/sims/project-feasibility/api/rows.api.js'
+import { useGameRoomAccess } from '@/sims/project-feasibility/game/GameRoomAccessContext'
 
 const SAVE_DEBOUNCE_MS = 800
 
@@ -43,6 +44,8 @@ const SAVE_DEBOUNCE_MS = 800
 export default function useTableRowsSync(gameId, slice, tableKey, { fallbackRows } = {}) {
   const dispatch = useDispatch()
   const { data } = useTableRows(gameId)
+  // A game-room player reads the teacher's project: edits stay in the session.
+  const readOnly = Boolean(useGameRoomAccess())
   const customRows = useSelector(slice.selectCustomRows)
   const hydratedFor = useRef(null)
   const saveTimer = useRef(null)
@@ -62,7 +65,7 @@ export default function useTableRowsSync(gameId, slice, tableKey, { fallbackRows
   useEffect(() => {
     // Never write to a project whose rows haven't landed in Redux yet - the
     // store starts empty, and an empty PUT is a DELETE (see the header).
-    if (hydratedFor.current !== gameId) return
+    if (readOnly || hydratedFor.current !== gameId) return
     if (!Number.isInteger(gameId) || gameId < 1) return
     clearTimeout(saveTimer.current)
     const payload = customRows.map((row) => ({ rowId: row.id, label: row.label, values: row.values }))
@@ -75,7 +78,7 @@ export default function useTableRowsSync(gameId, slice, tableKey, { fallbackRows
     // since this cleanup also runs when customRows changes. The flush lives in
     // the [gameId] effect below.
     return () => clearTimeout(saveTimer.current)
-  }, [customRows, gameId, tableKey])
+  }, [customRows, gameId, tableKey, readOnly])
 
   // Flush the pending write when leaving a project or unmounting. Deps are
   // [gameId] so this cleanup runs exactly twice: once per project switch, and
