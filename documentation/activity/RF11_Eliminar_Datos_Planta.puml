@@ -1,0 +1,16 @@
+@startuml RF11_Eliminar_Datos_Planta
+title RF11 - Eliminar datos de Planta
+|Usuario|
+start
+:Seleccionar línea o dato de planta;
+:Confirmar eliminación;
+|Sistema|
+:Verificar dependencias;
+if (¿Puede eliminarse?) then (sí)
+  :Eliminar dato;
+  :Recalcular capacidad;
+else (no)
+  :Bloquear y explicar dependencia;
+endif
+stop
+@enduml

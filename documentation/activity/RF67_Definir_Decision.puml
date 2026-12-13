@@ -1,0 +1,12 @@
+@startuml RF67_Definir_Decision
+title RF67 - Definir decisión
+|Sistema|
+start
+:Leer TIR y TREMA;
+if (¿TIR >= TREMA?) then (sí)
+  :Marcar proyecto como viable;
+else (no)
+  :Marcar proyecto como no viable;
+endif
+stop
+@enduml

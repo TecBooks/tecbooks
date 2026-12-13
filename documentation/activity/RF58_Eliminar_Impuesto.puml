@@ -1,0 +1,11 @@
+@startuml RF58_Eliminar_Impuesto
+title RF58 - Eliminar impuesto
+|Usuario|
+start
+:Seleccionar impuesto;
+:Confirmar eliminación;
+|Sistema|
+:Eliminar impuesto;
+:Recalcular estados financieros;
+stop
+@enduml

@@ -1,0 +1,23 @@
+@startuml RF74_Crear_Tabla_Razones
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF74 - Razones financieras - Secuencia
+actor Usuario
+boundary "Ratios\nReact" as UI
+control "RATIO_DEFINITIONS" as Ratio
+entity "Balance/Income calculations" as Model
+Usuario -> UI ++ : abre Ratios
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : activos, pasivos, ventas, utilidad
+Model -->> UI -- : totales por año
+UI -> Ratio ++ : calcular 8 razones
+Ratio -->> UI -- : resultado
+
+loop cada razón
+  Ratio -> Ratio : safeDivide / fórmula
+end
+Ratio -->> UI -- : tabla de razones
+@enduml

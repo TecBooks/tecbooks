@@ -1,0 +1,24 @@
+@startuml RF50_Crear_Tabla_Costos
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF50 - Crear tabla de costos - Secuencia
+actor Usuario
+boundary "Cost Table\nReact" as UI
+control "cbmToCostTableInputs" as Mapper
+control "buildCostOfSales" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : Abre Cost Table
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : cargar modelo
+
+Model -> Mapper ++ : CBM completo
+
+Mapper -> Mapper : employees, production, premises
+Mapper -> Calc ++ : entradas normalizadas
+
+Calc -> Calc : costos directos/indirectos
+Calc -->> UI -- : costOfSalesByYear
+@enduml

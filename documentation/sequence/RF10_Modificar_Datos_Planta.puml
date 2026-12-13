@@ -1,0 +1,28 @@
+@startuml RF10_Modificar_Datos_Planta
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF10 - Modificar datos de Planta - Secuencia
+actor Usuario
+boundary "ProductionLinesPanel" as UI
+control "productionLines.config" as Config
+control "Worker Feasibility" as Worker
+database "D1" as DB
+Usuario -> UI ++ : Modifica línea
+UI -->> Usuario -- : resultado
+
+UI -> Config ++ : validateProductionLineUpdate()
+Config -->> UI -- : resultado
+
+alt válida
+  UI --> Worker : enviar actualización
+  Worker -> DB ++ : UPDATE production_line / yearly
+  DB -->> Worker -- : actualizado
+  Worker -->> UI -- : línea actualizada
+  UI -> Config ++ : calculateAnnualCapacity()
+  Config -->> UI -- : resultado
+else inválida
+  Config -->> UI -- : error
+end
+@enduml

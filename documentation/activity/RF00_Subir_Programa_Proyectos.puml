@@ -1,0 +1,22 @@
+@startuml RF00_Subir_Programa_Proyectos
+title RF00 - Subir Programa de proyectos
+|Usuario|
+start
+:Seleccionar uno o varios archivos Excel;
+:Definir año cero y horizonte;
+|Parser|
+:Leer hojas en español/inglés;
+:Validar estructura y coherencia;
+if (¿Hay errores?) then (sí)
+  :Mantener archivos en staging;
+  :Mostrar errores y advertencias;
+else (no)
+  |Sistema|
+  :Crear programa y proyectos;
+  :Guardar libro original en R2;
+  :Persistir tablas derivadas en D1;
+  |Usuario|
+  :Abrir programa creado;
+endif
+stop
+@enduml

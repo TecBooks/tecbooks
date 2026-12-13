@@ -1,0 +1,16 @@
+@startuml RF10_Modificar_Datos_Planta
+title RF10 - Modificar datos de Planta
+|Usuario|
+start
+:Seleccionar línea de producción;
+:Modificar parámetros;
+|Sistema|
+:Validar límite y datos;
+if (¿Actualización válida?) then (sí)
+  :Persistir cambios;
+  :Recalcular capacidad;
+else (no)
+  :Mostrar validación;
+endif
+stop
+@enduml

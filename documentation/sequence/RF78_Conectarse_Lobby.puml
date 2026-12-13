@@ -1,0 +1,29 @@
+@startuml RF78_Conectarse_Lobby
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF78 - Conectarse al Lobby - Secuencia
+actor Estudiante
+boundary "JoinLobby\nReact" as UI
+boundary "game.api" as API
+control "games.controller" as Ctrl
+control "game-room.service" as Service
+control "GameRoom\nDurable Object" as DO
+database "D1" as DB
+Estudiante -> UI ++ : Código + nombre
+UI -->> Estudiante -- : resultado
+
+UI --> API : POST /api/games/rooms/:code/join
+API -> Ctrl ++ : joinGameRoom
+Ctrl -> Service ++ : findActiveGameRoom
+Service -> DB ++ : SELECT room activa
+DB -->> Service -- : sala
+Service -->> Ctrl -- : sala encontrada
+Ctrl -> Ctrl : crear token de alumno
+Ctrl -->> API -- : {code, sessionToken}
+API --> UI : lobby conectado
+UI -> UI : guardar sessionStorage
+UI --> DO : WebSocket /ws/rooms/:code
+DO --> UI : welcome + presence
+@enduml

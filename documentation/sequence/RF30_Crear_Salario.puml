@@ -1,0 +1,33 @@
+@startuml RF30_Crear_Salario
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF30 - Crear salario - Secuencia
+actor Usuario
+boundary "EmployeesEditor" as UI
+control "useGameSocket" as Hook
+control "GameRoom\nDurable Object" as DO
+control "team-employees.service" as Service
+control "sanitizeEmployee" as Validate
+database "D1" as DB
+Usuario -> UI ++ : Captura empleado y salario
+UI -->> Usuario -- : resultado
+
+UI --> Hook : send employee_create
+Hook --> DO : employee_create
+DO -> Service ++ : createEmployee(teamId, payload)
+
+Service -> Validate ++ : validar/ratear
+Validate -->> Service -- : resultado
+alt válido
+  Validate -->> Service -- : empleado normalizado
+  Service -> Service : seed/teamEmployees
+  Service --> DO : team_employees
+  DO -> DO : broadcast team_employees
+  DO -->> Hook -- : empleado creado
+else inválido
+  Validate -->> DO -- : error
+  DO -->> Hook -- : error
+end
+@enduml

@@ -1,0 +1,12 @@
+@startuml RF42_Crear_Tabla_Gastos
+title RF42 - Crear tabla de gastos
+|Usuario|
+start
+:Abrir pestaña Outflows;
+|Sistema|
+:Leer modelo/filas de gastos;
+:Agrupar gastos operativos y financieros;
+:Generar series por año;
+:Mostrar tabla de gastos;
+stop
+@enduml

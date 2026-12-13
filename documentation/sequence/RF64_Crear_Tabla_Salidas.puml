@@ -1,0 +1,20 @@
+@startuml RF64_Crear_Tabla_Salidas
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF64 - Tabla de salidas - Secuencia
+actor Usuario
+boundary "OutflowsTable" as UI
+control "outflowCalculations" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : abre Outflows
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : gastos, inversión, financiamiento
+
+Model -> Calc ++ : inputs
+
+Calc -> Calc : agrupar salidas
+Calc -->> UI -- : tabla
+@enduml

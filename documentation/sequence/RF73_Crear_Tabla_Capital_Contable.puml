@@ -1,0 +1,17 @@
+@startuml RF73_Crear_Tabla_Capital_Contable
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF73 - Capital contable - Secuencia
+actor Usuario
+boundary "Balance" as UI
+control "computeEquity" as Calc
+Usuario -> UI ++ : abre capital contable
+UI -->> Usuario -- : resultado
+
+UI -> Calc ++ : aportaciones/utilidades
+
+Calc -> Calc : acumular capital por año
+Calc -->> UI -- : tabla
+@enduml

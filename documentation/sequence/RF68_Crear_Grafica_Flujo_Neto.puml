@@ -1,0 +1,16 @@
+@startuml RF68_Crear_Grafica_Flujo_Neto
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF68 - Gráfica flujo neto - Secuencia
+actor Usuario
+boundary "NetFlowGraph" as UI
+control "cashFlowCalculations" as Calc
+Usuario -> UI ++ : abre gráfica
+UI -->> Usuario -- : resultado
+
+UI -> Calc ++ : obtener netFlow
+Calc -->> UI -- : puntos por año
+UI -> UI : renderizar gráfico
+@enduml

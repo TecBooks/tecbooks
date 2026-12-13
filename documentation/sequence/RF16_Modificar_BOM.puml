@@ -1,0 +1,26 @@
+@startuml RF16_Modificar_BOM
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF16 - Modificar BOM - Secuencia
+actor Usuario
+boundary "BomSuppliersList\nReact" as UI
+control "useGameSocket" as Hook
+control "GameRoom\nDurable Object" as DO
+control "teamSuppliers.service" as Service
+database "D1" as DB
+Usuario -> UI ++ : Cambia proveedor/componente
+UI -->> Usuario -- : resultado
+
+UI --> Hook : send supplier_change
+Hook --> DO : supplier_change
+DO -> Service ++ : changeTeamSupplier(teamId,...)
+
+Service -> DB ++ : leer catálogo/precios
+DB -->> Service -- : proveedor y costo
+Service -> Service : actualizar teamSuppliers
+Service -->> DO -- : vista de equipo
+DO -> DO : broadcast team_suppliers
+DO --> UI : nuevo costo por unidad
+@enduml

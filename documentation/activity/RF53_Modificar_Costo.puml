@@ -1,0 +1,11 @@
+@startuml RF53_Modificar_Costo
+title RF53 - Modificar costo
+|Usuario|
+start
+:Seleccionar costo;
+:Modificar valores por año;
+|Sistema|
+:Validar y persistir edición;
+:Recalcular costo de ventas;
+stop
+@enduml

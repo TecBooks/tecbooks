@@ -1,0 +1,10 @@
+@startuml RF64_Crear_Tabla_Salidas
+title RF64 - Crear tabla de salidas
+|Sistema|
+start
+:Leer costos operativos;
+:Leer inversión y financiamiento;
+:Agrupar salidas por año;
+:Mostrar tabla;
+stop
+@enduml

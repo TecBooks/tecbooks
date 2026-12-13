@@ -1,0 +1,10 @@
+@startuml RF65_Calcular_TREMA
+title RF65 - Calcular el TREMA
+|Sistema|
+start
+:Leer inflación nacional;
+:Leer otros componentes configurados;
+:Calcular tasa mínima atractiva;
+:Mostrar TREMA;
+stop
+@enduml

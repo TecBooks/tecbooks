@@ -1,0 +1,9 @@
+@startuml RF71_Crear_Tabla_Pasivo_Circulante
+title RF71 - Crear tabla del total pasivo circulante
+|Sistema|
+start
+:Leer proveedores y pasivos de corto plazo;
+:Sumar pasivo circulante;
+:Mostrar serie por año;
+stop
+@enduml

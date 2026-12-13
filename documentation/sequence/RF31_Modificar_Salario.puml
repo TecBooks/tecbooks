@@ -1,0 +1,23 @@
+@startuml RF31_Modificar_Salario
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF31 - Modificar salario - Secuencia
+actor Usuario
+boundary "EmployeesEditor" as UI
+control "useGameSocket" as Hook
+control "GameRoom\nDurable Object" as DO
+control "team-employees.service" as Service
+Usuario -> UI ++ : Modifica salario
+UI -->> Usuario -- : resultado
+
+UI --> Hook : send employee_update
+Hook --> DO : employee_update
+DO -> Service ++ : updateEmployee(teamId, payload)
+
+Service -> Service : validar y recalcular salario integrado
+Service --> DO : team_employees actualizado
+DO -> DO : broadcast team_employees
+DO -->> Hook -- : nómina
+@enduml

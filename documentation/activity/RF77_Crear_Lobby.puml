@@ -1,0 +1,17 @@
+@startuml RF77_Crear_Lobby
+title RF77 - Crear Lobby
+|Profesor|
+start
+:Capturar nombre, proyecto, equipos y tiempo;
+|Sistema|
+:Validar formulario;
+if (¿Datos válidos?) then (sí)
+  :Crear sala y generar código;
+  :Crear token de profesor;
+  :Registrar sala activa en D1;
+  :Navegar al lobby;
+else (no)
+  :Mostrar errores;
+endif
+stop
+@enduml

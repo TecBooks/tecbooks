@@ -1,0 +1,22 @@
+@startuml RF60_Calcular_Punto_Equilibrio
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF60 - Punto de equilibrio - Secuencia
+actor Usuario
+boundary "BreakEvenSummary" as UI
+control "computeBreakEven" as Calc
+control "buildCostOfSales" as Cost
+entity "CBM" as Model
+Usuario -> UI ++ : abre punto de equilibrio
+UI -->> Usuario -- : resultado
+
+UI -> Cost ++ : obtener costos del año cero
+Cost -->> UI -- : costOfSalesByYear
+UI -> Model ++ : producción, precio
+
+Model -->> Calc -- : annualCapacity, cost/unit, price
+Calc -> Calc : fixedCosts / margin
+Calc -->> UI -- : breakEvenUnits/revenue
+@enduml

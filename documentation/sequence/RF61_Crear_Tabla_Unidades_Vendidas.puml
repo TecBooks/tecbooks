@@ -1,0 +1,20 @@
+@startuml RF61_Crear_Tabla_Unidades_Vendidas
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF61 - Tabla de unidades vendidas - Secuencia
+actor Usuario
+boundary "BreakEvenChart" as UI
+control "buildBreakEvenSeries" as Calc
+Usuario -> UI ++ : abre gráfico
+UI -->> Usuario -- : resultado
+
+UI -> Calc ++ : fixedCosts, variableCost, price, BE units
+Calc -->> UI -- : resultado
+
+loop 31 puntos
+  Calc -> Calc : Cost/Sales por unidades
+end
+Calc -->> UI -- : serie
+@enduml

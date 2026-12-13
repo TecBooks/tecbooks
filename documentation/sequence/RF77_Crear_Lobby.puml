@@ -1,0 +1,32 @@
+@startuml RF77_Crear_Lobby
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF77 - Crear Lobby - Secuencia
+actor Profesor
+boundary "CreateGame\nReact" as UI
+control "useCreateGame" as Hook
+boundary "game.api" as API
+control "game.route" as Route
+control "games.controller" as Ctrl
+control "game-room.service" as Service
+database "D1" as DB
+Profesor -> UI ++ : Captura datos y crea
+UI -->> Profesor -- : resultado
+
+UI -> Hook ++ : handleSubmit()
+
+Hook -> Hook : validar formulario
+Hook --> API : POST /api/games/create
+API -> Route ++ : createGame
+Route -> Ctrl ++ : requireTeacher + createGame
+Ctrl -> Service ++ : validateProjects + createGameRoom
+Service -> DB ++ : INSERT game/teams/project
+DB -->> Service -- : sala creada
+Service -->> Ctrl -- : sala creada
+Ctrl -->> Route -- : {code, sessionToken}
+Route -->> API -- : resultado
+API --> UI : lobby creado
+UI -> UI : sessionStorage
+@enduml

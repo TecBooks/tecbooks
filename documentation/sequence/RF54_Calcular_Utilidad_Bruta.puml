@@ -1,0 +1,20 @@
+@startuml RF54_Calcular_Utilidad_Bruta
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF54 - Utilidad bruta - Secuencia
+actor Usuario
+boundary "ProfitSummary" as UI
+control "buildCostOfSales" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : abre/utiliza estado de resultados
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : ventas y costos
+
+Model -> Calc ++ : costOfSalesByYear
+
+Calc -> Calc : ventas netas - costo de ventas
+Calc -->> UI -- : utilidad bruta por año
+@enduml

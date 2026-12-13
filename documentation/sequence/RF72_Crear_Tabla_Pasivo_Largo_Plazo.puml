@@ -1,0 +1,20 @@
+@startuml RF72_Crear_Tabla_Pasivo_Largo_Plazo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF72 - Pasivo largo plazo - Secuencia
+actor Usuario
+boundary "Balance" as UI
+control "computeLongTermPassive" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : abre pasivo largo plazo
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : financiamiento
+
+Model -> Calc ++ : préstamos/amortización
+
+Calc -> Calc : calcular saldo por año
+Calc -->> UI -- : tabla
+@enduml

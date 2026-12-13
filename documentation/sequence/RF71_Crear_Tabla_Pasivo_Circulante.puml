@@ -1,0 +1,20 @@
+@startuml RF71_Crear_Tabla_Pasivo_Circulante
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF71 - Pasivo circulante - Secuencia
+actor Usuario
+boundary "Balance" as UI
+control "computePassives" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : abre pasivo circulante
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : proveedores/pasivos
+
+Model -> Calc ++ : series
+
+Calc -> Calc : sumar pasivos circulantes
+Calc -->> UI -- : total por año
+@enduml

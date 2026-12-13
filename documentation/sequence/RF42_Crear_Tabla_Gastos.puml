@@ -1,0 +1,26 @@
+@startuml RF42_Crear_Tabla_Gastos
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF42 - Crear tabla de gastos - Secuencia
+actor Usuario
+boundary "Outflows\nReact" as UI
+control "useFeasibilityModel" as Hook
+boundary "feasibility API" as API
+control "feasibility-model.service" as Service
+database "D1" as DB
+Usuario -> UI ++ : Abre Outflows
+UI -->> Usuario -- : resultado
+
+UI -> Hook ++ : cargar modelo
+
+Hook --> API : GET /api/feasibility/:gameId
+API -> Service ++ : reconstruir CBM
+
+Service -> DB ++ : premises/expenses/assets/services
+DB -->> Service -- : datos
+Service -->> API -- : modelo
+API -->> Hook -- : CBM
+Hook -->> UI -- : build outflows
+@enduml

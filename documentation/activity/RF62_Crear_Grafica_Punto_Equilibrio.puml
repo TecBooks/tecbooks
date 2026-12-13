@@ -1,0 +1,10 @@
+@startuml RF62_Crear_Grafica_Punto_Equilibrio
+title RF62 - Crear gráfica de punto de equilibrio
+|Sistema|
+start
+:Leer serie Cost/Sales;
+:Crear puntos por unidades;
+:Graficar curvas;
+:Resaltar punto de cruce;
+stop
+@enduml
