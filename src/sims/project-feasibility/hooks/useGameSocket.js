@@ -1,5 +1,6 @@
 import workerApi from "@/utils/worker.util";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { DEFAULT_RISK_PREMIUM } from "../game/overviewMetrics";
 
 const WS_BASE = workerApi.defaults.baseURL.replace(/^http/, "ws");
 
@@ -60,19 +61,31 @@ export function useGameSocket(code, token) {
   const [teamSuppliers, setTeamSuppliers] = useState({});
   // Closed rounds: [{ round, results: { [teamId]: { year, netFlow, balance } } }].
   const [roundResults, setRoundResults] = useState([]);
+  // Room risk premium (fraction) set by the teacher; MARR = rate + inflation + this.
+  const [riskPremium, setRiskPremium] = useState(null);
   const wsRef = useRef(null);
 
+  // timeLeft / gameTimeLeft in seconds; frozen while the round is paused.
+  // gameTimeLeft is null unless the teacher scheduled the game end.
+  const [gameTimeLeft, setGameTimeLeft] = useState(null);
   useEffect(() => {
-    if (!round) return undefined;
+    if (!round || gameStatus === "game_over") return undefined;
+    const seconds = (ms) => Math.max(0, Math.ceil(ms / 1000));
 
+    if (round.paused) {
+      setTimeLeft(seconds(round.pausedRemainingMs ?? 0));
+      setGameTimeLeft(round.gameEndPausedRemainingMs == null ? null : seconds(round.gameEndPausedRemainingMs));
+      return undefined;
+    }
     const updateTimeLeft = () => {
-      setTimeLeft(Math.max(0, Math.ceil((round.endsAt - Date.now()) / 1000)));
+      setTimeLeft(seconds(round.endsAt - Date.now()));
+      setGameTimeLeft(round.gameEndsAt ? seconds(round.gameEndsAt - Date.now()) : null);
     };
 
     updateTimeLeft();
     const timer = setInterval(updateTimeLeft, 1000);
     return () => clearInterval(timer);
-  }, [round]);
+  }, [round, gameStatus]);
 
   useEffect(() => {
     if (!token) return undefined;
@@ -109,6 +122,10 @@ export function useGameSocket(code, token) {
           setTeamAssignments(msg.teamAssignments || {});
           setAllowTeamChanges(msg.allowTeamChanges !== false);
           setRoundResults(msg.roundResults || []);
+          setRiskPremium(Number.isFinite(msg.riskPremium) ? msg.riskPremium : DEFAULT_RISK_PREMIUM);
+          break;
+        case "risk_premium":
+          setRiskPremium(msg.value);
           break;
         case "premise_updated":
           setPremises((current) => applyPremiseChange(current, msg));
@@ -139,14 +156,26 @@ export function useGameSocket(code, token) {
           );
           setSocketError("");
           break;
+        // round_started: a new round (or the state on connect); round_state:
+        // pause / resume / ready teams / scheduled game end.
         case "round_started":
-          setGameStatus("running");
+        case "round_state": {
+          // Server timestamps → local clock.
+          const skew = msg.serverNow - Date.now();
+          const paused = msg.status === "paused";
+          setGameStatus(msg.status ?? "running");
           setRound({
             currentRound: msg.currentRound,
             totalRounds: msg.totalRounds,
-            endsAt: msg.endsAt - (msg.serverNow - Date.now()),
+            paused,
+            endsAt: paused ? null : msg.endsAt - skew,
+            pausedRemainingMs: msg.pausedRemainingMs,
+            gameEndsAt: msg.gameEndsAt ? msg.gameEndsAt - skew : null,
+            gameEndPausedRemainingMs: msg.gameEndPausedRemainingMs,
+            readyTeams: msg.readyTeams ?? [],
           });
           break;
+        }
         case "team_employees":
           setTeamEmployees((current) => ({ ...current, [msg.teamId]: msg.employees ?? [] }));
           break;
@@ -169,6 +198,8 @@ export function useGameSocket(code, token) {
         case "game_over":
           setGameStatus("game_over");
           setTimeLeft(0);
+          // Final standings: every team's results, students included.
+          if (Array.isArray(msg.roundResults)) setRoundResults(msg.roundResults);
           break;
         case "error":
           setSocketError(msg.message || "The game room action failed.");
@@ -265,11 +296,13 @@ export function useGameSocket(code, token) {
     gameStatus,
     round,
     timeLeft,
+    gameTimeLeft,
     closeReason,
     lastError,
     teamEmployees,
     teamSuppliers,
     roundResults,
+    riskPremium,
     send,
     reconnect,
   };

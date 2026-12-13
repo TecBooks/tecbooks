@@ -1,10 +1,12 @@
 import {
   Alert,
   Box,
+  Button,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
+  Snackbar,
   Tab,
   Tabs,
   Typography,
@@ -19,57 +21,30 @@ import { EmployeesEditor } from "@/components/sims/program/game/EmployeesEditor"
 import ProjectDashboard from "./ProjectDashboard";
 import { GameRoomAccessProvider } from "../game/GameRoomAccessContext";
 import BomSuppliersList from "@/components/sims/program/income/BomSuppliersList";
+import { GameSidebar } from "@/components/sims/program/game/GameSidebar";
+import { RoundResultsTable } from "@/components/sims/program/game/RoundResultsTable";
+import { GameOverResults } from "@/components/sims/program/game/GameOverResults";
+import { GameOverview } from "@/components/sims/program/game/GameOverview";
+import useTeamOverview from "@/hooks/sims/project/useTeamOverview";
+import { formatMXN } from "../game/formatMXN";
 
-const formatMXN = (amount) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(amount);
+// The game route has no Programs sidebar: this box scrolls the page instead.
+const pageSx = { flex: 1, minHeight: 0, overflow: "auto" };
 
-// Every round closes one project year: each team's balance moves by that
-// year's net cash flow (round_closed). A student only receives their team.
-function RoundResults({ roundResults, teams, defaultOpen = false }) {
-  const rounds = [...(roundResults ?? [])].sort((a, b) => a.round - b.round);
-  if (rounds.length === 0) return null;
-  const teamName = (teamId) => teams.find((team) => team.id === teamId)?.name ?? teamId;
-  const last = rounds.at(-1);
+const CLOSE_MESSAGES = {
+  unauthorized: "Your game session expired. Join the game again with the room code.",
+  room_not_found: "This game room is closed or the code is wrong.",
+  unreachable: "Could not reach the game server.",
+};
 
+function ConnectionClosedAlert({ reason, onRetry }) {
   return (
-    <Box component="details" open={defaultOpen} sx={{ mt: 1, "& summary": { cursor: "pointer" } }}>
-      <Box component="summary">
-        <Typography component="span" sx={{ fontWeight: 600 }}>
-          Round {last.round} closed
-        </Typography>
-        {Object.entries(last.results).map(([teamId, result]) => (
-          <Typography component="span" key={teamId} sx={{ ml: 2 }}>
-            {Object.keys(last.results).length > 1 ? `${teamName(teamId)}: ` : ""}
-            year {result.year} net cash flow <strong>{formatMXN(result.netFlow)}</strong>, balance{" "}
-            <strong>{formatMXN(result.balance)}</strong>
-          </Typography>
-        ))}
-      </Box>
-      <Box component="table" sx={{ mt: 1, borderCollapse: "collapse", "& td, & th": { px: 1.5, py: 0.5, textAlign: "left" } }}>
-        <thead>
-          <tr>
-            <th>Round</th>
-            <th>Team</th>
-            <th>Year</th>
-            <th>Net cash flow</th>
-            <th>Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rounds.flatMap(({ round, results }) =>
-            Object.entries(results).map(([teamId, result]) => (
-              <tr key={`${round}-${teamId}`}>
-                <td>{round}</td>
-                <td>{teamName(teamId)}</td>
-                <td>{result.year}</td>
-                <td>{formatMXN(result.netFlow)}</td>
-                <td>{formatMXN(result.balance)}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </Box>
-    </Box>
+    <Alert
+      severity="error"
+      action={reason === "unreachable" ? <Button color="inherit" size="small" onClick={onRetry}>Retry</Button> : null}
+    >
+      {CLOSE_MESSAGES[reason] ?? "The connection to the game was closed."}
+    </Alert>
   );
 }
 
@@ -93,10 +68,12 @@ export default function GameLobby() {
     gameStatus,
     round,
     timeLeft,
+    gameTimeLeft,
     closeReason,
     teamEmployees,
     teamSuppliers,
     roundResults,
+    riskPremium,
     send,
     reconnect,
   } = useGameSocket(code, token);
@@ -106,50 +83,57 @@ export default function GameLobby() {
     </Typography>
   );
 
+  const inGame = gameStatus === "running" || gameStatus === "paused";
+  const myTeamId = me ? teamAssignments[me.userId] || me.teamId : null;
+
   if (!token)
     return (
-      <>
+      <Box sx={pageSx}>
         {roomCodeMessage}
         <p>You need to join this game first.</p>
-      </>
+      </Box>
     );
   // The room gets closed in D1 when the game ends, so a reconnect after
   // game over is rejected as room_not_found - keep showing the result.
   if (closeReason && gameStatus !== "game_over")
     return (
-      <>
+      <Box sx={pageSx}>
         {roomCodeMessage}
         <ConnectionClosedAlert reason={closeReason} onRetry={reconnect} />
-      </>
+      </Box>
     );
   if (!me)
     return (
-      <>
+      <Box sx={pageSx}>
         {roomCodeMessage}
         <p>{connected ? "Loading…" : "Connecting…"}</p>
-      </>
+      </Box>
     );
-  if (gameStatus === "running" && !projectSelection)
+  if (inGame && !projectSelection)
     return (
-      <>
+      <Box sx={pageSx}>
         {roomCodeMessage}
         <Alert severity="error">
           The selected project for this game could not be loaded.
         </Alert>
-      </>
+      </Box>
     );
-  if (gameStatus === "running")
+  if (inGame)
     return (
-      <>
-        <Box sx={{ px: 4, pt: 2 }}>
-          {roomCodeMessage}
-          <Typography>
-            Round {round?.currentRound ?? "…"} of {round?.totalRounds ?? "…"}
-            {" · "}
-            Time left: {timeLeft ?? "…"} seconds
-          </Typography>
-          <RoundResults roundResults={roundResults} teams={teams} />
-        </Box>
+      <Box sx={{ display: "flex", flex: 1, minHeight: 0, height: "100%" }}>
+        <GameSidebar
+          role={me.role}
+          code={code}
+          projectName={projectSelection.projectName}
+          round={round}
+          timeLeft={timeLeft}
+          gameTimeLeft={gameTimeLeft}
+          teams={teams}
+          teamId={myTeamId}
+          roundResults={roundResults}
+          send={send}
+        />
+        <Box sx={{ ...pageSx, pt: 2 }}>
         {me.role === "teacher" ? (
           <TeacherRunningWorkspace
             premises={premises}
@@ -158,6 +142,8 @@ export default function GameLobby() {
             gameSelection={projectSelection}
             teamEmployees={teamEmployees}
             teamSuppliers={teamSuppliers}
+            roundResults={roundResults}
+            riskPremium={riskPremium}
             connected={connected}
             socketError={socketError}
             send={send}
@@ -169,22 +155,27 @@ export default function GameLobby() {
             projectSelection={projectSelection}
             premises={premises}
             productionData={productionData}
-            teamId={teamAssignments[me.userId] || me.teamId}
+            teamId={myTeamId}
+            teams={teams}
             teamEmployees={teamEmployees}
             teamSuppliers={teamSuppliers}
+            roundResults={roundResults}
+            currentRound={round?.currentRound}
+            riskPremium={riskPremium}
             connected={connected}
             socketError={socketError}
             send={send}
           />
         )}
-      </>
+        </Box>
+      </Box>
     );
   if (gameStatus === "game_over")
     return (
-      <Box sx={{ px: 4, pt: 2 }}>
+      <Box sx={{ ...pageSx, px: 4, pt: 2, pb: 4 }}>
         {roomCodeMessage}
-        <Typography variant="h6" sx={{ mt: 1 }}>Game over!</Typography>
-        <RoundResults roundResults={roundResults} teams={teams} defaultOpen />
+        <Typography variant="h6" sx={{ mt: 1, mb: 2 }}>Game over!</Typography>
+        <GameOverResults roundResults={roundResults} teams={teams} myTeamId={me.role === "student" ? myTeamId : null} />
       </Box>
     );
 
@@ -197,7 +188,7 @@ export default function GameLobby() {
     send({ type: "choose_team", payload: { teamId } });
 
   return me.role === "teacher" ? (
-    <>
+    <Box sx={pageSx}>
       <TeacherLobby
         code={code}
         students={students}
@@ -209,10 +200,12 @@ export default function GameLobby() {
         onStart={() => send({ type: "start_game" })}
         premises={premises}
         onUpdatePremise={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })}
+        riskPremium={riskPremium}
+        onRiskPremiumChange={(value) => send({ type: "set_risk_premium", payload: { value } })}
       />
-    </>
+    </Box>
   ) : (
-    <>
+    <Box sx={pageSx}>
       <StudentLobby
         code={code}
         name={me.name}
@@ -225,19 +218,57 @@ export default function GameLobby() {
         socketError={socketError}
         onChooseTeam={handleChooseTeam}
       />
-    </>
+    </Box>
   );
 }
 
-// Student during a game: the dashboard, recalculated with the team's payroll
-// and suppliers (and its production lines), plus the payroll and supplier
-// screens the team edits together. Every change reaches the dashboard at once.
-function StudentRunningWorkspace({ code, token, projectSelection, premises, productionData, teamId, teamEmployees, teamSuppliers, connected, socketError, send }) {
-  const [activeTab, setActiveTab] = useState("dashboard");
+// Student during a game. Players don't own the project: everything reads it
+// through the room with the join token.
+function StudentRunningWorkspace({ code, token, ...props }) {
+  const roomAccess = useMemo(() => ({ code, token }), [code, token]);
+  return (
+    <GameRoomAccessProvider value={roomAccess}>
+      <StudentWorkspaceTabs {...props} />
+    </GameRoomAccessProvider>
+  );
+}
+
+const formatPctShort = (value) => (value == null || !Number.isFinite(value) ? "n/a" : `${(value * 100).toFixed(1)}%`);
+
+// What the team's last change did, shown on any tab.
+function impactMessage(impact, yearIndex) {
+  if (!impact) return "";
+  const before = impact.before.netFlowByYear[yearIndex];
+  const after = impact.after.netFlowByYear[yearIndex];
+  const parts = [];
+  if (impact.before.irr !== impact.after.irr) parts.push(`IRR ${formatPctShort(impact.before.irr)} → ${formatPctShort(impact.after.irr)}`);
+  if (before && after && before.netFlow !== after.netFlow) {
+    const diff = after.netFlow - before.netFlow;
+    parts.push(`Net cash flow ${after.year} ${diff > 0 ? "+" : "−"}${formatMXN(Math.abs(diff))}`);
+  }
+  return parts.join(" · ");
+}
+
+// Overview (main screen: key numbers + net cash flow chart), the detailed
+// statements, and the payroll / supplier screens the team edits together.
+// Every change is recalculated at once and its impact is announced.
+function StudentWorkspaceTabs({ projectSelection, premises, productionData, teamId, teams, teamEmployees, teamSuppliers, roundResults, currentRound, riskPremium, connected, socketError, send }) {
+  const [activeTab, setActiveTab] = useState("overview");
   const employees = teamId ? teamEmployees[teamId] : undefined;
   const suppliers = teamId ? teamSuppliers[teamId] : undefined;
-  // Players don't own the project: read it through the room with the join token.
-  const roomAccess = useMemo(() => ({ code, token }), [code, token]);
+  const overview = useTeamOverview({ gameId: projectSelection.gameId, premises, employees, suppliers, riskPremium });
+  const [impactOpen, setImpactOpen] = useState(false);
+  const yearIndex = Math.max((currentRound ?? 1) - 1, 0);
+  const impactText = impactMessage(overview.impact, yearIndex);
+
+  useEffect(() => {
+    if (overview.impact) setImpactOpen(true);
+  }, [overview.impact]);
+
+  const teamProduction = teamId ? productionData?.teams?.[teamId] : null;
+  const closedResults = (roundResults ?? [])
+    .map((entry) => entry.results?.[teamId])
+    .filter(Boolean);
 
   // Ask for the team's payroll and suppliers on connect and whenever the team changes.
   useEffect(() => {
@@ -247,21 +278,33 @@ function StudentRunningWorkspace({ code, token, projectSelection, premises, prod
   }, [connected, teamId, send]);
 
   let content;
-  if (activeTab === "dashboard") {
+  if (activeTab === "overview") {
     content = (
-      <GameRoomAccessProvider value={roomAccess}>
-        <ProjectDashboard
-          gameSelection={projectSelection}
-          livePremises={premises}
-          liveEmployees={employees}
-          liveSuppliers={suppliers}
-          productionData={productionData}
-          productionTeamId={teamId}
-          socketError={socketError}
-          send={send}
-        />
-      </GameRoomAccessProvider>
+      <GameOverview
+        {...overview}
+        currentRound={currentRound}
+        balance={teamProduction?.balance}
+        closedResults={closedResults}
+        materialCostPerUnit={suppliers?.materialCostPerUnit}
+        capacity={teamProduction?.lines?.reduce((total, line) => total + (line.open ? line.annualCapacity : 0), 0)}
+      />
     );
+  } else if (activeTab === "statements") {
+    content = (
+      <ProjectDashboard
+        gameSelection={projectSelection}
+        livePremises={premises}
+        liveEmployees={employees}
+        liveSuppliers={suppliers}
+        productionData={productionData}
+        productionTeamId={teamId}
+        riskPremium={riskPremium}
+        socketError={socketError}
+        send={send}
+      />
+    );
+  } else if (activeTab === "results") {
+    content = <RoundResultsTable roundResults={roundResults} teams={teams} />;
   } else if (!teamId) {
     content = <Alert severity="info">You are not in a team yet.</Alert>;
   } else if (activeTab === "payroll") {
@@ -293,11 +336,23 @@ function StudentRunningWorkspace({ code, token, projectSelection, premises, prod
   return (
     <Box sx={{ px: { xs: 2, md: 4 }, pb: 4 }}>
       <Tabs value={activeTab} onChange={(_event, value) => setActiveTab(value)} sx={{ mb: 2 }}>
-        <Tab value="dashboard" label="Dashboard" />
+        <Tab value="overview" label="Overview" />
+        <Tab value="statements" label="Production & statements" />
         <Tab value="payroll" label="Payroll" />
         <Tab value="suppliers" label="Suppliers" />
+        <Tab value="results" label="Round results" />
       </Tabs>
       {content}
+      <Snackbar
+        open={impactOpen && Boolean(impactText)}
+        autoHideDuration={6000}
+        onClose={() => setImpactOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert severity="info" variant="filled" onClose={() => setImpactOpen(false)}>
+          {impactText}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
@@ -309,11 +364,13 @@ function TeacherRunningWorkspace({
   gameSelection,
   teamEmployees,
   teamSuppliers,
+  roundResults,
+  riskPremium,
   connected,
   socketError,
   send,
 }) {
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("projects");
   const [selectedTeamId, setSelectedTeamId] = useState("");
 
   useEffect(() => {
@@ -345,16 +402,17 @@ function TeacherRunningWorkspace({
           onChange={(_event, value) => setActiveTab(value)}
           sx={{ flex: 1, minWidth: 0 }}
         >
-          <Tab value="dashboard" label="Tablero" />
-          <Tab value="premises" label="Ajustes de partida" />
+          <Tab value="projects" label="Student projects" />
+          <Tab value="premises" label="Game settings" />
+          <Tab value="results" label="Round results" />
         </Tabs>
-        {activeTab === "dashboard" && (
+        {activeTab === "projects" && (
           <FormControl size="small" sx={{ minWidth: 180, ml: "auto" }}>
-            <InputLabel id="production-team-label">Equipo</InputLabel>
+            <InputLabel id="production-team-label">Team</InputLabel>
             <Select
               labelId="production-team-label"
               value={selectedTeamId}
-              label="Equipo"
+              label="Team"
               onChange={(event) => setSelectedTeamId(event.target.value)}
             >
               {teams.map((team) => (
@@ -366,7 +424,7 @@ function TeacherRunningWorkspace({
           </FormControl>
         )}
       </Box>
-      {activeTab === "dashboard" ? (
+      {activeTab === "projects" &&
         selectedTeamId && (
           <ProjectDashboard
             gameSelection={gameSelection}
@@ -375,14 +433,21 @@ function TeacherRunningWorkspace({
             liveSuppliers={teamSuppliers[selectedTeamId]}
             productionData={productionData}
             productionTeamId={selectedTeamId}
+            riskPremium={riskPremium}
             readOnly
             send={send}
             socketError={socketError}
           />
-        )
-      ) : (
-        <PremisesEditor premisesData={premises} onUpdate={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })} />
+        )}
+      {activeTab === "premises" && (
+        <PremisesEditor
+          premisesData={premises}
+          onUpdate={(path, index, value) => send({ type: "update_premise", payload: { path, index, value } })}
+          riskPremium={riskPremium}
+          onRiskPremiumChange={(value) => send({ type: "set_risk_premium", payload: { value } })}
+        />
       )}
+      {activeTab === "results" && <RoundResultsTable roundResults={roundResults} teams={teams} />}
     </Box>
   );
 }

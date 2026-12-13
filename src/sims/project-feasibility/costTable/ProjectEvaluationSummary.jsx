@@ -79,8 +79,12 @@ function Stat({ label, value, highlight }) {
  * is built from) - reads both edits slices directly so it stays live
  * against overrides made in either table, same as Profit Summary does.
  */
-function ProjectEvaluationSummary({ project, currency, readOnly = false }) {
-  const [riskPremium, setRiskPremium] = React.useState(0.1);
+// gameRiskPremium: in a game the teacher sets the risk premium for the whole
+// room; it replaces the manual field (shown locked). Undefined outside games.
+function ProjectEvaluationSummary({ project, currency, readOnly = false, gameRiskPremium }) {
+  const [manualRiskPremium, setRiskPremium] = React.useState(0.1);
+  const setByGame = Number.isFinite(gameRiskPremium);
+  const riskPremium = setByGame ? gameRiskPremium : manualRiskPremium;
   const [marketRate, setMarketRate] = React.useState(0);
   const [inflation, setInflation] = React.useState(0);
   const rootRef = React.useRef(null);
@@ -188,8 +192,12 @@ function ProjectEvaluationSummary({ project, currency, readOnly = false }) {
           label="Risk Premium"
           value={riskPremium}
           onChange={setRiskPremium}
-          disabled={readOnly}
-          helperText="No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          disabled={readOnly || setByGame}
+          helperText={
+            setByGame
+              ? "Set by the teacher for this game"
+              : "No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          }
         />
       </Box>
 

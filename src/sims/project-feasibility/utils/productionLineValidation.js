@@ -12,7 +12,7 @@ export const PRODUCTION_LINE_FIELDS = [
     label: "Seconds x unit",
     min: 1,
     step: 1,
-    unit: "segundos",
+    unit: "seconds",
   },
   {
     field: "hoursShift",
@@ -20,7 +20,7 @@ export const PRODUCTION_LINE_FIELDS = [
     min: 0.25,
     max: 24,
     step: 0.25,
-    unit: "horas",
+    unit: "hours",
   },
   {
     field: "shifts",
@@ -28,7 +28,7 @@ export const PRODUCTION_LINE_FIELDS = [
     min: 1,
     max: 24,
     step: 1,
-    unit: "turnos",
+    unit: "shifts",
   },
   {
     field: "weekWorkingDays",
@@ -36,7 +36,7 @@ export const PRODUCTION_LINE_FIELDS = [
     min: 1,
     max: 7,
     step: 1,
-    unit: "días",
+    unit: "days",
   },
   {
     field: "monthsWorkingWeeks",
@@ -44,7 +44,7 @@ export const PRODUCTION_LINE_FIELDS = [
     min: 1,
     max: 5,
     step: 1,
-    unit: "semanas",
+    unit: "weeks",
   },
   {
     field: "yearWorkingMonths",
@@ -52,7 +52,7 @@ export const PRODUCTION_LINE_FIELDS = [
     min: 1,
     max: 12,
     step: 1,
-    unit: "meses",
+    unit: "months",
   },
 ];
 
@@ -72,19 +72,19 @@ export function getProductionFieldLimits(field, line) {
 export function validateProductionLineField(field, rawValue, line) {
   const limits = getProductionFieldLimits(field, line);
   const raw = String(rawValue).trim();
-  const range = `Rango permitido: ${formatNumber(limits.min)}–${
-    Number.isFinite(limits.max) ? formatNumber(limits.max) : "sin límite"
+  const range = `Allowed range: ${formatNumber(limits.min)}–${
+    Number.isFinite(limits.max) ? formatNumber(limits.max) : "no limit"
   }${limits.unit ? ` ${limits.unit}` : ""}.`;
 
-  if (!raw) return { error: `Ingresa un valor. ${range}` };
+  if (!raw) return { error: `Enter a value. ${range}` };
   const value = Number(raw);
-  if (!Number.isFinite(value)) return { error: `Ingresa un número válido. ${range}` };
+  if (!Number.isFinite(value)) return { error: `Enter a valid number. ${range}` };
   if (value < limits.min || value > limits.max) {
     return { error: range };
   }
   if (!isStepAligned(value, limits.step)) {
     return {
-      error: `Usa incrementos de ${formatNumber(limits.step)}. ${range}`,
+      error: `Use increments of ${formatNumber(limits.step)}. ${range}`,
     };
   }
   return { value, error: "" };
@@ -96,7 +96,7 @@ function isStepAligned(value, step) {
 }
 
 function formatNumber(value) {
-  return new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(
     value,
   );
 }

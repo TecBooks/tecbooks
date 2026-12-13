@@ -32,12 +32,49 @@ function PremiseRow({ row, years, onCommit, setDraft }) {
   </Box>;
 }
 
-export function PremisesEditor({ premisesData, onUpdate }) {
+const toPercentText = (fraction) => (Number.isFinite(fraction) ? String(Math.round(fraction * 10000) / 100) : '');
+
+// Room risk premium, edited as a percentage and stored as a fraction (0.1 = 10%).
+function RiskPremiumField({ value, onChange }) {
+  const [draft, setDraft] = useState(null);
+  useEffect(() => setDraft(null), [value]);
+  const text = draft ?? toPercentText(value);
+  const percent = Number(text);
+  const valid = text !== '' && Number.isFinite(percent) && percent >= 0 && percent <= 100;
+  const commit = () => {
+    if (draft === null) return;
+    if (valid && percent / 100 !== value) onChange(percent / 100);
+    else setDraft(null);
+  };
+  return <Box sx={{ mb: 2 }}>
+    <Typography variant="overline" color="text.secondary">Project evaluation</Typography>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+      <TextField
+        size="small"
+        label="Risk premium (%)"
+        type="text"
+        inputMode="decimal"
+        value={text}
+        error={!valid}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => { if (event.key === 'Enter') commit(); }}
+        sx={{ width: 180 }}
+        helperText={valid ? ' ' : 'Use 0 to 100'}
+      />
+      <Typography variant="body2" color="text.secondary" sx={{ pb: { sm: 2.5 } }}>
+        MARR = market rate + inflation + risk premium. Every team&apos;s NPV and its IRR comparison use it.
+      </Typography>
+    </Stack>
+  </Box>;
+}
+
+export function PremisesEditor({ premisesData, onUpdate, riskPremium, onRiskPremiumChange }) {
   const [draft, setDraft] = useState(null);
   useEffect(() => setDraft(null), [premisesData]);
   const years = premisesData?.years ?? [];
   const premises = draft ?? premisesData?.premises;
-  if (!premises) return <Alert severity="error">No fue posible cargar las premisas de esta partida.</Alert>;
+  if (!premises) return <Alert severity="error">Could not load this game's premises.</Alert>;
   const setValue = (path, index, rawValue) => {
     const next = clone(draft ?? premisesData.premises);
     const target = path.slice(0, -1).reduce((entry, key) => entry[key], next);
@@ -55,10 +92,11 @@ export function PremisesEditor({ premisesData, onUpdate }) {
     (result[group] ??= []).push(row); return result;
   }, {});
   return <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, overflowX: 'auto' }}>
-    <Typography variant="h6" fontWeight={700}>Premisas de la partida</Typography>
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Los campos y los años corresponden a la configuración original de esta sesión.</Typography>
+    <Typography variant="h6" fontWeight={700}>Game premises</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Fields and years come from this session's original setup.</Typography>
+    {onRiskPremiumChange && <RiskPremiumField value={riskPremium} onChange={onRiskPremiumChange} />}
     <Box sx={{ minWidth: 190 + years.length * 118 }}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: `minmax(190px, 1fr) repeat(${years.length}, minmax(110px, 1fr))`, gap: 1, pb: 1 }}><Typography variant="subtitle2">Premisa</Typography>{years.map((year) => <Typography key={year} variant="subtitle2">{year}</Typography>)}</Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: `minmax(190px, 1fr) repeat(${years.length}, minmax(110px, 1fr))`, gap: 1, pb: 1 }}><Typography variant="subtitle2">Premise</Typography>{years.map((year) => <Typography key={year} variant="subtitle2">{year}</Typography>)}</Box>
       {Object.entries(groups).map(([title, rows]) => <Box key={title}><Divider sx={{ my: 1.25 }} /><Typography variant="overline" color="text.secondary">{title}</Typography><Stack>{rows.map((row) => <PremiseRow key={row.path.join('.')} row={row} years={years} onCommit={commit} setDraft={setValue} />)}</Stack></Box>)}
     </Box>
   </Paper>;

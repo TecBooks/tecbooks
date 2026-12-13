@@ -20,7 +20,7 @@ describe("production line field validation", () => {
     expect(getProductionFieldLimits("hoursShift", threeShifts).max).toBe(8);
     expect(
       validateProductionLineField("hoursShift", "8.25", threeShifts).error,
-    ).toContain("0.25–8 horas");
+    ).toContain("0.25–8 hours");
     expect(
       validateProductionLineField("hoursShift", "8", threeShifts).error,
     ).toBe("");
@@ -28,10 +28,10 @@ describe("production line field validation", () => {
 
   it("rejects fractional shifts and values outside the configured ranges", () => {
     expect(validateProductionLineField("shifts", "2.5", line).error).toContain(
-      "incrementos de 1",
+      "increments of 1",
     );
     expect(
       validateProductionLineField("weekWorkingDays", "8", line).error,
-    ).toContain("1–7 días");
+    ).toContain("1–7 days");
   });
 });

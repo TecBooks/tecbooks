@@ -4,11 +4,13 @@ import {
   getTeamMembers,
 } from "../services/team-assignment.service.js";
 import { getGamePremises } from "../services/premises.service.js";
+import { getRiskPremium } from "../services/risk-premium.service.js";
 import {
   ensureProductionState,
   getProductionPayload,
   loadProductionLineSetup,
 } from "../services/production-lines.service.js";
+import { roundStateMessage } from "../services/round-control.service.js";
 
 export async function connectSocket(room, request) {
   const gameId = Number(request.headers.get("X-Game-Id"));
@@ -78,12 +80,13 @@ export async function connectSocket(room, request) {
     );
     production = getProductionPayload(state, me.role, me.teamId);
   }
-  // Closed rounds so far: the teacher sees every team, a student only theirs.
+  // Closed rounds so far: the teacher sees every team, a student only theirs
+  // until the game is over (then everyone sees the final standings).
   const roundResults = ((await room.ctx.storage.get("roundResults")) ?? []).map(
     ({ round, results }) => ({
       round,
       results:
-        me.role === "teacher"
+        me.role === "teacher" || status === "game_over"
           ? results
           : me.teamId && results[me.teamId]
             ? { [me.teamId]: results[me.teamId] }
@@ -105,19 +108,11 @@ export async function connectSocket(room, request) {
       premises,
       production,
       roundResults,
+      riskPremium: await getRiskPremium(room.ctx.storage),
     }),
   );
-  if (gameState?.status === "running") {
-    server.send(
-      JSON.stringify({
-        type: "round_started",
-        currentRound: gameState.currentRound,
-        totalRounds: gameState.totalRounds,
-        timeRoundSeconds: gameState.timeRoundSeconds,
-        endsAt: gameState.endsAt,
-        serverNow: Date.now(),
-      }),
-    );
+  if (gameState?.status === "running" || gameState?.status === "paused") {
+    server.send(JSON.stringify(roundStateMessage(gameState, Date.now(), "round_started")));
   } else if (gameState?.status === "game_over") {
     server.send(
       JSON.stringify({

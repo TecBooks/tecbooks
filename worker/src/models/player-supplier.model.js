@@ -107,14 +107,14 @@ export async function getBomRow(database, { requiredMaterialId, bomId }) {
 
 export async function getSupplier(database, supplierId) {
   return database
-    .prepare('SELECT id, name, country, city, latitude, longitude, price_level AS priceLevel FROM suppliers WHERE id = ?')
+    .prepare('SELECT id, name, country, city, latitude, longitude, price_level AS priceLevel, quality_yield AS qualityYield FROM suppliers WHERE id = ?')
     .bind(supplierId)
     .first();
 }
 
 export async function listSuppliers(database) {
   const { results } = await database
-    .prepare('SELECT id, name, country, city, latitude, longitude, price_level AS priceLevel FROM suppliers ORDER BY id')
+    .prepare('SELECT id, name, country, city, latitude, longitude, price_level AS priceLevel, quality_yield AS qualityYield FROM suppliers ORDER BY id')
     .all();
   return results ?? [];
 }

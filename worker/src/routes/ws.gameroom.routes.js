@@ -13,6 +13,12 @@ import {
   updateProductionLine,
   getTeamSuppliers,
   changeTeamSupplierChoice,
+  pauseGameRound,
+  resumeGameRound,
+  endRoundNow,
+  scheduleGameEndAction,
+  markTeamReady,
+  setRiskPremium,
 } from "../controllers/ws.game.controller";
 import { requireAuth, requireTeacher } from "../middleware/ws.middlewares";
 import { createWsRouter } from "../utils/ws-router";
@@ -33,3 +39,9 @@ router.on("suppliers_get", requireAuth, getTeamSuppliers);
 router.on("supplier_change", requireAuth, changeTeamSupplierChoice);
 router.on("buy_production_line", requireAuth, buyProductionLine);
 router.on("update_production_line", requireAuth, updateProductionLine);
+router.on("pause_round", requireTeacher, pauseGameRound);
+router.on("resume_round", requireTeacher, resumeGameRound);
+router.on("end_round", requireTeacher, endRoundNow);
+router.on("schedule_game_end", requireTeacher, scheduleGameEndAction);
+router.on("team_ready", requireAuth, markTeamReady);
+router.on("set_risk_premium", requireTeacher, setRiskPremium);

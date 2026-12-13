@@ -34,8 +34,7 @@ export default function ProductionLinesPanel({
   if (!productionData || !team) {
     return (
       <Alert severity="error">
-        No se pudo cargar la producción de este equipo. Recarga la partida para
-        volver a conectar.
+        Could not load this team's production. Reload the game to reconnect.
       </Alert>
     );
   }
@@ -52,9 +51,9 @@ export default function ProductionLinesPanel({
   return (
     <Box sx={{ py: 1 }}>
       <Typography sx={{ mb: 2 }} color="text.secondary">
-        Capacidad anual del equipo:{" "}
+        Team annual capacity:{" "}
         <strong>
-          {Math.round(annualCapacity).toLocaleString("es-MX")} piezas
+          {Math.round(annualCapacity).toLocaleString("en-US")} units
         </strong>
       </Typography>
 
@@ -65,7 +64,7 @@ export default function ProductionLinesPanel({
       )}
       {currencyError && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          No se pudo convertir los importes de la partida: {currencyError}
+          Could not convert the game amounts: {currencyError}
         </Alert>
       )}
       <Box
@@ -201,7 +200,7 @@ export function ProductionLine({
         {line.open ? (
           <Stack spacing={1.5}>
             <Typography variant="body2" color="text.secondary">
-              {line.machineName ?? "Línea inicial"}
+              {line.machineName ?? "Initial line"}
             </Typography>
             <Stack spacing={0.75}>
               {PRODUCTION_LINE_FIELDS.map(({ field, label }) => {
@@ -237,13 +236,13 @@ export function ProductionLine({
               />
               <ReadOnlyField
                 label="Annual capacity"
-                value={Math.round(line.annualCapacity).toLocaleString("es-MX")}
+                value={Math.round(line.annualCapacity).toLocaleString("en-US")}
               />
             </Stack>
             <Typography variant="caption" color="text.secondary">
-              La capacidad anual usa unidades por hora × horas por turno ×
-              turnos × días laborables × semanas laborables por mes × meses
-              laborables por año.
+              Annual capacity = units per hour × hours per shift × shifts ×
+              working days × working weeks per month × working months per
+              year.
             </Typography>
             <CostLabel>
               Operating cost: {formatMoney(line.monthlyOperatingCost)} / month
@@ -253,10 +252,10 @@ export function ProductionLine({
           <Stack spacing={1.5}>
             <Typography color="text.secondary">
               {readOnly
-                ? "Solo visualización: el profesor no puede abrir líneas."
+                ? "View only: the teacher cannot open lines."
                 : canOpen
-                ? "Elige una máquina para abrir esta línea."
-                : "Abre primero la línea anterior."}
+                ? "Choose a machine to open this line."
+                : "Open the previous line first."}
             </Typography>
             <FormControl
               size="small"
@@ -264,11 +263,11 @@ export function ProductionLine({
               disabled={readOnly || !canOpen || !machines.length}
               sx={editableFieldSx}
             >
-              <InputLabel id={`machine-label-${line.id}`}>Máquina</InputLabel>
+              <InputLabel id={`machine-label-${line.id}`}>Machine</InputLabel>
               <Select
                 labelId={`machine-label-${line.id}`}
                 value={selectedMachineId}
-                label="Máquina"
+                label="Machine"
                 onChange={(event) => setSelectedMachineId(event.target.value)}
               >
                 {machines.map((machine) => (
@@ -287,19 +286,19 @@ export function ProductionLine({
             </FormControl>
             {selectedMachine && (
               <Typography variant="body2" color="text.secondary">
-                Tiempo por pieza:{" "}
+                Time per unit:{" "}
                 {selectedMachine.cycleTime ||
                   selectedMachine.processSeconds ||
-                  "predeterminado"}
+                  "default"}
                 {" s"}
                 {selectedMachine.operators
-                  ? ` · Operadores: ${selectedMachine.operators}`
+                  ? ` · Operators: ${selectedMachine.operators}`
                   : ""}
               </Typography>
             )}
             {machines.length === 0 && (
               <Alert severity="info">
-                El proyecto no contiene máquinas de manufactura configuradas.
+                This project has no manufacturing machines configured.
               </Alert>
             )}
             {selectedMachine && (
@@ -322,12 +321,12 @@ export function ProductionLine({
                   selectedMachine.purchaseCost > balance
                 }
               >
-                Comprar y abrir línea
+                Buy and open line
               </Button>
             )}
             {!readOnly && selectedMachine && selectedMachine.purchaseCost > balance && (
               <Typography variant="caption" color="error">
-                El balance del equipo no alcanza para esta máquina.
+                The team balance is not enough for this machine.
               </Typography>
             )}
           </Stack>

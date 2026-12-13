@@ -11,6 +11,7 @@ import NewProgram from "@/sims/project-feasibility/pages/NewProgram.jsx";
 import { StagingProvider } from "@/sims/project-feasibility/staging/StagingContext.jsx";
 import { Route, Routes, Navigate } from "react-router-dom";
 import GameLobby from "@/sims/project-feasibility/pages/GameLobby";
+import { ProgramsProvider } from "@/sims/project-feasibility/pages/ProgramsContext.jsx";
 
 function ProjectFeasibility() {
   return (
@@ -40,7 +41,6 @@ function ProjectFeasibility() {
           {/* <Route element={<RequireAuth />}> */}
           <Route element={<ProgramsWorkspace />}>
             <Route path="programs" element={<ProgramsPortal />} />
-            <Route path="game/:code" element={<GameLobby />} />
 
             <Route
               path="programs/:programId/:projectId"
@@ -78,12 +78,13 @@ function ProjectFeasibility() {
               </Box>
             }
           />
+          {/* A game has its own sidebar (GameSidebar), not the Programs one. */}
           <Route
             path="game/:code"
             element={
-              <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+              <ProgramsProvider>
                 <GameLobby />
-              </Box>
+              </ProgramsProvider>
             }
           />
           {/* </Route> */}

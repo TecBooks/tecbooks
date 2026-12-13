@@ -53,6 +53,30 @@ test("creates, updates and deletes a position", () => {
   assert.deepEqual(list.map((employee) => employee.id), ["a"]);
 });
 
+test("project positions can't be removed: deleting one leaves it at 1 person", () => {
+  let next = 0;
+  let list = seedTeamEmployees([{ id: "t" }], [operator, { ...operator, name: "Empty row", cantidad: 0 }], () => `e${++next}`).t;
+  assert.equal(list[0].fromProject, true);
+  list = deleteEmployee(list, "e1");
+  assert.equal(list.length, 2);
+  assert.equal(list[0].cantidad, 1);
+  assert.throws(() => deleteEmployee(list, "e1"), /already at 1 person/);
+  assert.throws(() => updateEmployee(list, "e1", { cantidad: 0 }), /at least 1 person/);
+  // An uploaded row with 0 people can still be edited without raising it...
+  assert.equal(updateEmployee(list, "e2", { percepcion: 15000 })[1].cantidad, 0);
+  // ...and the flag survives edits.
+  assert.equal(updateEmployee(list, "e1", { cantidad: 3 })[0].fromProject, true);
+  // Rooms seeded before the flag: every position counts as a project position.
+  assert.equal(deleteEmployee([{ id: "old", ...operator }], "old")[0].cantidad, 1);
+});
+
+test("positions the team added can be deleted, but need at least 1 person", () => {
+  const list = createEmployee([], { name: "IM Ingeniero", percepcion: 21000, cantidad: 2 }, "x");
+  assert.equal(list[0].fromProject, false);
+  assert.deepEqual(deleteEmployee(list, "x"), []);
+  assert.throws(() => createEmployee([], { name: "Nobody", cantidad: 0 }, "y"), /at least 1 person/);
+});
+
 test("rejects invalid positions with a clear message", () => {
   assert.throws(() => sanitizeEmployee({ ...operator, name: "  " }), /Name is required/);
   assert.throws(() => sanitizeEmployee({ ...operator, percepcion: -1 }), /Salary must be a number of 0 or more/);

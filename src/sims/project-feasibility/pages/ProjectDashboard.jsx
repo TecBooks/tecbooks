@@ -44,6 +44,7 @@ import {
   projectDisplayName,
 } from "../model/programExtractors";
 import { usePrograms } from "./ProgramsContext.jsx";
+import { partCostsFromSuppliers } from "@/hooks/sims/project/useTeamOverview";
 import {
   costTableEditsSlice,
   operatingExpenseEditsSlice,
@@ -169,7 +170,7 @@ function waitUntil(predicate, timeoutMs = 15000) {
 
 // Calculator: mounted with no props (route programs/:programId/:projectId).
 // Game: GameLobby passes the room's project, live premises, the team's payroll
-// and suppliers, and the teams' production lines.
+// and suppliers, the teams' production lines and the room's risk premium.
 function ProjectDashboard({
   gameSelection,
   livePremises,
@@ -178,6 +179,7 @@ function ProjectDashboard({
   productionData,
   productionTeamId,
   readOnly = false,
+  riskPremium,
   send,
   socketError,
 } = {}) {
@@ -413,6 +415,7 @@ function ProjectDashboard({
               productionData={productionData}
               productionTeamId={productionTeamId}
               readOnly={readOnly}
+              riskPremium={riskPremium}
               currencyError={currencyError}
               formatMoney={formatMoney}
               send={send}
@@ -438,6 +441,7 @@ function TabContent({
   productionData,
   productionTeamId,
   readOnly,
+  riskPremium,
   currencyError,
   formatMoney,
   send,
@@ -456,17 +460,8 @@ function TabContent({
   // suppliers replace the stored ones and every statement is recomputed - the
   // same applyTeamDecisions the worker uses to close each round's year. Room
   // amounts are MXN; cbm.currencyRate converts them to the selected currency.
-  const partCosts = React.useMemo(
-    () =>
-      liveSuppliers
-        ? Object.fromEntries(
-            liveSuppliers.parts
-              .filter((part) => typeof part.unitCost === "number")
-              .map((part) => [part.requiredMaterialId, part.unitCost]),
-          )
-        : undefined,
-    [liveSuppliers],
-  );
+  // Cost per good unit (price / supplier quality yield), same as the round close.
+  const partCosts = React.useMemo(() => partCostsFromSuppliers(liveSuppliers), [liveSuppliers]);
   const projectWithCbm = React.useMemo(() => {
     if (!cbm) return { ...project, cbm };
     if (!livePremises && !liveEmployees && !partCosts) return { ...project, cbm };
@@ -527,7 +522,7 @@ function TabContent({
   if (activeTab.id === "inflows") return <Income project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "outflows") return <Outflows project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "income-statement") return <Ratios project={projectWithCbm} currency={currency} readOnly={readOnly}/>;
-  if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency} readOnly={readOnly}/>;
+  if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency} readOnly={readOnly} gameRiskPremium={riskPremium ?? undefined}/>;
   if (activeTab.id === "balance") return <Balance project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "ratios") return <FinancialRatios project={projectWithCbm} currency={currency}/>;
 

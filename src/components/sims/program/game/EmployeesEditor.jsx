@@ -84,7 +84,15 @@ function fromForm(form) {
   return { employee };
 }
 
-function EmployeeDialog({ open, initial, onClose, onSave }) {
+// Same rules as the worker (team-employees.service.js): a project position
+// can't be removed - "delete" brings it down to 1 person - and every position
+// needs at least 1 person. Positions the team added can be deleted.
+const MIN_PER_POSITION = 1;
+const MIN_MESSAGE = `Each position needs at least ${MIN_PER_POSITION} person`;
+const isProjectPosition = (employee) => employee?.fromProject !== false;
+
+// keepZero: an uploaded row with 0 people may stay at 0 until someone raises it.
+function EmployeeDialog({ open, initial, keepZero = false, onClose, onSave }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
   const field = (key) => ({
@@ -97,6 +105,10 @@ function EmployeeDialog({ open, initial, onClose, onSave }) {
     const result = fromForm(form);
     if (result.error) {
       setError(result.error);
+      return;
+    }
+    if (result.employee.cantidad < MIN_PER_POSITION && !(keepZero && result.employee.cantidad === 0)) {
+      setError(MIN_MESSAGE);
       return;
     }
     onSave(result.employee);
@@ -137,6 +149,15 @@ function EmployeeDialog({ open, initial, onClose, onSave }) {
 export function EmployeesEditor({ employees, loading, error, readOnly = false, onCreate, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(null); // { id?, initial }
   const [deleting, setDeleting] = useState(null);
+  // Project positions only go down to the minimum; already there = nothing to delete.
+  const cannotDelete = (employee) =>
+    isProjectPosition(employee) && (Number(employee.cantidad) || 0) <= MIN_PER_POSITION;
+  const deleteHint = (employee) => {
+    if (!isProjectPosition(employee)) return "Delete";
+    return cannotDelete(employee)
+      ? `Project positions can't be removed; this one is already at ${MIN_PER_POSITION} person`
+      : `Project positions can't be removed: reduce to ${MIN_PER_POSITION} person`;
+  };
 
   const save = (employee) => {
     if (editing?.id) onUpdate(editing.id, employee);
@@ -204,10 +225,17 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
                         <EditOutlined fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton size="small" aria-label={`Delete ${employee.name}`} onClick={() => setDeleting(employee)}>
-                        <DeleteOutline fontSize="small" />
-                      </IconButton>
+                    <Tooltip title={deleteHint(employee)}>
+                      <span>
+                        <IconButton
+                          size="small"
+                          aria-label={`Delete ${employee.name}`}
+                          disabled={cannotDelete(employee)}
+                          onClick={() => setDeleting(employee)}
+                        >
+                          <DeleteOutline fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   </TableCell>
                 )}
@@ -222,15 +250,18 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
           key={editing.id ?? "new"}
           open
           initial={editing.initial}
+          keepZero={Boolean(editing.id) && Number(employees.find((employee) => employee.id === editing.id)?.cantidad) === 0}
           onClose={() => setEditing(null)}
           onSave={save}
         />
       )}
 
       <Dialog open={Boolean(deleting)} onClose={() => setDeleting(null)}>
-        <DialogTitle>Delete position</DialogTitle>
+        <DialogTitle>{isProjectPosition(deleting) ? "Reduce position" : "Delete position"}</DialogTitle>
         <DialogContent>
-          Delete &quot;{deleting?.name}&quot; from your team&apos;s payroll?
+          {isProjectPosition(deleting)
+            ? `"${deleting?.name}" is one of the project's positions, so it can't be removed. Reduce it from ${deleting?.cantidad} to ${MIN_PER_POSITION} person?`
+            : `Delete "${deleting?.name}" from your team's payroll?`}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleting(null)}>Cancel</Button>
@@ -242,7 +273,7 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
               setDeleting(null);
             }}
           >
-            Delete
+            {isProjectPosition(deleting) ? `Reduce to ${MIN_PER_POSITION}` : "Delete"}
           </Button>
         </DialogActions>
       </Dialog>

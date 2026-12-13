@@ -85,6 +85,8 @@ export function TeacherLobby({
   onStart,
   premises,
   onUpdatePremise,
+  riskPremium,
+  onRiskPremiumChange,
 }) {
   const [activeTab, setActiveTab] = useState("teams");
   const unassignedStudents = students.filter(
@@ -140,12 +142,12 @@ export function TeacherLobby({
           onChange={(_event, value) => setActiveTab(value)}
           sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}
         >
-          <Tab value="teams" label="Equipos" />
-          <Tab value="premises" label="Ajustes de partida" />
+          <Tab value="teams" label="Teams" />
+          <Tab value="premises" label="Game settings" />
         </Tabs>
 
         {activeTab === "premises" ? (
-          <PremisesEditor premisesData={premises} onUpdate={onUpdatePremise} />
+          <PremisesEditor premisesData={premises} onUpdate={onUpdatePremise} riskPremium={riskPremium} onRiskPremiumChange={onRiskPremiumChange} />
         ) : (
           <>
         <Box

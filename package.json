@@ -42,6 +42,7 @@
     "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.546.0",
     "react": "^19.1.1",
+    "react-confetti": "^6.4.0",
     "react-dom": "^19.1.1",
     "react-dropzone": "^14.3.8",
     "react-fusioncharts": "^4.2.0-beta.1",

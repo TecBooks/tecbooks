@@ -9,6 +9,7 @@ import {
   getTeamState,
 } from "../services/team-assignment.service.js";
 import { updateGamePremise } from "../services/premises.service.js";
+import { parseRiskPremium, RISK_PREMIUM_STORAGE_KEY } from "../services/risk-premium.service.js";
 import {
   createEmployee,
   deleteEmployee,
@@ -31,6 +32,15 @@ import {
   seedTeamSuppliers,
   teamSupplierView,
 } from "../services/team-suppliers.service.js";
+import {
+  gameEndReached,
+  nextAlarmAt,
+  pauseRound,
+  resumeRound,
+  roundStateMessage,
+  scheduleGameEnd,
+  setTeamReady,
+} from "../services/round-control.service.js";
 
 export async function broadcastPresence({ room, exclude }) {
   const teamState = await getTeamState(room.ctx.storage);
@@ -166,48 +176,143 @@ export async function startGame({ room, user }) {
     totalRounds,
     timeRoundSeconds,
     endsAt,
+    gameEndsAt: null,
+    readyTeams: [],
   };
 
   await startGameState({ room, gameState: nextState });
   await room.ctx.storage.setAlarm(endsAt);
-  room.broadcast(roundStartedMessage(nextState, serverNow));
+  room.broadcast(roundStateMessage(nextState, serverNow, "round_started"));
 }
 
-export async function endRound({ room }) {
-  const gameState = await room.ctx.storage.get("gameState");
-  if (gameState?.status !== "running") return;
+// Alarm (round end or scheduled game end) and the teacher's "end round now".
+// `force` ends the round even if its time is not up.
+export async function endRound({ room, force = false }) {
+  // Closing a round awaits D1; don't let the alarm and the teacher close it twice.
+  if (room.closingRound) return;
+  room.closingRound = true;
+  try {
+    const gameState = await room.ctx.storage.get("gameState");
+    if (gameState?.status !== "running") return;
 
-  const serverNow = Date.now();
-  if (gameState.endsAt > serverNow) {
-    await room.ctx.storage.setAlarm(gameState.endsAt);
-    return;
+    const serverNow = Date.now();
+    if (gameEndReached(gameState, serverNow)) {
+      await finishGame(room, gameState);
+      return;
+    }
+    if (!force && gameState.endsAt > serverNow) {
+      await room.ctx.storage.setAlarm(nextAlarmAt(gameState));
+      return;
+    }
+    if (gameState.currentRound >= gameState.totalRounds) {
+      await finishGame(room, gameState);
+      return;
+    }
+
+    // The round that just ended closes its project year for every team.
+    await closeRoundYear(room, gameState.currentRound);
+    const nextState = {
+      ...gameState,
+      currentRound: gameState.currentRound + 1,
+      endsAt: serverNow + gameState.timeRoundSeconds * 1000,
+      readyTeams: [],
+    };
+    await room.ctx.storage.put("gameState", nextState);
+    await room.ctx.storage.setAlarm(nextAlarmAt(nextState));
+    room.broadcast(roundStateMessage(nextState, serverNow, "round_started"));
+  } finally {
+    room.closingRound = false;
   }
+}
 
-  // The round that just ended closes its project year for every team.
+// Closes the current round's year, then ends the game.
+async function finishGame(room, gameState) {
   await closeRoundYear(room, gameState.currentRound);
+  const finishedState = { ...gameState, status: "game_over" };
+  await room.ctx.storage.put("gameState", finishedState);
+  await room.ctx.storage.deleteAlarm();
+  // Persist only the end of the game to D1 (not every state change): the
+  // join code stops working and the cron won't have to close it.
+  await closeGameRoom(room.env, await room.ctx.storage.get("gameId"));
+  // Game over: every team sees the full results (podium + history).
+  room.broadcast({
+    type: "game_over",
+    currentRound: finishedState.currentRound,
+    totalRounds: finishedState.totalRounds,
+    roundResults: (await room.ctx.storage.get("roundResults")) ?? [],
+  });
+}
 
-  if (gameState.currentRound >= gameState.totalRounds) {
-    const finishedState = { ...gameState, status: "game_over" };
-    await room.ctx.storage.put("gameState", finishedState);
-    // Persist only the end of the game to D1 (not every state change): the
-    // join code stops working and the cron won't have to close it.
-    await closeGameRoom(room.env, await room.ctx.storage.get("gameId"));
-    room.broadcast({
-      type: "game_over",
-      currentRound: finishedState.currentRound,
-      totalRounds: finishedState.totalRounds,
-    });
+// --- Teacher round controls + team readiness (services/round-control.service.js)
+
+async function changeGameState(room, change) {
+  const serverNow = Date.now();
+  const next = await room.ctx.storage.transaction(async (transaction) => {
+    const updated = change(await transaction.get("gameState"), serverNow);
+    await transaction.put("gameState", updated);
+    return updated;
+  });
+  const alarmAt = nextAlarmAt(next);
+  if (alarmAt) await room.ctx.storage.setAlarm(alarmAt);
+  else await room.ctx.storage.deleteAlarm();
+  room.broadcast(roundStateMessage(next, serverNow));
+}
+
+export async function pauseGameRound({ room }) {
+  await changeGameState(room, pauseRound);
+}
+
+export async function resumeGameRound({ room }) {
+  await changeGameState(room, resumeRound);
+}
+
+export async function endRoundNow({ room }) {
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status === "paused") await changeGameState(room, resumeRound);
+  else if (gameState?.status !== "running") throw new Error("The game is not running");
+  await endRound({ room, force: true });
+}
+
+// payload.minutes: > 0 schedules the end, 0 ends the game now, null cancels.
+export async function scheduleGameEndAction({ room, payload }) {
+  const minutes = payload?.minutes === null ? null : Number(payload?.minutes);
+  if (minutes !== 0) {
+    await changeGameState(room, (state, now) => scheduleGameEnd(state, now, minutes));
     return;
   }
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status !== "running" && gameState?.status !== "paused") {
+    throw new Error("The game is not running");
+  }
+  if (room.closingRound) return;
+  room.closingRound = true;
+  try {
+    await finishGame(room, gameState);
+  } finally {
+    room.closingRound = false;
+  }
+}
 
-  const nextState = {
-    ...gameState,
-    currentRound: gameState.currentRound + 1,
-    endsAt: serverNow + gameState.timeRoundSeconds * 1000,
-  };
-  await room.ctx.storage.put("gameState", nextState);
-  await room.ctx.storage.setAlarm(nextState.endsAt);
-  room.broadcast(roundStartedMessage(nextState, serverNow));
+export async function markTeamReady({ room, user, payload }) {
+  if (user.role !== "student") throw new Error("Only students mark their team as ready");
+  if (!user.teamId) throw new Error("Join a team first");
+  await changeGameState(room, (state) => setTeamReady(state, user.teamId, payload?.ready));
+}
+
+// Team decisions are frozen while the round is paused and after the game.
+function assertDecisionsOpen(gameState) {
+  if (gameState?.status === "paused") throw new Error("The round is paused");
+  if (gameState?.status === "game_over") throw new Error("The game is over");
+}
+
+// Teacher sets the room's risk premium (MARR = market rate + inflation +
+// risk premium). Allowed in the lobby and during the game, not after it.
+export async function setRiskPremium({ room, payload }) {
+  const value = parseRiskPremium(payload?.value);
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status === "game_over") throw new Error("The game is over");
+  await room.ctx.storage.put(RISK_PREMIUM_STORAGE_KEY, value);
+  room.broadcast({ type: "risk_premium", value });
 }
 
 export async function studentAction({ room, user, payload }) {
@@ -267,8 +372,7 @@ async function changeTeamEmployees(room, user, change) {
   if (user.role !== "student") throw new Error("Only students edit their team's payroll");
   const teamId = user.teamId;
   if (!teamId) throw new Error("Join a team first");
-  const gameState = await room.ctx.storage.get("gameState");
-  if (gameState?.status === "game_over") throw new Error("The game is over");
+  assertDecisionsOpen(await room.ctx.storage.get("gameState"));
 
   await loadTeamEmployees(room);
   const employees = await room.ctx.storage.transaction(async (transaction) => {
@@ -298,14 +402,8 @@ export async function deleteTeamEmployee({ room, user, payload }) {
 
 // --- Team suppliers (services/team-suppliers.service.js) -------------------
 
-function randomInt(n) {
-  const buffer = new Uint32Array(1);
-  crypto.getRandomValues(buffer);
-  return buffer[0] % n;
-}
-
 // The project's BOM + catalog (read once) and every team's supplier per part,
-// seeded at random the first time anyone needs them.
+// seeded with the project supplier (Excel cost) the first time anyone needs them.
 async function loadTeamSuppliers(room) {
   let setup = await room.ctx.storage.get("supplierSetup");
   if (!setup) {
@@ -314,7 +412,7 @@ async function loadTeamSuppliers(room) {
     setup = await loadSupplierSetup(room.env.DB, projectGameId);
   }
   const teamState = await getTeamState(room.ctx.storage);
-  const seeded = seedTeamSuppliers(teamState?.teams, setup, randomInt);
+  const seeded = seedTeamSuppliers(teamState?.teams, setup);
   return room.ctx.storage.transaction(async (transaction) => {
     const storedSetup = (await transaction.get("supplierSetup")) ?? setup;
     const assignments = (await transaction.get("teamSuppliers")) ?? seeded;
@@ -350,6 +448,7 @@ export async function changeTeamSupplierChoice({ room, user, payload }) {
   const teamId = user.teamId;
   if (!teamId) throw new Error("Join a team first");
   const gameState = await room.ctx.storage.get("gameState");
+  assertDecisionsOpen(gameState);
   if (gameState?.status !== "running") throw new Error("Suppliers can only be changed while the game runs");
 
   const { setup } = await loadTeamSuppliers(room);
@@ -510,6 +609,7 @@ async function updateProductionTeam({ room, user, update }) {
 
   const state = await room.ctx.storage.transaction(async (transaction) => {
     const gameState = await transaction.get("gameState");
+    assertDecisionsOpen(gameState);
     if (gameState?.status !== "running") {
       throw new Error("Production can only be changed after the game starts");
     }
@@ -543,15 +643,4 @@ function publishProductionTeam({ room, state, teamId }) {
       console.error("Could not publish team production update", error);
     }
   }
-}
-
-function roundStartedMessage(gameState, serverNow) {
-  return {
-    type: "round_started",
-    currentRound: gameState.currentRound,
-    totalRounds: gameState.totalRounds,
-    timeRoundSeconds: gameState.timeRoundSeconds,
-    endsAt: gameState.endsAt,
-    serverNow,
-  };
 }

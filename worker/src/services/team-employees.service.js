@@ -67,22 +67,48 @@ export function sanitizeEmployee(input) {
   return employee;
 }
 
+// Positions come from the project (fromProject) or were added by the team.
+// A project position can't be removed: it keeps at least MIN_PER_POSITION
+// people, and "deleting" it brings it down to that minimum. Positions the
+// team added can be deleted. Rooms seeded before the flag existed: every
+// position counts as a project position.
+export const MIN_PER_POSITION = 1;
+export const isProjectPosition = (employee) => employee?.fromProject !== false;
+
+function assertMinimum(employee, before) {
+  // A project row uploaded with 0 people may keep 0 until someone raises it.
+  const allowedZero = before && Number(before.cantidad) < MIN_PER_POSITION && employee.cantidad === Number(before.cantidad);
+  if (employee.cantidad < MIN_PER_POSITION && !allowedZero) {
+    throw invalid(`Each position needs at least ${MIN_PER_POSITION} person`);
+  }
+  return employee;
+}
+
 export function createEmployee(list, input, id) {
   if (list.length >= MAX_EMPLOYEES) throw invalid(`A team can have at most ${MAX_EMPLOYEES} positions`);
-  return [...list, { id, ...sanitizeEmployee(input) }];
+  return [...list, assertMinimum({ id, fromProject: false, ...sanitizeEmployee(input) })];
 }
 
 export function updateEmployee(list, id, input) {
   const index = list.findIndex((employee) => employee.id === id);
   if (index < 0) throw invalid("Employee not found");
+  const before = list[index];
   const next = [...list];
-  next[index] = { id, ...sanitizeEmployee({ ...list[index], ...input }) };
+  next[index] = assertMinimum(
+    { id, fromProject: isProjectPosition(before), ...sanitizeEmployee({ ...before, ...input }) },
+    before,
+  );
   return next;
 }
 
 export function deleteEmployee(list, id) {
-  if (!list.some((employee) => employee.id === id)) throw invalid("Employee not found");
-  return list.filter((employee) => employee.id !== id);
+  const employee = list.find((candidate) => candidate.id === id);
+  if (!employee) throw invalid("Employee not found");
+  if (!isProjectPosition(employee)) return list.filter((candidate) => candidate.id !== id);
+  if (Number(employee.cantidad) <= MIN_PER_POSITION) {
+    throw invalid(`Project positions can't be removed; this one is already at ${MIN_PER_POSITION} person`);
+  }
+  return list.map((candidate) => (candidate.id === id ? { ...candidate, cantidad: MIN_PER_POSITION } : candidate));
 }
 
 /** Every team gets its own copy of the project's employees, each with an id. */
@@ -92,6 +118,7 @@ export function seedTeamEmployees(teams, projectEmployees, makeId) {
       team.id,
       (projectEmployees ?? []).map((employee) => ({
         id: makeId(),
+        fromProject: true,
         // Uploaded rows were already validated; only fit them to the edit limits.
         ...sanitizeEmployee({
           ...employee,

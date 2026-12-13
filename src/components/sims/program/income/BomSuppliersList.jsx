@@ -50,7 +50,12 @@ export default function BomSuppliersList({ data, currency, onChange, readOnly = 
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {formatCurrency(part.unitCost ?? part.excelCost, currency)} · {part.quantity} pcs
-                  {part.supplierName ? ` · ${part.supplierName}, ${part.city}` : " · no supplier yet"}
+                  {part.qualityYield != null && part.goodUnitCost != null
+                    ? ` · ${Number((part.qualityYield * 100).toFixed(1))}% yield → ${formatCurrency(part.goodUnitCost, currency)} per good unit`
+                    : ""}
+                  {part.supplierName
+                    ? ` · ${part.supplierName}${part.supplierId === 0 ? " (project data)" : `, ${part.city}`}`
+                    : " · no supplier yet"}
                 </Typography>
               </Box>
               {canChange && (

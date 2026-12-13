@@ -11,6 +11,17 @@ export function supplierUnitCost(excelCost, priceLevel) {
 }
 
 /**
+ * What one GOOD part really costs: the price plus the scrap, i.e. price /
+ * quality yield (0-1]. This is the cost the financial model uses. A missing
+ * yield (catalog before migration 0021, rooms seeded before it) counts as 1.
+ */
+export function goodUnitCost(unitCost, qualityYield) {
+  const yieldRate = Number(qualityYield);
+  const safeYield = Number.isFinite(yieldRate) && yieldRate > 0 && yieldRate <= 1 ? yieldRate : 1;
+  return Math.round((Number(unitCost) / safeYield) * 100) / 100;
+}
+
+/**
  * One supplier per BOM part, picked at random from the catalog.
  *
  * parts: [{ requiredMaterialId, price }]  (price = Excel cost of the part)
