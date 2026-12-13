@@ -1,0 +1,11 @@
+@startuml RF32_Eliminar_Salario
+title RF32 - Eliminar salario
+|Usuario|
+start
+:Seleccionar empleado;
+:Confirmar eliminación;
+|Sistema|
+:Eliminar empleado de la nómina del equipo;
+:Recalcular costos y utilidades;
+stop
+@enduml

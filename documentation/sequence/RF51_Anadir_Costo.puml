@@ -1,0 +1,20 @@
+@startuml RF51_Anadir_Costo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF51 - Añadir costo - Secuencia
+actor Usuario
+boundary "Cost Table\nRedux/UI" as UI
+control "costTable.store" as Redux
+Usuario -> UI ++ : añade fila y valores
+UI -->> Usuario -- : resultado
+
+UI -> UI : validar concepto/números
+alt válido
+  UI -> Redux ++ : dispatch/add cost
+  Redux -->> UI -- : estado actualizado
+  UI -> UI : recalcular tabla
+else inválido
+end
+@enduml

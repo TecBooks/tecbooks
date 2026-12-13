@@ -1,0 +1,14 @@
+@startuml RF66_Calcular_TIR
+title RF66 - Calcular el TIR
+|Sistema|
+start
+:Leer serie de flujo neto;
+:Definir inversión inicial;
+:Resolver tasa que hace VPN igual a cero;
+if (¿Existe solución válida?) then (sí)
+  :Mostrar TIR;
+else (no)
+  :Mostrar indicador no disponible;
+endif
+stop
+@enduml

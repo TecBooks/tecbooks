@@ -1,0 +1,9 @@
+@startuml RF68_Crear_Grafica_Flujo_Neto
+title RF68 - Crear gráfica de flujo neto
+|Sistema|
+start
+:Obtener flujo neto por año;
+:Construir puntos eje año/monto;
+:Renderizar gráfica;
+stop
+@enduml

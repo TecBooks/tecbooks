@@ -1,0 +1,23 @@
+@startuml RF59_Calcular_Utilidad_Periodo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF59 - Utilidad del periodo - Secuencia
+actor Usuario
+boundary "ProfitSummary" as UI
+control "buildCostOfSales" as Calc
+entity "CBM premisas" as Model
+Usuario -> UI ++ : consulta utilidad del periodo
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : tasas ISR/PTU
+Model -->> UI -- : resultado
+
+UI -> Calc ++ : utilidad antes de impuestos
+Calc -->> UI -- : resultado
+
+Model -->> Calc -- : isr, ptu
+Calc -> Calc : restar impuestos
+Calc -->> UI -- : netIncome
+@enduml

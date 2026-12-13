@@ -1,0 +1,16 @@
+@startuml RF12_Calcular_Capacidad_Planta
+title RF12 - Calcular capacidad de Planta
+|Sistema|
+start
+:Leer parámetros de cada línea;
+:Calcular unidades/hora;
+:Multiplicar turnos, jornadas, semanas y meses;
+:Obtener capacidad anual;
+if (¿Existen datos por año?) then (sí)
+  :Usar serie anual;
+else (no)
+  :Aplicar datos base;
+endif
+:Publicar capacidad calculada;
+stop
+@enduml

@@ -1,0 +1,23 @@
+@startuml RF12_Calcular_Capacidad_Planta
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF12 - Calcular capacidad de Planta - Secuencia
+actor Usuario
+boundary "ProductionLinesPanel" as UI
+entity "Production model" as Model
+control "capacity calculation" as Calc
+database "D1" as DB
+Usuario -> UI ++ : Solicita/abre capacidad
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : leer línea y serie anual
+
+Model -> DB ++ : SELECT capacity / yearly
+DB -->> Model -- : parámetros
+Model -> Calc ++ : secondsPerUnit, turnos, jornadas...
+
+Calc -> Calc : unidades/hora * factores
+Calc -->> UI -- : capacidad anual
+@enduml

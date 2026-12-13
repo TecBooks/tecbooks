@@ -1,0 +1,21 @@
+@startuml RF67_Definir_Decision
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF67 - Definir decisión - Secuencia
+actor Usuario
+boundary "ProjectEvaluationSummary" as UI
+control "KPI/decision calculation" as Calc
+Usuario -> UI ++ : ejecuta evaluación
+UI -->> Usuario -- : resultado
+
+UI -> Calc ++ : TIR y TREMA
+
+Calc -> Calc : comparar
+alt TIR >= TREMA
+  Calc -->> UI -- : viable
+else no viable
+  Calc -->> UI -- : no viable
+end
+@enduml

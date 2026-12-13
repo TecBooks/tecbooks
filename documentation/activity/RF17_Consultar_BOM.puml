@@ -1,0 +1,11 @@
+@startuml RF17_Consultar_BOM
+title RF17 - Consultar BOM
+|Usuario|
+start
+:Solicitar consulta del BOM;
+|Sistema|
+:Obtener componentes y proveedores;
+:Calcular costo actual por unidad;
+:Mostrar tabla y catálogo;
+stop
+@enduml

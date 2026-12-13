@@ -1,0 +1,20 @@
+@startuml RF63_Crear_Tabla_Flujo_Efectivo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF63 - Tabla de flujo de efectivo - Secuencia
+actor Usuario
+boundary "CashFlow\nReact" as UI
+control "cashFlowCalculations" as Calc
+entity "CBM/useFeasibilityModel" as Model
+Usuario -> UI ++ : abre Cash Flows
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : cargar modelo
+
+Model -> Calc ++ : premisas, ventas, salidas
+
+Calc -> Calc : entradas - salidas por año
+Calc -->> UI -- : tabla de flujo
+@enduml

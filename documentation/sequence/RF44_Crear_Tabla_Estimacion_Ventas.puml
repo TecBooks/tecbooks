@@ -1,0 +1,19 @@
+@startuml RF44_Crear_Tabla_Estimacion_Ventas
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF44 - Estimación de ventas - Secuencia
+actor Usuario
+boundary "Inflows\nReact" as UI
+control "computeSales" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : Abre Inflows
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : órdenes de compra/demanda
+
+Model -->> Calc -- : purchaseOrders, growth
+Calc -> Calc : aplicar crecimiento anual
+Calc -->> UI -- : unidades y ventas estimadas
+@enduml
