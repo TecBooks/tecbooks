@@ -179,6 +179,7 @@ function ProjectDashboard({
   productionData,
   productionTeamId,
   readOnly = false,
+  decisionsLocked = false,
   riskPremium,
   send,
   socketError,
@@ -415,6 +416,7 @@ function ProjectDashboard({
               productionData={productionData}
               productionTeamId={productionTeamId}
               readOnly={readOnly}
+              decisionsLocked={decisionsLocked}
               riskPremium={riskPremium}
               currencyError={currencyError}
               formatMoney={formatMoney}
@@ -441,6 +443,7 @@ function TabContent({
   productionData,
   productionTeamId,
   readOnly,
+  decisionsLocked,
   riskPremium,
   currencyError,
   formatMoney,
@@ -491,6 +494,7 @@ function TabContent({
         productionData={productionData}
         teamId={productionTeamId}
         readOnly={readOnly}
+        locked={decisionsLocked}
         currencyError={currencyError}
         formatMoney={formatMoney}
         send={send}

@@ -8,7 +8,7 @@ import {
   getTeamMembers,
   getTeamState,
 } from "../services/team-assignment.service.js";
-import { updateGamePremise } from "../services/premises.service.js";
+import { loadRoomPremises, updateRoomPremise } from "../services/room-premises.service.js";
 import { parseRiskPremium, RISK_PREMIUM_STORAGE_KEY } from "../services/risk-premium.service.js";
 import {
   createEmployee,
@@ -319,11 +319,14 @@ export async function studentAction({ room, user, payload }) {
   room.broadcast({ type: "action", by: user.name, payload });
 }
 
+// The teacher edits this room's copy of the premises (DO storage), never the
+// uploaded project in D1: other rooms and the calculator keep the originals.
 export async function updatePremise({ room, payload }) {
-  const gameId = await room.ctx.storage.get("projectGameId");
-  if (!Number.isInteger(gameId)) throw new Error("Project premises are unavailable");
-  await updateGamePremise(room.env.DB, { gameId, ...payload });
-  room.broadcast({ type: "premise_updated", path: payload.path, index: payload.index, value: payload.value });
+  const gameState = await room.ctx.storage.get("gameState");
+  if (gameState?.status === "game_over") throw new Error("The game is over");
+  const { path, index, value } = payload ?? {};
+  await updateRoomPremise(room.ctx.storage, { path, index, value });
+  room.broadcast({ type: "premise_updated", path, index, value });
 }
 
 // --- Team payroll (services/team-employees.service.js) ---------------------
@@ -477,12 +480,14 @@ async function closeRoundYear(room, round) {
       Object.entries(assignments).map(([teamId, assignment]) => [teamId, partCostsFor(assignment)]),
     );
 
+    const premises = await loadRoomPremises(room.ctx.storage, room.env.DB, projectGameId);
+
     const { closeTeamYears } = await import("../services/round-close.service.js");
     const flows = await closeTeamYears(
       room.env.DB,
       projectGameId,
       teams,
-      { employeesByTeam, partCostsByTeam },
+      { premises: premises?.premises, employeesByTeam, partCostsByTeam },
       round - 1,
     );
 

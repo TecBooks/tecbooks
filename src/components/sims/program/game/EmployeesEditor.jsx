@@ -19,8 +19,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { DeleteOutline, EditOutlined } from "@mui/icons-material";
-import { useState } from "react";
+import { EditOutlined, PersonRemoveOutlined } from "@mui/icons-material";
+import { useEffect, useState } from "react";
 import { integratedSalary } from "@/sims/project-feasibility/model/applyDerivedBase";
 
 // Rates are stored as decimals (0.03) and typed as percentages (3).
@@ -85,8 +85,8 @@ function fromForm(form) {
 }
 
 // Same rules as the worker (team-employees.service.js): a project position
-// can't be removed - "delete" brings it down to 1 person - and every position
-// needs at least 1 person. Positions the team added can be deleted.
+// can't be removed and keeps at least 1 person. Positions the team added can
+// be removed completely.
 const MIN_PER_POSITION = 1;
 const MIN_MESSAGE = `Each position needs at least ${MIN_PER_POSITION} person`;
 const isProjectPosition = (employee) => employee?.fromProject !== false;
@@ -141,6 +141,60 @@ function EmployeeDialog({ open, initial, keepZero = false, onClose, onSave }) {
   );
 }
 
+// "Reduce staff": take N people out of a position (1 by default). Project
+// positions stop at MIN_PER_POSITION; a position the team added can go to 0, which removes it.
+function ReduceStaffDialog({ employee, onClose, onReduce, onRemove }) {
+  const current = Number(employee.cantidad) || 0;
+  const projectPosition = isProjectPosition(employee);
+  const max = projectPosition ? current - MIN_PER_POSITION : current;
+  const [text, setText] = useState("1");
+  const count = Number(text);
+  const valid = Number.isInteger(count) && count >= 1 && count <= max;
+  const after = current - (valid ? count : 0);
+  const removesPosition = !projectPosition && valid && after === 0;
+  const confirm = () => {
+    if (!valid) return;
+    if (removesPosition) onRemove();
+    else onReduce(after);
+  };
+
+  return (
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Reduce staff</DialogTitle>
+      <DialogContent>
+        <Typography sx={{ mb: 2 }}>
+          <strong>{employee.name}</strong>: {current} {current === 1 ? "person" : "people"} now.
+        </Typography>
+        <TextField
+          label="People to remove"
+          value={text}
+          autoFocus
+          size="small"
+          fullWidth
+          inputProps={{ inputMode: "numeric" }}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter") confirm(); }}
+          error={!valid}
+          helperText={valid ? `${current} → ${after} ${after === 1 ? "person" : "people"}` : `Use a whole number from 1 to ${max}`}
+        />
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          {projectPosition
+            ? `This is one of the project's positions: it keeps at least ${MIN_PER_POSITION} person.`
+            : removesPosition
+              ? "This removes the position from your payroll."
+              : "Your team added this position: removing everyone removes the position."}
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button color="warning" variant="contained" disabled={!valid} onClick={confirm}>
+          {removesPosition ? "Remove position" : "Reduce"}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 /**
  * The team's payroll during a game. Changes go to the server (onCreate /
  * onUpdate / onDelete) and come back to every team member; the table always
@@ -148,16 +202,20 @@ function EmployeeDialog({ open, initial, keepZero = false, onClose, onSave }) {
  */
 export function EmployeesEditor({ employees, loading, error, readOnly = false, onCreate, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(null); // { id?, initial }
-  const [deleting, setDeleting] = useState(null);
-  // Project positions only go down to the minimum; already there = nothing to delete.
-  const cannotDelete = (employee) =>
+  const [reducing, setReducing] = useState(null);
+  // Locked mid-edit (e.g. the teacher paused): close the dialogs, nothing can be saved.
+  useEffect(() => {
+    if (!readOnly) return;
+    setEditing(null);
+    setReducing(null);
+  }, [readOnly]);
+  // Project positions only go down to the minimum; already there = nothing to reduce.
+  const cannotReduce = (employee) =>
     isProjectPosition(employee) && (Number(employee.cantidad) || 0) <= MIN_PER_POSITION;
-  const deleteHint = (employee) => {
-    if (!isProjectPosition(employee)) return "Delete";
-    return cannotDelete(employee)
-      ? `Project positions can't be removed; this one is already at ${MIN_PER_POSITION} person`
-      : `Project positions can't be removed: reduce to ${MIN_PER_POSITION} person`;
-  };
+  const reduceHint = (employee) =>
+    cannotReduce(employee)
+      ? `Project positions keep at least ${MIN_PER_POSITION} person`
+      : "Reduce staff";
 
   const save = (employee) => {
     if (editing?.id) onUpdate(editing.id, employee);
@@ -225,15 +283,15 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
                         <EditOutlined fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title={deleteHint(employee)}>
+                    <Tooltip title={reduceHint(employee)}>
                       <span>
                         <IconButton
                           size="small"
-                          aria-label={`Delete ${employee.name}`}
-                          disabled={cannotDelete(employee)}
-                          onClick={() => setDeleting(employee)}
+                          aria-label={`Reduce staff: ${employee.name}`}
+                          disabled={cannotReduce(employee)}
+                          onClick={() => setReducing(employee)}
                         >
-                          <DeleteOutline fontSize="small" />
+                          <PersonRemoveOutlined fontSize="small" />
                         </IconButton>
                       </span>
                     </Tooltip>
@@ -256,27 +314,21 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
         />
       )}
 
-      <Dialog open={Boolean(deleting)} onClose={() => setDeleting(null)}>
-        <DialogTitle>{isProjectPosition(deleting) ? "Reduce position" : "Delete position"}</DialogTitle>
-        <DialogContent>
-          {isProjectPosition(deleting)
-            ? `"${deleting?.name}" is one of the project's positions, so it can't be removed. Reduce it from ${deleting?.cantidad} to ${MIN_PER_POSITION} person?`
-            : `Delete "${deleting?.name}" from your team's payroll?`}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleting(null)}>Cancel</Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={() => {
-              onDelete(deleting.id);
-              setDeleting(null);
-            }}
-          >
-            {isProjectPosition(deleting) ? `Reduce to ${MIN_PER_POSITION}` : "Delete"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {reducing && (
+        <ReduceStaffDialog
+          key={reducing.id}
+          employee={reducing}
+          onClose={() => setReducing(null)}
+          onReduce={(cantidad) => {
+            onUpdate(reducing.id, { cantidad });
+            setReducing(null);
+          }}
+          onRemove={() => {
+            onDelete(reducing.id);
+            setReducing(null);
+          }}
+        />
+      )}
     </Box>
   );
 }

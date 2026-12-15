@@ -26,6 +26,7 @@ export default function ProductionLinesPanel({
   currencyError,
   formatMoney,
   readOnly = false,
+  locked = false,
   send,
   socketError,
 }) {
@@ -85,7 +86,8 @@ export default function ProductionLinesPanel({
             monthlySharedCosts={team.monthlySharedCosts}
             activeLineCount={openLineIds.length}
             canOpen={line.open || line.id === openLineIds.length + 1}
-            readOnly={readOnly}
+            readOnly={readOnly || locked}
+            locked={locked}
             formatMoney={formatMoney}
             send={send}
           />
@@ -104,6 +106,7 @@ export function ProductionLine({
   activeLineCount,
   canOpen,
   readOnly,
+  locked = false,
   formatMoney,
   send,
 }) {
@@ -251,7 +254,9 @@ export function ProductionLine({
         ) : (
           <Stack spacing={1.5}>
             <Typography color="text.secondary">
-              {readOnly
+              {locked
+                ? "Paused: lines can be bought when the teacher resumes the round."
+                : readOnly
                 ? "View only: the teacher cannot open lines."
                 : canOpen
                 ? "Choose a machine to open this line."

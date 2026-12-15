@@ -28,7 +28,7 @@ import {
   StopCircleOutlined,
 } from "@mui/icons-material";
 import { useEffect, useRef, useState } from "react";
-import { formatMXN } from "@/sims/project-feasibility/game/formatMXN";
+import { formatMXN, moneyColor } from "@/sims/project-feasibility/game/formatMXN";
 
 const formatClock = (seconds) => {
   if (seconds == null) return "…";
@@ -146,8 +146,12 @@ function StudentControls({ paused, teams, teamId, readyTeams, roundResults, send
       {myResult && (
         <Box>
           <Typography variant="subtitle2">Round {lastResult.round} result (year {myResult.year})</Typography>
-          <Typography variant="body2">Net cash flow: {formatMXN(myResult.netFlow)}</Typography>
-          <Typography variant="body2">Balance: {formatMXN(myResult.balance)}</Typography>
+          <Typography variant="body2">
+            Net cash flow: <Box component="strong" sx={{ color: moneyColor(myResult.netFlow) }}>{formatMXN(myResult.netFlow)}</Box>
+          </Typography>
+          <Typography variant="body2">
+            Balance: <Box component="strong" sx={{ color: moneyColor(myResult.balance) }}>{formatMXN(myResult.balance)}</Box>
+          </Typography>
         </Box>
       )}
     </Stack>

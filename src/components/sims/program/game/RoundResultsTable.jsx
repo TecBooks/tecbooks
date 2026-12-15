@@ -8,7 +8,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { formatMXN } from "@/sims/project-feasibility/game/formatMXN";
+import { formatMXN, moneyColor } from "@/sims/project-feasibility/game/formatMXN";
 
 
 // Every round closes one project year: each team's balance moves by that
@@ -44,10 +44,12 @@ export function RoundResultsTable({ roundResults, teams }) {
                 <TableCell>{round}</TableCell>
                 <TableCell>{teamName(teamId)}</TableCell>
                 <TableCell>{result.year}</TableCell>
-                <TableCell align="right" sx={{ color: result.netFlow < 0 ? "error.main" : undefined }}>
+                <TableCell align="right" sx={{ color: moneyColor(result.netFlow), fontWeight: 600 }}>
                   {formatMXN(result.netFlow)}
                 </TableCell>
-                <TableCell align="right">{formatMXN(result.balance)}</TableCell>
+                <TableCell align="right" sx={{ color: moneyColor(result.balance), fontWeight: 600 }}>
+                  {formatMXN(result.balance)}
+                </TableCell>
               </TableRow>
             )),
           )}

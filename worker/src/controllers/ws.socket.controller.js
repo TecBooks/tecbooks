@@ -3,7 +3,7 @@ import {
   getRoomState,
   getTeamMembers,
 } from "../services/team-assignment.service.js";
-import { getGamePremises } from "../services/premises.service.js";
+import { loadRoomPremises } from "../services/room-premises.service.js";
 import { getRiskPremium } from "../services/risk-premium.service.js";
 import {
   ensureProductionState,
@@ -65,7 +65,7 @@ export async function connectSocket(room, request) {
     await room.ctx.storage.put("projectGameId", projectSelection.gameId);
   }
   const premises = hasProjectSelection
-    ? await getGamePremises(room.env.DB, projectSelection.gameId)
+    ? await loadRoomPremises(room.ctx.storage, room.env.DB, projectSelection.gameId)
     : null;
   let production = null;
   if (hasProjectSelection) {

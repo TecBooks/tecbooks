@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, Box, Button, Card, Stack, Typography } from "@mui/material";
 import MapOutlined from "@mui/icons-material/MapOutlined";
 import formatCurrency from "@/utils/sims/program/formatCurrency.util";
@@ -17,6 +17,10 @@ export default function BomSuppliersList({ data, currency, onChange, readOnly = 
   const [activePart, setActivePart] = useState(null);
   const [saveError, setSaveError] = useState("");
   const canChange = Boolean(onChange) && !readOnly;
+  // Locked while the dialog was open: drop the choice so it doesn't reopen later.
+  useEffect(() => {
+    if (!canChange) setActivePart(null);
+  }, [canChange]);
 
   const handleConfirm = async (supplierId) => {
     setSaveError("");

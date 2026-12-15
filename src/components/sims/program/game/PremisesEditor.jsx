@@ -1,8 +1,8 @@
 import { Alert, Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { isRatePremise, parsePremiseText, premiseText } from './premiseValues';
 
 const labelFor = (key) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase());
-const clone = (value) => JSON.parse(JSON.stringify(value));
 
 function groupFor(key) {
   const normalized = key.toLowerCase();
@@ -22,12 +22,32 @@ function rowsFrom(value, path = []) {
   });
 }
 
-function PremiseRow({ row, years, onCommit, setDraft }) {
+const cellKey = (path, index) => `${path.join('.')}:${index}`;
+const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([entry]) => entry !== key));
+
+function PremiseRow({ row, years, drafts, errors, onDraft, onCommit }) {
+  const rate = isRatePremise(row.path);
   return <Box sx={{ display: 'grid', gridTemplateColumns: `minmax(190px, 1fr) repeat(${years.length}, minmax(110px, 1fr))`, gap: 1, alignItems: 'center', py: 0.75 }}>
-    <Typography variant="body2" sx={{ pr: 1 }}>{labelFor(row.key)}</Typography>
+    <Typography variant="body2" sx={{ pr: 1 }}>{labelFor(row.key)}{rate ? ' (%)' : ''}</Typography>
     {years.map((year, index) => {
       const editable = row.isSeries || index === 0;
-      return editable ? <TextField key={year} size="small" type="text" inputMode="decimal" value={row.values[row.isSeries ? index : 0] ?? ''} inputProps={{ 'aria-label': `${labelFor(row.key)} ${year}` }} onChange={(event) => setDraft(row.path, row.isSeries ? index : 0, event.target.value)} onBlur={(event) => onCommit(row.path, row.isSeries ? index : 0, event.target.value)} /> : <Box key={year} />;
+      if (!editable) return <Box key={year} />;
+      const valueIndex = row.isSeries ? index : 0;
+      const key = cellKey(row.path, valueIndex);
+      const text = drafts[key] ?? premiseText(row.path, row.values[valueIndex]);
+      const commit = () => onCommit(row.path, valueIndex, text);
+      return <TextField
+        key={year}
+        size="small"
+        type="text"
+        value={text}
+        error={Boolean(errors[key])}
+        title={errors[key] || undefined}
+        inputProps={{ inputMode: 'decimal', 'aria-label': `${labelFor(row.key)} ${year}` }}
+        onChange={(event) => onDraft(key, event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => { if (event.key === 'Enter') commit(); }}
+      />;
     })}
   </Box>;
 }
@@ -70,34 +90,49 @@ function RiskPremiumField({ value, onChange }) {
 }
 
 export function PremisesEditor({ premisesData, onUpdate, riskPremium, onRiskPremiumChange }) {
-  const [draft, setDraft] = useState(null);
-  useEffect(() => setDraft(null), [premisesData]);
+  // Raw text per cell while typing ("0." must survive); cleared once the room
+  // confirms the value or the teacher leaves the cell unchanged.
+  const [drafts, setDrafts] = useState({});
+  const [errors, setErrors] = useState({});
   const years = premisesData?.years ?? [];
-  const premises = draft ?? premisesData?.premises;
+  const premises = premisesData?.premises;
   if (!premises) return <Alert severity="error">Could not load this game's premises.</Alert>;
-  const setValue = (path, index, rawValue) => {
-    const next = clone(draft ?? premisesData.premises);
-    const target = path.slice(0, -1).reduce((entry, key) => entry[key], next);
-    const key = path.at(-1); const value = rawValue === '' ? null : Number(rawValue);
-    if (!Number.isFinite(value) && value !== null) return;
-    if (Array.isArray(target[key])) target[key][index] = value; else target[key] = value;
-    setDraft(next);
+  const currentValue = (path, index) => {
+    const value = path.reduce((entry, key) => entry?.[key], premises);
+    return Array.isArray(value) ? value[index] : value;
   };
-  const commit = (path, index, rawValue) => {
-    const value = Number(rawValue);
-    if (rawValue !== '' && Number.isFinite(value)) onUpdate(path, index, value);
+  const dropCell = (key) => {
+    setDrafts((current) => without(current, key));
+    setErrors((current) => without(current, key));
   };
+  const onDraft = (key, text) => {
+    setDrafts((current) => ({ ...current, [key]: text }));
+    setErrors((current) => without(current, key));
+  };
+  const commit = (path, index, text) => {
+    const key = cellKey(path, index);
+    if (drafts[key] === undefined) return;
+    const parsed = parsePremiseText(path, text);
+    if (parsed.error) {
+      setErrors((current) => ({ ...current, [key]: parsed.error }));
+      return;
+    }
+    if (parsed.value !== currentValue(path, index)) onUpdate(path, index, parsed.value);
+    dropCell(key);
+  };
+  const errorCount = Object.keys(errors).length;
   const groups = rowsFrom(premises).reduce((result, row) => {
     const group = groupFor(row.path.join(''));
     (result[group] ??= []).push(row); return result;
   }, {});
   return <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, overflowX: 'auto' }}>
     <Typography variant="h6" fontWeight={700}>Game premises</Typography>
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Fields and years come from this session's original setup.</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Fields and years come from this session's original setup. Changes apply to this game only. Rates are percentages: type 12 for 12%.</Typography>
+    {errorCount > 0 && <Alert severity="error" sx={{ mb: 2 }}>{errorCount === 1 ? 'One value was not saved' : `${errorCount} values were not saved`}: rates go from 0 to 100 (%), amounts can't be negative.</Alert>}
     {onRiskPremiumChange && <RiskPremiumField value={riskPremium} onChange={onRiskPremiumChange} />}
     <Box sx={{ minWidth: 190 + years.length * 118 }}>
       <Box sx={{ display: 'grid', gridTemplateColumns: `minmax(190px, 1fr) repeat(${years.length}, minmax(110px, 1fr))`, gap: 1, pb: 1 }}><Typography variant="subtitle2">Premise</Typography>{years.map((year) => <Typography key={year} variant="subtitle2">{year}</Typography>)}</Box>
-      {Object.entries(groups).map(([title, rows]) => <Box key={title}><Divider sx={{ my: 1.25 }} /><Typography variant="overline" color="text.secondary">{title}</Typography><Stack>{rows.map((row) => <PremiseRow key={row.path.join('.')} row={row} years={years} onCommit={commit} setDraft={setValue} />)}</Stack></Box>)}
+      {Object.entries(groups).map(([title, rows]) => <Box key={title}><Divider sx={{ my: 1.25 }} /><Typography variant="overline" color="text.secondary">{title}</Typography><Stack>{rows.map((row) => <PremiseRow key={row.path.join('.')} row={row} years={years} drafts={drafts} errors={errors} onDraft={onDraft} onCommit={commit} />)}</Stack></Box>)}
     </Box>
   </Paper>;
 }

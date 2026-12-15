@@ -14,14 +14,15 @@ import {
 
 /**
  * { [teamId]: { year, netFlow } } for timeline year `yearIndex` (round 1 =
- * year zero). Teams whose year is outside the horizon are left out. Premises
- * come from D1, where the teacher's live edits are already saved.
+ * year zero). Teams whose year is outside the horizon are left out. `premises`
+ * is the room's copy (teacher's live edits); the project's D1 premises are the
+ * fallback.
  */
 export async function closeTeamYears(
   database,
   projectGameId,
   teams,
-  { employeesByTeam = {}, partCostsByTeam = {} },
+  { premises, employeesByTeam = {}, partCostsByTeam = {} },
   yearIndex,
 ) {
   const game = await getGameById(database, projectGameId);
@@ -31,6 +32,7 @@ export async function closeTeamYears(
   const results = {};
   for (const team of teams ?? []) {
     const model = applyTeamDecisions(structuredClone(base), {
+      premises,
       employees: employeesByTeam[team.id],
       partCosts: partCostsByTeam[team.id],
     });

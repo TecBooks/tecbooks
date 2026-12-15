@@ -1,3 +1,6 @@
+import PausedBanner from "@/components/sims/program/game/PausedBanner";
+import GameNotificationDialog from "@/components/sims/program/game/GameNotificationDialog";
+import useGameNotifications from "@/hooks/sims/project/useGameNotifications";
 import {
   Alert,
   Box,
@@ -161,6 +164,9 @@ export default function GameLobby() {
             teamSuppliers={teamSuppliers}
             roundResults={roundResults}
             currentRound={round?.currentRound}
+            paused={Boolean(round?.paused)}
+            gameEndsAt={round?.gameEndsAt}
+            gameEndPausedRemainingMs={round?.gameEndPausedRemainingMs}
             riskPremium={riskPremium}
             connected={connected}
             socketError={socketError}
@@ -252,7 +258,8 @@ function impactMessage(impact, yearIndex) {
 // Overview (main screen: key numbers + net cash flow chart), the detailed
 // statements, and the payroll / supplier screens the team edits together.
 // Every change is recalculated at once and its impact is announced.
-function StudentWorkspaceTabs({ projectSelection, premises, productionData, teamId, teams, teamEmployees, teamSuppliers, roundResults, currentRound, riskPremium, connected, socketError, send }) {
+// While paused every decision control is read-only (the worker rejects them too).
+function StudentWorkspaceTabs({ projectSelection, premises, productionData, teamId, teams, teamEmployees, teamSuppliers, roundResults, currentRound, paused = false, gameEndsAt, gameEndPausedRemainingMs, riskPremium, connected, socketError, send }) {
   const [activeTab, setActiveTab] = useState("overview");
   const employees = teamId ? teamEmployees[teamId] : undefined;
   const suppliers = teamId ? teamSuppliers[teamId] : undefined;
@@ -260,6 +267,19 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
   const [impactOpen, setImpactOpen] = useState(false);
   const yearIndex = Math.max((currentRound ?? 1) - 1, 0);
   const impactText = impactMessage(overview.impact, yearIndex);
+  // Teacher-side news (premises, risk premium, closed year, game end) as a
+  // 10 s modal; only what changes this team's numbers (game/gameNotifications.js).
+  const notifications = useGameNotifications({
+    ready: Boolean(overview.metrics && employees && suppliers),
+    metrics: overview.metrics,
+    premises,
+    riskPremium,
+    roundResults,
+    teamId,
+    yearIndex,
+    gameEndsAt,
+    gameEndPausedRemainingMs,
+  });
 
   useEffect(() => {
     if (overview.impact) setImpactOpen(true);
@@ -298,6 +318,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
         liveSuppliers={suppliers}
         productionData={productionData}
         productionTeamId={teamId}
+        decisionsLocked={paused}
         riskPremium={riskPremium}
         socketError={socketError}
         send={send}
@@ -313,6 +334,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
         employees={employees ?? []}
         loading={!employees}
         error={socketError}
+        readOnly={paused}
         onCreate={(employee) => send({ type: "employee_create", payload: { employee } })}
         onUpdate={(id, employee) => send({ type: "employee_update", payload: { id, employee } })}
         onDelete={(id) => send({ type: "employee_delete", payload: { id } })}
@@ -324,6 +346,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
         data={suppliers}
         currency="MXN"
         error={socketError}
+        readOnly={paused}
         onChange={(requiredMaterialId, supplierId) =>
           send({ type: "supplier_change", payload: { requiredMaterialId, supplierId } })
         }
@@ -335,6 +358,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
 
   return (
     <Box sx={{ px: { xs: 2, md: 4 }, pb: 4 }}>
+      <PausedBanner paused={paused} />
       <Tabs value={activeTab} onChange={(_event, value) => setActiveTab(value)} sx={{ mb: 2 }}>
         <Tab value="overview" label="Overview" />
         <Tab value="statements" label="Production & statements" />
@@ -343,6 +367,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
         <Tab value="results" label="Round results" />
       </Tabs>
       {content}
+      <GameNotificationDialog notice={notifications.notice} pendingCount={notifications.pendingCount} onClose={notifications.dismiss} />
       <Snackbar
         open={impactOpen && Boolean(impactText)}
         autoHideDuration={6000}
