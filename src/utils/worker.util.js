@@ -1,9 +1,10 @@
 import axios from "axios";
+import { SESSION_INVALID } from "./constants/auth.js";
+import { WORKER_API_URL } from "./constants/network.js";
 
-export const SESSION_INVALID = "session_invalid";
 
 const workerApi = axios.create({
-  baseURL: import.meta.env.VITE_WORKER_API_URL || "http://localhost:8787",
+  baseURL: WORKER_API_URL,
   withCredentials: true,
 });
 

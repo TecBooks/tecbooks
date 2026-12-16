@@ -1,4 +1,4 @@
-import { HORIZON_YEARS } from '../constants.js'
+import { HORIZON_YEARS } from '../../../utils/constants/projectFeasibility.js'
 import { emptyYearSeries } from '../parse/cells.js'
 
 /** `years`: the project's horizon (year zero .. +N) - see horizonYears(). */

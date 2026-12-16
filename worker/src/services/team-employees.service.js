@@ -14,6 +14,8 @@ import {
   listEmployeeCompensation,
   listTeamEmployees,
 } from "../models/feasibility-read.model.js";
+import { MIN_PER_POSITION } from "../../../src/utils/constants/game.js";
+import { PAYROLL_LIMITS } from "../utils/constants/game-room.js";
 
 export const EMPLOYEE_RATE_FIELDS = [
   "imss",
@@ -25,12 +27,6 @@ export const EMPLOYEE_RATE_FIELDS = [
   "comedor",
   "isr",
 ];
-const MAX_NAME = 80;
-const MAX_TYPE = 40;
-const MAX_SALARY = 10_000_000;
-const MAX_RATE = 10;
-const MAX_QUANTITY = 10_000;
-const MAX_EMPLOYEES = 200;
 
 function invalid(message) {
   return new Error(message);
@@ -56,13 +52,13 @@ function cleanNumber(value, { label, max, integer = false }) {
 export function sanitizeEmployee(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw invalid("Invalid employee");
   const employee = {
-    name: cleanText(input.name, MAX_NAME, "Name", true),
-    type: cleanText(input.type, MAX_TYPE, "Type", false),
-    percepcion: cleanNumber(input.percepcion, { label: "Salary", max: MAX_SALARY }),
-    cantidad: cleanNumber(input.cantidad, { label: "Quantity", max: MAX_QUANTITY, integer: true }),
+    name: cleanText(input.name, PAYROLL_LIMITS.name, "Name", true),
+    type: cleanText(input.type, PAYROLL_LIMITS.type, "Type", false),
+    percepcion: cleanNumber(input.percepcion, { label: "Salary", max: PAYROLL_LIMITS.salary }),
+    cantidad: cleanNumber(input.cantidad, { label: "Quantity", max: PAYROLL_LIMITS.quantity, integer: true }),
   };
   for (const field of EMPLOYEE_RATE_FIELDS) {
-    employee[field] = cleanNumber(input[field], { label: field, max: MAX_RATE });
+    employee[field] = cleanNumber(input[field], { label: field, max: PAYROLL_LIMITS.rate });
   }
   return employee;
 }
@@ -72,7 +68,6 @@ export function sanitizeEmployee(input) {
 // people, and "deleting" it brings it down to that minimum. Positions the
 // team added can be deleted. Rooms seeded before the flag existed: every
 // position counts as a project position.
-export const MIN_PER_POSITION = 1;
 export const isProjectPosition = (employee) => employee?.fromProject !== false;
 
 function assertMinimum(employee, before) {
@@ -85,7 +80,7 @@ function assertMinimum(employee, before) {
 }
 
 export function createEmployee(list, input, id) {
-  if (list.length >= MAX_EMPLOYEES) throw invalid(`A team can have at most ${MAX_EMPLOYEES} positions`);
+  if (list.length >= PAYROLL_LIMITS.positions) throw invalid(`A team can have at most ${PAYROLL_LIMITS.positions} positions`);
   return [...list, assertMinimum({ id, fromProject: false, ...sanitizeEmployee(input) })];
 }
 
@@ -122,8 +117,8 @@ export function seedTeamEmployees(teams, projectEmployees, makeId) {
         // Uploaded rows were already validated; only fit them to the edit limits.
         ...sanitizeEmployee({
           ...employee,
-          name: String(employee.name || "Employee").slice(0, MAX_NAME),
-          type: String(employee.type ?? "").slice(0, MAX_TYPE),
+          name: String(employee.name || "Employee").slice(0, PAYROLL_LIMITS.name),
+          type: String(employee.type ?? "").slice(0, PAYROLL_LIMITS.type),
         }),
       })),
     ]),

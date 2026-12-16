@@ -1,7 +1,6 @@
 import { sign, verify } from 'hono/jwt';
+import { RESET_TOKEN_PURPOSE, RESET_TOKEN_TTL_SECONDS } from '../utils/constants/auth.js';
 
-const RESET_TOKEN_TTL_SECONDS = 60 * 15; // 15 min
-const RESET_TOKEN_PURPOSE = 'password_reset';
 
 export async function createPasswordResetToken(env, userId) {
   try {

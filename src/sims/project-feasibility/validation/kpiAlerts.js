@@ -1,4 +1,4 @@
-import { HORIZON_YEARS } from "../constants.js";
+import { HORIZON_YEARS, KPI_ALERT_THRESHOLDS } from "../../../utils/constants/projectFeasibility.js";
 import { cbmToCostTableInputs } from "../costTable/cbmToCostTableInputs.js";
 import { buildCostOfSales } from "../costTable/buildCostOfSales.js";
 import { computeCapexByYear, outflowBaseValue } from "../costTable/outflowCalculations.js";
@@ -11,14 +11,6 @@ import formatCurrency from "@/utils/sims/program/formatCurrency.util";
  * pointing at the input that causes it. Every alert carries:
  *   id, severity ("warning" | "error"), title, reasons (string[]), source.
  */
-export const KPI_ALERT_THRESHOLDS = {
-  // Projected units vs average of the historical COs totals.
-  demandJumpRatio: 2,
-  // Captured COs total vs the "Demanda Anual" projection (relative gap).
-  demandGrowthTolerance: 0.1,
-  // TIR above this (1 = 100%) is flagged.
-  maxIrr: 1,
-};
 
 const MAX_LISTED_YEARS = 3;
 const CAPEX_OUTFLOW_KEYS = [

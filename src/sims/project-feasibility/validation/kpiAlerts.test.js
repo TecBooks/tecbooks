@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { buildKpiAlerts, KPI_ALERT_THRESHOLDS } from "./kpiAlerts.js";
+import { buildKpiAlerts } from "./kpiAlerts.js";
 import { computeCashBalanceByYear } from "../costTable/cashFlowCalculations.js";
 import { computeIRR } from "@/utils/dashboard/financialEvaluation.js";
-import { HORIZON_YEARS } from "../constants.js";
+import { HORIZON_YEARS, KPI_ALERT_THRESHOLDS } from "../../../utils/constants/projectFeasibility.js";
 import { buildInput2Cbm } from "@/test-fixtures/input2GoldenCbm.js";
 import { YEARS } from "@/test-fixtures/input2Golden.js";
 

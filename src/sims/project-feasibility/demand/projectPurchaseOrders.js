@@ -1,4 +1,4 @@
-import { HORIZON_YEARS } from '../constants.js'
+import { HORIZON_YEARS } from '../../../utils/constants/projectFeasibility.js'
 import { Logger } from '../utils/logger.js'
 
 const logger = new Logger('ProjectPurchaseOrders')

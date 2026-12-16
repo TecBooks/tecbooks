@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { currentSessionRequest, logoutRequest } from '@/sims/project-feasibility/api/auth.api'
 import { resetSessionInvalidGuard, setSessionInvalidHandler } from '@/utils/worker.util'
+import { LEGACY_USER_STORAGE_KEY } from '../utils/constants/network.js'
 
 const AuthContext = createContext()
 
-const LEGACY_STORAGE_KEY = 'tecbooks_user'
 
 export const useAuth = () => {
   const context = useContext(AuthContext)
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
       console.error('logout request failed', err)
     }
     authChangedDuringRestore.current = true
-    localStorage.removeItem(LEGACY_STORAGE_KEY)
+    localStorage.removeItem(LEGACY_USER_STORAGE_KEY)
     setUser(null)
     setIsLoading(false)
     queryClient.clear()
@@ -53,7 +53,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     let active = true
-    localStorage.removeItem(LEGACY_STORAGE_KEY)
+    localStorage.removeItem(LEGACY_USER_STORAGE_KEY)
 
     currentSessionRequest()
       .then(({ user: currentUser }) => {

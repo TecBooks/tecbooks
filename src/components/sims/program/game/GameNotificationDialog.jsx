@@ -11,7 +11,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { NOTIFICATION_SECONDS } from "@/sims/project-feasibility/game/gameNotifications";
+import { NOTIFICATION_SECONDS } from "@/utils/constants/game";
 import { moneyColor } from "@/sims/project-feasibility/game/formatMXN";
 
 const TICK_MS = 100;

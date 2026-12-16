@@ -36,7 +36,7 @@ import {
   collectSheets,
   downloadWorkbook,
 } from "@/utils/sims/excelExport.js";
-import { projectYears } from "../constants";
+import { projectYears } from "../timeline.js";
 import convertCurrency from "../utils/currencyExchange";
 import ProductionLinesPanel from "../components/ProductionLinesPanel";
 import {
@@ -460,21 +460,22 @@ function TabContent({
     currency,
   );
   // In a game: the teacher's live premises and the team's payroll and
-  // suppliers replace the stored ones and every statement is recomputed - the
+  // suppliers (and production lines) replace the stored ones and every statement is recomputed - the
   // same applyTeamDecisions the worker uses to close each round's year. Room
   // amounts are MXN; cbm.currencyRate converts them to the selected currency.
   // Cost per good unit (price / supplier quality yield), same as the round close.
   const partCosts = React.useMemo(() => partCostsFromSuppliers(liveSuppliers), [liveSuppliers]);
+  const lines = productionData?.teams?.[productionTeamId]?.lines;
   const projectWithCbm = React.useMemo(() => {
     if (!cbm) return { ...project, cbm };
-    if (!livePremises && !liveEmployees && !partCosts) return { ...project, cbm };
+    if (!livePremises && !liveEmployees && !partCosts && !lines) return { ...project, cbm };
     const decided = applyTeamDecisions(
       cbm,
-      { premises: livePremises?.premises, employees: liveEmployees, partCosts },
+      { premises: livePremises?.premises, employees: liveEmployees, partCosts, lines },
       cbm.currencyRate ?? 1,
     );
     return { ...project, cbm: decided };
-  }, [project, cbm, livePremises, liveEmployees, partCosts]);
+  }, [project, cbm, livePremises, liveEmployees, partCosts, lines]);
 
   if (placeholder) {
     return (
@@ -493,6 +494,7 @@ function TabContent({
       <ProductionLinesPanel
         productionData={productionData}
         teamId={productionTeamId}
+        employees={liveEmployees}
         readOnly={readOnly}
         locked={decisionsLocked}
         currencyError={currencyError}

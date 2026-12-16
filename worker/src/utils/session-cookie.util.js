@@ -1,6 +1,6 @@
 import { deleteCookie, setCookie } from 'hono/cookie';
+import { SESSION_COOKIE_MAX_AGE_SECONDS } from './constants/auth.js';
 
-const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function sessionCookieOptions(context) {
   const isHttps = new URL(context.req.url).protocol === 'https:';

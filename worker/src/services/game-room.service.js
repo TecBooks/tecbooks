@@ -3,10 +3,10 @@ import {
   closeGameRoomsCreatedBefore,
   findActiveGameRoomForTeacher,
 } from "../models/game-room.model.js";
+import { STALE_ROOM_MAX_AGE_HOURS } from "../utils/constants/game-room.js";
 
 // Rooms nobody finished (teacher left mid-lobby, etc.) get closed by the cron
-// after this long, so their join code stops working.
-export const STALE_ROOM_MAX_AGE_HOURS = 24;
+// after STALE_ROOM_MAX_AGE_HOURS, so their join code stops working.
 
 export async function closeGameRoom(env, gameId) {
   await closeGameRoomById(env.DB, gameId, new Date().toISOString());

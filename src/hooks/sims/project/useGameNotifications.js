@@ -6,9 +6,8 @@ import {
   riskPremiumNotification,
   roundClosedNotification,
 } from '@/sims/project-feasibility/game/gameNotifications'
+import { PREMISES_BATCH_MS } from '../../../utils/constants/game.js'
 
-// The teacher edits premises cell by cell: edits this close together are one notice.
-const PREMISES_BATCH_MS = 1500
 
 /**
  * Real-time notices for a student's team (shown one at a time, see

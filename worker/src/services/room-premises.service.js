@@ -1,16 +1,15 @@
 import { getGamePremises } from "./premises.service.js";
+import { AMOUNT_PREMISES } from "../../../src/utils/constants/game.js";
+import { STORAGE_KEYS } from "../utils/constants/game-room.js";
 
 // A game room's premises: a copy of the project's premises kept in the
 // GameRoom Durable Object. The teacher's live edits change this copy only, so
 // the uploaded project (D1) and every other room stay untouched.
-export const ROOM_PREMISES_STORAGE_KEY = "roomPremises";
-
-// Premises that are plain amounts; every other premise is a rate stored as a
-// fraction (0.035 = 3.5%).
-const AMOUNT_PREMISES = new Set(["startingMoney", "fxClose"]);
+// AMOUNT_PREMISES are plain amounts; every other premise is a rate stored as
+// a fraction (0.035 = 3.5%).
 
 export const isRatePremise = (path) =>
-  Array.isArray(path) && !AMOUNT_PREMISES.has(path[0]);
+  Array.isArray(path) && !AMOUNT_PREMISES.includes(path[0]);
 
 function invalid(message) {
   return new Error(message);
@@ -21,10 +20,10 @@ function invalid(message) {
  * D1 premises. Re-seeded if the room now points at another project.
  */
 export async function loadRoomPremises(storage, database, projectGameId) {
-  const stored = await storage.get(ROOM_PREMISES_STORAGE_KEY);
+  const stored = await storage.get(STORAGE_KEYS.roomPremises);
   if (stored?.projectGameId === projectGameId) return stored.data;
   const data = await getGamePremises(database, projectGameId);
-  await storage.put(ROOM_PREMISES_STORAGE_KEY, { projectGameId, data });
+  await storage.put(STORAGE_KEYS.roomPremises, { projectGameId, data });
   return data;
 }
 
@@ -75,10 +74,10 @@ export function applyRoomPremiseChange(data, { path, index, value } = {}) {
 
 export async function updateRoomPremise(storage, change) {
   return storage.transaction(async (transaction) => {
-    const stored = await transaction.get(ROOM_PREMISES_STORAGE_KEY);
+    const stored = await transaction.get(STORAGE_KEYS.roomPremises);
     if (!stored?.data) throw invalid("Project premises are unavailable");
     const data = applyRoomPremiseChange(stored.data, change);
-    await transaction.put(ROOM_PREMISES_STORAGE_KEY, { ...stored, data });
+    await transaction.put(STORAGE_KEYS.roomPremises, { ...stored, data });
     return data;
   });
 }

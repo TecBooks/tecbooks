@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_RISK_PREMIUM, getRiskPremium, parseRiskPremium } from "./risk-premium.service.js";
+import { getRiskPremium, parseRiskPremium } from "./risk-premium.service.js";
+import { DEFAULT_RISK_PREMIUM } from "../../../src/utils/constants/game.js";
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));

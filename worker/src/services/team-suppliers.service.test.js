@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {
   changeTeamSupplier,
   partCostsFor,
-  PROJECT_SUPPLIER_ID,
   seedTeamSuppliers,
   teamSupplierView,
 } from "./team-suppliers.service.js";
+import { PROJECT_SUPPLIER_ID } from "../utils/constants/game-room.js";
 
 const setup = {
   parts: [

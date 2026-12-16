@@ -4,9 +4,9 @@ import {
   applyRoomPremiseChange,
   isRatePremise,
   loadRoomPremises,
-  ROOM_PREMISES_STORAGE_KEY,
   updateRoomPremise,
 } from "./room-premises.service.js";
+import { STORAGE_KEYS } from "../utils/constants/game-room.js";
 
 const data = () => ({
   years: [2026, 2027, 2028],
@@ -60,7 +60,7 @@ test("unknown premises, bad years and non-numbers are rejected", () => {
 });
 
 test("edits are saved in the room, not in the project", async () => {
-  const storage = memoryStorage({ [ROOM_PREMISES_STORAGE_KEY]: { projectGameId: 5, data: data() } });
+  const storage = memoryStorage({ [STORAGE_KEYS.roomPremises]: { projectGameId: 5, data: data() } });
   const database = { prepare: () => { throw new Error("D1 must not be touched"); } };
 
   await updateRoomPremise(storage, { path: ["isr"], index: 2, value: 0.35 });

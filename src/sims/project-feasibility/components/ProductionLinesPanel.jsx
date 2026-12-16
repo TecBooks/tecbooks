@@ -6,10 +6,6 @@ import {
   Card,
   CardContent,
   Chip,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField,
   Typography,
@@ -19,10 +15,18 @@ import {
   PRODUCTION_LINE_FIELDS,
   validateProductionLineField,
 } from "../utils/productionLineValidation";
+import { directStaff, lineOpeningCost } from "../game/productionLines";
+import {
+  LINE_OPENING_EXTRA_COST,
+  NORMAL_SHIFT_HOURS,
+  QUALITY_LOSS_PER_EXTRA_HOUR,
+  STAFF_SHORTFALL_PENALTY,
+} from "../../../utils/constants/game.js";
 
 export default function ProductionLinesPanel({
   productionData,
   teamId,
+  employees,
   currencyError,
   formatMoney,
   readOnly = false,
@@ -40,24 +44,42 @@ export default function ProductionLinesPanel({
     );
   }
 
-  const machines = productionData.machines ?? [];
-  const openLineIds = team.lines
-    .filter((line) => line.open)
-    .map((line) => line.id);
+  const crew = productionData.crew ?? [];
+  const openLineCount = team.lines.filter((line) => line.open).length;
   const annualCapacity = team.lines.reduce(
     (total, line) => total + (line.open ? line.annualCapacity : 0),
     0,
   );
+  const staff = employees ? directStaff(employees) : null;
+  const required = Math.round(team.requiredStaff ?? 0);
+  const coverage = staff !== null && required > 0 ? Math.min(1, staff / required) : 1;
+  const openingCost = employees ? lineOpeningCost(crew, employees) : null;
 
   return (
     <Box sx={{ py: 1 }}>
-      <Typography sx={{ mb: 2 }} color="text.secondary">
-        Team annual capacity:{" "}
-        <strong>
-          {Math.round(annualCapacity).toLocaleString("en-US")} units
-        </strong>
-      </Typography>
+      <Stack spacing={0.5} sx={{ mb: 2 }}>
+        <Typography color="text.secondary">
+          Team annual capacity:{" "}
+          <strong>{Math.round(annualCapacity).toLocaleString("en-US")} units</strong>
+          {" "}· Units sold each year can't exceed capacity × quality yield.
+        </Typography>
+        {staff !== null && required > 0 && (
+          <Typography color="text.secondary">
+            Direct labor: <strong>{staff}</strong> of {required} people the{" "}
+            {openLineCount} open lines need ({Math.round(coverage * 100)}%) ·
+            minimum {team.minimumStaff}
+          </Typography>
+        )}
+      </Stack>
 
+      {coverage < 1 && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          Your lines are understaffed: quality yield is{" "}
+          {Math.round(STAFF_SHORTFALL_PENALTY * (1 - coverage) * 100)}% lower,
+          so you make more scrap per good unit. Hire direct labor (DL positions)
+          in Payroll to recover it.
+        </Alert>
+      )}
       {socketError && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           {socketError}
@@ -80,12 +102,11 @@ export default function ProductionLinesPanel({
           <ProductionLine
             key={line.id}
             line={line}
-            machines={machines}
             teamId={teamId}
             balance={team.balance}
-            monthlySharedCosts={team.monthlySharedCosts}
-            activeLineCount={openLineIds.length}
-            canOpen={line.open || line.id === openLineIds.length + 1}
+            crew={crew}
+            openingCost={openingCost}
+            canOpen={line.open || line.id === openLineCount + 1}
             readOnly={readOnly || locked}
             locked={locked}
             formatMoney={formatMoney}
@@ -99,28 +120,20 @@ export default function ProductionLinesPanel({
 
 export function ProductionLine({
   line,
-  machines,
   teamId,
   balance,
-  monthlySharedCosts,
-  activeLineCount,
+  crew,
+  openingCost,
   canOpen,
   readOnly,
   locked = false,
   formatMoney,
   send,
 }) {
-  const [selectedMachineId, setSelectedMachineId] = useState("");
   const [drafts, setDrafts] = useState({});
   const [fieldErrors, setFieldErrors] = useState({});
-  const selectedMachine = machines.find(
-    (machine) => machine.id === Number(selectedMachineId),
-  );
-  const projectedOperatingCost = selectedMachine
-    ? (Number(monthlySharedCosts ?? 0) / (activeLineCount + 1) +
-        Number(selectedMachine.monthlyMaintenanceCost ?? 0)) *
-      getScheduleFactor(line)
-    : null;
+  const extraHours = Math.max(0, line.hoursShift - NORMAL_SHIFT_HOURS);
+  const affordable = openingCost !== null && openingCost <= balance;
 
   const updateField = (field, rawValue) => {
     const validation = validateProductionLineField(field, rawValue, line);
@@ -152,16 +165,8 @@ export function ProductionLine({
     });
   }, [line, fieldErrors]);
 
-  const purchaseLine = () => {
-    if (!selectedMachine) return;
-    send({
-      type: "buy_production_line",
-      payload: {
-        teamId,
-        lineId: line.id,
-        machineId: selectedMachine.id,
-      },
-    });
+  const openLine = () => {
+    send({ type: "buy_production_line", payload: { teamId, lineId: line.id } });
   };
 
   return (
@@ -202,9 +207,6 @@ export function ProductionLine({
         </Box>
         {line.open ? (
           <Stack spacing={1.5}>
-            <Typography variant="body2" color="text.secondary">
-              {line.machineName ?? "Initial line"}
-            </Typography>
             <Stack spacing={0.75}>
               {PRODUCTION_LINE_FIELDS.map(({ field, label }) => {
                 const limits = getProductionFieldLimits(field, line);
@@ -233,6 +235,7 @@ export function ProductionLine({
                   />
                 );
               })}
+              <ReadOnlyField label="Seconds x unit" value={String(line.secondsPerUnit ?? "—")} />
               <ReadOnlyField
                 label="Units x hour"
                 value={line.unitsPerHour.toFixed(2)}
@@ -242,96 +245,64 @@ export function ProductionLine({
                 value={Math.round(line.annualCapacity).toLocaleString("en-US")}
               />
             </Stack>
+            {extraHours > 0 && (
+              <Alert severity="warning">
+                Shifts over {NORMAL_SHIFT_HOURS} h tire the crew: this line's
+                quality yield drops{" "}
+                {(extraHours * QUALITY_LOSS_PER_EXTRA_HOUR * 100).toFixed(1)}{" "}
+                points.
+              </Alert>
+            )}
             <Typography variant="caption" color="text.secondary">
               Annual capacity = units per hour × hours per shift × shifts ×
               working days × working weeks per month × working months per
-              year.
+              year. Machine time and quality come from the project.
             </Typography>
-            <CostLabel>
-              Operating cost: {formatMoney(line.monthlyOperatingCost)} / month
-            </CostLabel>
           </Stack>
         ) : (
           <Stack spacing={1.5}>
             <Typography color="text.secondary">
               {locked
-                ? "Paused: lines can be bought when the teacher resumes the round."
+                ? "Paused: lines can be opened when the teacher resumes the round."
                 : readOnly
                 ? "View only: the teacher cannot open lines."
                 : canOpen
-                ? "Choose a machine to open this line."
+                ? "Opening this line hires its crew:"
                 : "Open the previous line first."}
             </Typography>
-            <FormControl
-              size="small"
-              fullWidth
-              disabled={readOnly || !canOpen || !machines.length}
-              sx={editableFieldSx}
-            >
-              <InputLabel id={`machine-label-${line.id}`}>Machine</InputLabel>
-              <Select
-                labelId={`machine-label-${line.id}`}
-                value={selectedMachineId}
-                label="Machine"
-                onChange={(event) => setSelectedMachineId(event.target.value)}
-              >
-                {machines.map((machine) => (
-                  <MenuItem
-                    key={machine.id}
-                    value={String(machine.id)}
-                    disabled={
-                      !Number.isFinite(machine.purchaseCost) ||
-                      machine.purchaseCost <= 0
-                    }
-                  >
-                    {machine.name} — {formatMoney(machine.purchaseCost)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            {selectedMachine && (
-              <Typography variant="body2" color="text.secondary">
-                Time per unit:{" "}
-                {selectedMachine.cycleTime ||
-                  selectedMachine.processSeconds ||
-                  "default"}
-                {" s"}
-                {selectedMachine.operators
-                  ? ` · Operators: ${selectedMachine.operators}`
-                  : ""}
+            {canOpen && !readOnly && (
+              <Typography variant="body2">
+                {crew.map((position) => `${position.hire} ${position.name}`).join(" + ")}
               </Typography>
             )}
-            {machines.length === 0 && (
-              <Alert severity="info">
-                This project has no manufacturing machines configured.
-              </Alert>
-            )}
-            {selectedMachine && (
+            {openingCost !== null && (
               <Stack spacing={0.75}>
                 <CostLabel muted>
-                  Purchase cost: {formatMoney(selectedMachine.purchaseCost)}
+                  Crew's first month: {formatMoney(openingCost - LINE_OPENING_EXTRA_COST)}
                 </CostLabel>
-                <CostLabel>
-                  Operating cost: {formatMoney(projectedOperatingCost)} / month
+                <CostLabel muted>
+                  Line setup: {formatMoney(LINE_OPENING_EXTRA_COST)}
                 </CostLabel>
+                <CostLabel>Total: {formatMoney(openingCost)}</CostLabel>
               </Stack>
             )}
             {!readOnly && (
               <Button
                 variant="contained"
-                onClick={purchaseLine}
-                disabled={
-                  !canOpen ||
-                  !selectedMachine ||
-                  selectedMachine.purchaseCost > balance
-                }
+                onClick={openLine}
+                disabled={!canOpen || !affordable}
               >
-                Buy and open line
+                Open line
               </Button>
             )}
-            {!readOnly && selectedMachine && selectedMachine.purchaseCost > balance && (
+            {!readOnly && canOpen && openingCost !== null && !affordable && (
               <Typography variant="caption" color="error">
-                The team balance is not enough for this machine.
+                The team balance is not enough to open this line.
+              </Typography>
+            )}
+            {canOpen && (
+              <Typography variant="caption" color="text.secondary">
+                The crew stays on the payroll every year after.
               </Typography>
             )}
           </Stack>
@@ -410,14 +381,4 @@ function CostLabel({ children, muted = false }) {
       {children}
     </Box>
   );
-}
-
-function getScheduleFactor(line) {
-  const referenceMonthlyHours = 7.5 * 2 * 5 * 4;
-  const scheduledMonthlyHours =
-    line.hoursShift *
-    line.shifts *
-    line.weekWorkingDays *
-    line.monthsWorkingWeeks;
-  return scheduledMonthlyHours / referenceMonthlyHours;
 }

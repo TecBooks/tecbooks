@@ -1,19 +1,6 @@
+// Line schedule a team edits. Machine time and quality yield come from the
+// project (see game/productionLines.js); the worker rejects any other field.
 export const PRODUCTION_LINE_FIELDS = [
-  {
-    field: "qualityYield",
-    label: "Quality yield",
-    min: 0.01,
-    max: 1,
-    step: 0.01,
-    unit: "",
-  },
-  {
-    field: "secondsPerUnit",
-    label: "Seconds x unit",
-    min: 1,
-    step: 1,
-    unit: "seconds",
-  },
   {
     field: "hoursShift",
     label: "Hours / shift",

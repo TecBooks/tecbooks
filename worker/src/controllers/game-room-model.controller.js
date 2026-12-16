@@ -2,10 +2,10 @@ import {
   getRoomFeasibilityModelUseCase,
   getRoomTableRowsUseCase,
 } from '../usecases/game-room-model.usecase.js';
+import { GAME_SESSION_HEADER } from '../utils/constants/auth.js';
 
-// The game session token travels in a header (not the query string) so it
-// stays out of request logs.
-export const GAME_SESSION_HEADER = 'X-Game-Session';
+// The game session token travels in a header (GAME_SESSION_HEADER, not the
+// query string) so it stays out of request logs.
 
 function roomRequest(context) {
   return {

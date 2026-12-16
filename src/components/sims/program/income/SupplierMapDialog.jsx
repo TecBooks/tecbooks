@@ -20,12 +20,13 @@ import {
 import Close from "@mui/icons-material/Close";
 import { ComposableMap, Geographies, Geography, Line, Marker } from "react-simple-maps";
 import formatCurrency from "@/utils/sims/program/formatCurrency.util";
+import { PLANT_LOCATION } from "../../../../utils/constants/game.js";
 
 const WORLD_TOPOLOGY = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
 // The project has no plant location yet; this is the default. Replace it once
 // the project stores its own location.
-const PLANT = { name: "Plant", latitude: 25.6866, longitude: -100.3161 };
+const PLANT = { name: "Plant", latitude: PLANT_LOCATION.latitude, longitude: PLANT_LOCATION.longitude };
 
 const COLORS = { plant: "#0b1f4d", selected: "#ea6c00", other: "#94a3b8" };
 

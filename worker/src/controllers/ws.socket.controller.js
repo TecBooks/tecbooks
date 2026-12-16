@@ -11,6 +11,7 @@ import {
   loadProductionLineSetup,
 } from "../services/production-lines.service.js";
 import { roundStateMessage } from "../services/round-control.service.js";
+import { STORAGE_KEYS } from "../utils/constants/game-room.js";
 
 export async function connectSocket(room, request) {
   const gameId = Number(request.headers.get("X-Game-Id"));
@@ -60,29 +61,25 @@ export async function connectSocket(room, request) {
     Number.isInteger(projectSelection.gameId) &&
     projectSelection.gameId > 0;
 
-  await room.ctx.storage.put("gameId", gameId);
+  await room.ctx.storage.put(STORAGE_KEYS.gameId, gameId);
   if (hasProjectSelection) {
-    await room.ctx.storage.put("projectGameId", projectSelection.gameId);
+    await room.ctx.storage.put(STORAGE_KEYS.projectGameId, projectSelection.gameId);
   }
   const premises = hasProjectSelection
     ? await loadRoomPremises(room.ctx.storage, room.env.DB, projectSelection.gameId)
     : null;
   let production = null;
   if (hasProjectSelection) {
-    const setup = await loadProductionLineSetup(
-      room.env.DB,
-      projectSelection.gameId,
-    );
     const state = await ensureProductionState(
       room.ctx.storage,
-      setup,
+      () => loadProductionLineSetup(room.env.DB, projectSelection.gameId),
       teamState.teams,
     );
     production = getProductionPayload(state, me.role, me.teamId);
   }
   // Closed rounds so far: the teacher sees every team, a student only theirs
   // until the game is over (then everyone sees the final standings).
-  const roundResults = ((await room.ctx.storage.get("roundResults")) ?? []).map(
+  const roundResults = ((await room.ctx.storage.get(STORAGE_KEYS.roundResults)) ?? []).map(
     ({ round, results }) => ({
       round,
       results:

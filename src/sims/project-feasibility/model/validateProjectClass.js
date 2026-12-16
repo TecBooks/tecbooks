@@ -1,4 +1,5 @@
-import { HORIZON_YEARS, MONTHS, projectYears } from '../constants.js'
+import { HORIZON_YEARS, MONTHS } from '../../../utils/constants/projectFeasibility.js'
+import { projectYears } from '../timeline.js'
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value)

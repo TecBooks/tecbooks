@@ -263,7 +263,8 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
   const [activeTab, setActiveTab] = useState("overview");
   const employees = teamId ? teamEmployees[teamId] : undefined;
   const suppliers = teamId ? teamSuppliers[teamId] : undefined;
-  const overview = useTeamOverview({ gameId: projectSelection.gameId, premises, employees, suppliers, riskPremium });
+  const lines = teamId ? productionData?.teams?.[teamId]?.lines : undefined;
+  const overview = useTeamOverview({ gameId: projectSelection.gameId, premises, employees, suppliers, lines, riskPremium });
   const [impactOpen, setImpactOpen] = useState(false);
   const yearIndex = Math.max((currentRound ?? 1) - 1, 0);
   const impactText = impactMessage(overview.impact, yearIndex);
@@ -335,6 +336,7 @@ function StudentWorkspaceTabs({ projectSelection, premises, productionData, team
         loading={!employees}
         error={socketError}
         readOnly={paused}
+        minimumDirectStaff={teamProduction?.minimumStaff}
         onCreate={(employee) => send({ type: "employee_create", payload: { employee } })}
         onUpdate={(id, employee) => send({ type: "employee_update", payload: { id, employee } })}
         onDelete={(id) => send({ type: "employee_delete", payload: { id } })}

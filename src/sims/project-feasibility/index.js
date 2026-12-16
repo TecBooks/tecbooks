@@ -2,9 +2,11 @@ export {
   HORIZON_YEARS,
   HORIZON_LENGTH,
   REQUIRED_SHEETS,
-  MAX_FILE_BYTES,
   MAX_PROJECTS_PER_PROGRAM,
-} from './constants.js'
+} from '../../utils/constants/projectFeasibility.js'
+export {
+  MAX_FILE_BYTES,
+} from '../../utils/constants/uploads.js'
 
 export { createProjectClass, createProgram } from './model/createProjectClass.js'
 export { applyDerivedBase } from './model/applyDerivedBase.js'

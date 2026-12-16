@@ -1,3 +1,4 @@
+import { MAX_GAME_END_MINUTES } from "../../../src/utils/constants/game.js";
 // Teacher round controls and team readiness for a running game. Pure functions
 // over the DO `gameState`; the controller persists the result, sets the alarm
 // (nextAlarmAt) and broadcasts roundStateMessage.
@@ -10,7 +11,6 @@
 //   gameEndPausedRemainingMs  ms left to that end while paused
 //   readyTeams        team ids that marked themselves ready this round
 
-export const MAX_GAME_END_MINUTES = 24 * 60;
 
 export function pauseRound(state, now) {
   if (state?.status !== "running") throw new Error("Only a running round can be paused");

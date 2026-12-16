@@ -22,15 +22,15 @@ export function partCostsFromSuppliers(suppliers) {
  */
 // riskPremium: the room's (teacher's) value; it moves MARR and NPV, not IRR or
 // cash flows, so changing it is not reported as an impact of a team decision.
-export default function useTeamOverview({ gameId, premises, employees, suppliers, riskPremium }) {
+export default function useTeamOverview({ gameId, premises, employees, suppliers, lines, riskPremium }) {
   const { data: cbm, isPending, isError } = useFeasibilityModel(gameId, 'MXN', 'MXN')
   const partCosts = useMemo(() => partCostsFromSuppliers(suppliers), [suppliers])
 
   const metrics = useMemo(() => {
     if (!cbm) return null
-    const decided = applyTeamDecisions(cbm, { premises: premises?.premises, employees, partCosts }, cbm.currencyRate ?? 1)
+    const decided = applyTeamDecisions(cbm, { premises: premises?.premises, employees, partCosts, lines }, cbm.currencyRate ?? 1)
     return overviewMetrics(decided, riskPremium ?? undefined)
-  }, [cbm, premises, employees, partCosts, riskPremium])
+  }, [cbm, premises, employees, partCosts, lines, riskPremium])
 
   const [impact, setImpact] = useState(null)
   const previous = useRef(null)

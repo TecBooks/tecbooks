@@ -14,8 +14,8 @@ import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
+import { API_BASE_URL } from '../../../utils/constants/network.js'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 function RegisterProfessor() {
   const [institutions, setInstitutions] = useState([])

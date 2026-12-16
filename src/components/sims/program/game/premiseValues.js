@@ -1,7 +1,7 @@
-// Mirrors worker/src/services/room-premises.service.js: rates are stored as
-// fractions (0.035) and edited as percentages (3.5); these two are amounts.
-const AMOUNT_PREMISES = new Set(['startingMoney', 'fxClose']);
-export const isRatePremise = (path) => !AMOUNT_PREMISES.has(path[0]);
+import { AMOUNT_PREMISES } from '../../../../utils/constants/game.js';
+// Rates are stored as fractions (0.035) and edited as percentages (3.5);
+// AMOUNT_PREMISES are plain amounts (same rule as the worker).
+export const isRatePremise = (path) => !AMOUNT_PREMISES.includes(path[0]);
 
 const trimNumber = (value) => String(Number(value.toFixed(6)));
 export function premiseText(path, value) {

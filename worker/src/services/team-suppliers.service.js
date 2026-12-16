@@ -9,22 +9,10 @@
 import { goodUnitCost, supplierUnitCost } from "./supplier-assignment.logic.js";
 import { getGameTeamId } from "../models/feasibility-read.model.js";
 import { getTeamBomId, listBomRows, listSuppliers } from "../models/player-supplier.model.js";
+import { PROJECT_SUPPLIER, PROJECT_SUPPLIER_ID } from "../utils/constants/game-room.js";
 
 const toNumber = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
-export const PROJECT_SUPPLIER_ID = 0;
-// Located at the plant (SupplierMapDialog PLANT): it is the project's own sourcing.
-export const PROJECT_SUPPLIER = Object.freeze({
-  id: PROJECT_SUPPLIER_ID,
-  name: "Project supplier",
-  country: "Mexico",
-  city: "Monterrey",
-  latitude: 25.6866,
-  longitude: -100.3161,
-  priceLevel: 1,
-  qualityYield: 1,
-  isProjectSupplier: true,
-});
 
 /** Setup with the project supplier first (rooms stored before it existed lack it). */
 export function withProjectSupplier(setup) {

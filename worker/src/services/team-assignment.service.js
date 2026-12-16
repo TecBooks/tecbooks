@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "../utils/constants/game-room.js";
 export function createTeamState(teamCount) {
   if (!Number.isInteger(teamCount) || teamCount < 2) {
     throw new Error("Game room has invalid team settings");
@@ -16,7 +17,7 @@ export function createTeamState(teamCount) {
 
 export async function getRoomState(storage, { teamCount, user }) {
   return storage.transaction(async (transaction) => {
-    let teamState = await transaction.get("teamState");
+    let teamState = await transaction.get(STORAGE_KEYS.teamState);
     if (!teamState) teamState = createTeamState(teamCount);
     if (!teamState.studentNames) teamState.studentNames = {};
     if (user.role === "student") {
@@ -33,7 +34,7 @@ export async function getRoomState(storage, { teamCount, user }) {
       };
     }
 
-    const gameState = await transaction.get("gameState");
+    const gameState = await transaction.get(STORAGE_KEYS.gameState);
     if (
       gameState?.status &&
       gameState.status !== "lobby" &&
@@ -41,13 +42,13 @@ export async function getRoomState(storage, { teamCount, user }) {
     ) {
       teamState = { ...teamState, allowStudentChanges: false };
     }
-    await transaction.put("teamState", teamState);
+    await transaction.put(STORAGE_KEYS.teamState, teamState);
     return { teamState, gameState };
   });
 }
 
 export async function getTeamState(storage) {
-  return storage.get("teamState");
+  return storage.get(STORAGE_KEYS.teamState);
 }
 
 export function getTeamMembers(teamState) {

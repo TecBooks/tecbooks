@@ -1,114 +1,72 @@
-import { getPremises } from "../models/premises.model.js";
-import {
-  getGameTeamId,
-  listAssetCostsYearly,
-  listTeamAssets,
-  listTeamEmployees,
-} from "../models/feasibility-read.model.js";
-import { getExpenses } from "../models/services.model.js";
+// Every team's production lines (Durable Object storage key "productionState").
+// A team starts with the project's own lines, schedule and machine time
+// (Excel Capacidad) and can buy one more line: one month of the line's crew
+// (Excel Empleados_2 direct labor ÷ project lines) + LINE_OPENING_EXTRA_COST,
+// and the crew is hired. Rules shared with the dashboard live in
+// src/sims/project-feasibility/game/productionLines.js.
+import { getGameById } from "../models/feasibility-read.model.js";
+import { buildFeasibilityModel } from "./feasibility-model.service.js";
 import {
   calculateAnnualCapacity,
   createProductionTeamState,
-  getMachinePurchaseCost,
 } from "../config/production-lines.config.js";
 import {
-  calculateMonthlyProductionOperatingCost,
-  MONTHLY_MACHINE_MAINTENANCE_RATE,
-} from "./production-cost.service.js";
+  lineCrew,
+  minimumStaff,
+  projectLineCount,
+  projectLineSchedule,
+  requiredStaff,
+} from "../../../src/sims/project-feasibility/game/productionLines.js";
+import { PRODUCTION_STATE_VERSION, STORAGE_KEYS } from "../utils/constants/game-room.js";
 
-function finiteNumber(value, fallback = 0) {
-  if (value === null || value === undefined || value === "") return fallback;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
+
+function firstOf(value) {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export async function loadProductionLineSetup(database, gameId) {
-  const teamId = await getGameTeamId(database, gameId);
-  if (!teamId) throw new Error("The project has no production team");
-
-  const [premises, employees, assets, expenses] = await Promise.all([
-    getPremises(database, gameId),
-    listTeamEmployees(database, teamId),
-    listTeamAssets(database, teamId),
-    getExpenses(database, gameId),
-  ]);
-  if (!premises) throw new Error("The project has no starting balance");
-
-  const machineAssets = assets.filter((asset) => asset.category === "machine");
-  const machineCosts = await listAssetCostsYearly(
-    database,
-    machineAssets.map((asset) => asset.id),
-  );
-  const costsByAsset = new Map();
-  for (const row of machineCosts) {
-    const yearly = costsByAsset.get(row.asset_id) ?? [];
-    yearly.push(row.cost);
-    costsByAsset.set(row.asset_id, yearly);
-  }
-
-  const machines = machineAssets.map((asset) => {
-    const machine = {
-      id: asset.id,
-      name: asset.name,
-      unitPrice: asset.unit_price,
-      acquisitionByYear: costsByAsset.get(asset.id) ?? [],
-      processSeconds: asset.process_seconds,
-      cycleTime: asset.cycle_time,
-      operators: asset.needed_operators,
-    };
-    const purchaseCost = getMachinePurchaseCost(machine);
-    return {
-      id: machine.id,
-      name: machine.name,
-      purchaseCost,
-      monthlyMaintenanceCost: purchaseCost * MONTHLY_MACHINE_MAINTENANCE_RATE,
-      processSeconds: finiteNumber(machine.processSeconds, null),
-      cycleTime: finiteNumber(machine.cycleTime, null),
-      operators: finiteNumber(machine.operators, null),
-    };
-  });
-
-  const productionPayroll = employees.reduce((total, employee) => {
-    const category = String(employee.job_title ?? "").toLowerCase();
-    if (category === "administrative" || category === "administracion") {
-      return total;
-    }
-    return (
-      total +
-      finiteNumber(employee.integrated_salary, finiteNumber(employee.base_salary)) *
-        Math.max(0, finiteNumber(employee.quantity, 1))
-    );
-  }, 0);
-  const monthlyServices = expenses.reduce(
-    (total, expense) => total + finiteNumber(expense.default_cost),
-    0,
-  );
-
+/** What every team's lines start from: the project's lines and crew. */
+export function productionSetupFromCbm(cbm) {
+  const lineCount = projectLineCount(cbm);
+  const secondsPerUnit = Number(firstOf(cbm?.capacity?.line?.secondsPerUnit));
   return {
-    startingBalance: Math.max(0, finiteNumber(premises.starting_money)),
-    machines,
-    productionPayroll,
-    monthlyServices,
+    startingBalance: Math.max(0, Number(cbm?.premises?.startingMoney) || 0),
+    lineCount,
+    schedule: projectLineSchedule(cbm),
+    secondsPerUnit: Number.isFinite(secondsPerUnit) && secondsPerUnit > 0 ? secondsPerUnit : null,
+    crew: lineCrew(cbm?.employees, lineCount),
   };
 }
 
-export async function ensureProductionState(storage, setup, teams) {
+export async function loadProductionLineSetup(database, gameId) {
+  const game = await getGameById(database, gameId);
+  if (!game) throw new Error("The room's project was not found");
+  return productionSetupFromCbm(await buildFeasibilityModel(database, game));
+}
+
+/**
+ * Seeds the room's lines once (and re-seeds rooms from the machine-based
+ * version, keeping balances). loadSetup only runs when seeding is needed.
+ */
+export async function ensureProductionState(storage, loadSetup, teams) {
+  const stored = await storage.get(STORAGE_KEYS.productionState);
+  if (stored?.version === PRODUCTION_STATE_VERSION) return stored;
+  const setup = await loadSetup();
   return storage.transaction(async (transaction) => {
-    const existing = await transaction.get("productionState");
-    if (existing) return existing;
+    const existing = await transaction.get(STORAGE_KEYS.productionState);
+    if (existing?.version === PRODUCTION_STATE_VERSION) return existing;
 
     const state = {
-      machines: setup.machines,
-      productionPayroll: setup.productionPayroll,
-      monthlyServices: setup.monthlyServices,
+      version: PRODUCTION_STATE_VERSION,
+      crew: setup.crew,
       teams: Object.fromEntries(
-        teams.map((team) => [
-          team.id,
-          createProductionTeamState(setup.startingBalance),
-        ]),
+        (teams ?? []).map((team) => {
+          const fresh = createProductionTeamState(setup.startingBalance, setup);
+          const balance = existing?.teams?.[team.id]?.balance;
+          return [team.id, Number.isFinite(balance) ? { ...fresh, balance } : fresh];
+        }),
       ),
     };
-    await transaction.put("productionState", state);
+    await transaction.put(STORAGE_KEYS.productionState, state);
     return state;
   });
 }
@@ -119,21 +77,13 @@ export function getProductionTeam(state, teamId) {
   const activeLineCount = team.lines.filter((line) => line.open).length;
   return {
     ...team,
-    monthlySharedCosts: state.productionPayroll + state.monthlyServices,
     activeLineCount,
+    requiredStaff: requiredStaff(state.crew, activeLineCount),
+    minimumStaff: minimumStaff(state.crew, activeLineCount),
     lines: team.lines.map((line) => ({
       ...line,
-      unitsPerHour: 3600 / line.secondsPerUnit,
+      unitsPerHour: line.secondsPerUnit > 0 ? 3600 / line.secondsPerUnit : 0,
       annualCapacity: calculateAnnualCapacity(line),
-      monthlyOperatingCost: line.open
-        ? calculateMonthlyProductionOperatingCost({
-            productionPayroll: state.productionPayroll,
-            monthlyServices: state.monthlyServices,
-            machinePurchaseCost: line.machinePurchaseCost,
-            activeLineCount,
-            line,
-          })
-        : 0,
     })),
   };
 }
@@ -145,5 +95,5 @@ export function getProductionPayload(state, role, teamId) {
       .filter((id) => id && state.teams[id])
       .map((id) => [id, getProductionTeam(state, id)]),
   );
-  return { machines: state.machines, teams };
+  return { crew: state.crew ?? [], teams };
 }

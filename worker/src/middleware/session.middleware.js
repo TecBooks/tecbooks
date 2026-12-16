@@ -1,8 +1,8 @@
 import { getCookie } from 'hono/cookie';
 import { toSafeUser } from '../mappers/user.mapper.js';
 import { resolveAuthSession } from '../services/session.service.js';
+import { SESSION_INVALID } from '../../../src/utils/constants/auth.js';
 
-export const SESSION_INVALID = 'session_invalid';
 
 function sessionInvalid() {
   const error = new Error(SESSION_INVALID);

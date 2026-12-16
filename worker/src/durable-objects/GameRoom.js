@@ -5,12 +5,11 @@ import {
 } from "../controllers/ws.game.controller.js";
 import { connectSocket } from "../controllers/ws.socket.controller.js";
 import { router } from "../routes/ws.gameroom.routes";
+import { HEARTBEAT_PING, HEARTBEAT_PONG } from "../../../src/utils/constants/realtime.js";
 
-// Heartbeat: the client sends the raw string "ping" every HEARTBEAT interval
-// (see useGameSocket.js). The runtime answers "pong" itself without waking
-// the object, so heartbeats cost no duration and don't break hibernation.
-export const HEARTBEAT_PING = "ping";
-export const HEARTBEAT_PONG = "pong";
+// Heartbeat: the client sends HEARTBEAT_PING every interval (useGameSocket.js).
+// The runtime answers HEARTBEAT_PONG itself without waking the object, so
+// heartbeats cost no duration and don't break hibernation.
 
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {

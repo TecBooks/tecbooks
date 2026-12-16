@@ -1,17 +1,17 @@
 import authenticate, { resolveGameIdentity } from "../utils/authenticate";
 import { createGameSessionToken } from "../utils/game-session-token";
-import { rejectWebSocket, WS_CLOSE } from "../utils/ws-close-codes";
+import { rejectWebSocket } from "../utils/ws-close-codes";
 import {
   createGameRoom,
   findActiveGameRoom,
   validateProjects,
 } from "../services/game-room.service";
+import { WS_CLOSE } from "../../../src/utils/constants/realtime.js";
+import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from "../utils/constants/game-room.js";
 
-const ALPHABET =
-  "ABCDFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
-function makeCode(len = 6) {
+function makeCode(len = ROOM_CODE_LENGTH) {
   return [...crypto.getRandomValues(new Uint8Array(len))]
-    .map((b) => ALPHABET[b % ALPHABET.length])
+    .map((b) => ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length])
     .join("");
 }
 

@@ -3,8 +3,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import useTableRows from './useTableRows.js'
 import { replaceTableRowsRequest } from '@/sims/project-feasibility/api/rows.api.js'
 import { useGameRoomAccess } from '@/sims/project-feasibility/game/GameRoomAccessContext'
+import { SAVE_DEBOUNCE_MS } from '../../../utils/constants/projectFeasibility.js'
 
-const SAVE_DEBOUNCE_MS = 800
 
 /**
  * Persists the cell overrides of some FIXED rows of an EditableTableSlice

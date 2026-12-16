@@ -1,29 +1,21 @@
 import workerApi from "@/utils/worker.util";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { DEFAULT_RISK_PREMIUM } from "../game/overviewMetrics";
+import { DEFAULT_RISK_PREMIUM } from "../../../utils/constants/game.js";
+import {
+  HEARTBEAT_INTERVAL_MS,
+  HEARTBEAT_PING,
+  HEARTBEAT_PONG,
+  HEARTBEAT_TIMEOUT_MS,
+  MAX_FAILED_ATTEMPTS,
+  RECONNECT_BASE_MS,
+  RECONNECT_MAX_MS,
+  WS_CLOSE,
+} from "../../../utils/constants/realtime.js";
 
 const WS_BASE = workerApi.defaults.baseURL.replace(/^http/, "ws");
 
-// Mirrors worker/src/utils/ws-close-codes.js - keep both in sync.
-export const WS_CLOSE = {
-  UNAUTHORIZED: 4401,
-  ROOM_NOT_FOUND: 4404,
-};
-
-// Heartbeat: raw "ping" answered by the Durable Object's auto-response
-// ("pong") without waking it. If no pong arrives for HEARTBEAT_TIMEOUT_MS the
-// socket is treated as dead and closed, which triggers a reconnect.
-const HEARTBEAT_PING = "ping";
-const HEARTBEAT_PONG = "pong";
-const HEARTBEAT_INTERVAL_MS = 30_000;
-const HEARTBEAT_TIMEOUT_MS = 75_000;
-
-// Reconnect: exponential backoff with jitter, capped, and a hard limit of
-// consecutive failures. Every attempt is a billable Worker request plus D1
-// reads, so a dead tab must not retry forever.
-const RECONNECT_BASE_MS = 1_000;
-const RECONNECT_MAX_MS = 30_000;
-const MAX_FAILED_ATTEMPTS = 8;
+// Heartbeat: if no pong arrives for HEARTBEAT_TIMEOUT_MS the socket is
+// treated as dead and closed, which triggers a reconnect (backoff with jitter).
 
 function backoffDelay(attempt) {
   const exp = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** attempt);

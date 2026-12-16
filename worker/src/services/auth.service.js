@@ -4,10 +4,8 @@ import { hashPassword, verifyPassword } from './password.service.js';
 import { buildAuthSession, revokeUserSessions } from './session.service.js';
 import { createPasswordResetToken, verifyPasswordResetToken } from './password-reset.service.js';
 import { sendPasswordResetEmail } from './email.service.js';
+import { BLOCKED_STATUSES, DEFAULT_SCHOOL_SLUG, DEFAULT_SIGNUP_ROLE } from '../utils/constants/auth.js';
 
-const BLOCKED_STATUSES = ['banned', 'deactivated', 'locked'];
-const DEFAULT_SIGNUP_ROLE = 'student';
-const DEFAULT_SIGNUP_SCHOOL_SLUG = 'general';
 
 export async function login(env, email, password) {
   try {
@@ -51,7 +49,7 @@ export async function register(env, { email, password, first_name: firstName, la
     }
 
     const roleId = await findRoleIdByName(env.DB, DEFAULT_SIGNUP_ROLE);
-    const schoolId = await findSchoolIdBySlug(env.DB, DEFAULT_SIGNUP_SCHOOL_SLUG);
+    const schoolId = await findSchoolIdBySlug(env.DB, DEFAULT_SCHOOL_SLUG);
     if (!roleId || !schoolId) {
       const error = new Error('signup_not_configured');
       error.status = 500;

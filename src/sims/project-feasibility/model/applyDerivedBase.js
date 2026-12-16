@@ -1,5 +1,6 @@
 import { Logger } from '../utils/logger.js'
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
+import { ENGINEERING_EXACT_NAMES } from '../../../utils/constants/projectFeasibility.js'
 
 const logger = new Logger('ApplyDerivedBase')
 
@@ -68,7 +69,6 @@ function normalizeCapacityLine(line, years) {
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -

@@ -2,11 +2,8 @@
 // numbers becomes a notice; everything else is noise and is dropped.
 import { isRatePremise, premiseText } from "@/components/sims/program/game/premiseValues";
 import { formatMXN } from "./formatMXN";
+import { NOTIFICATION_MAX_LINES, NOTIFICATION_MIN_EFFECT } from "../../../utils/constants/game.js";
 
-export const NOTIFICATION_SECONDS = 10;
-// Below this (MXN) a change is rounding, not news.
-const MIN_EFFECT = 1;
-const MAX_LINES = 4;
 
 const PREMISE_LABELS = {
   startingMoney: "Starting money",
@@ -93,17 +90,17 @@ export function premisesNotification({ changes, years, yearIndex, before, after 
   );
   if (open.length === 0) return null;
   const effect = effectOf(before, after, yearIndex);
-  if (!effect || (Math.abs(effect.flowDelta) < MIN_EFFECT && Math.abs(effect.npvDelta) < MIN_EFFECT)) return null;
+  if (!effect || (Math.abs(effect.flowDelta) < NOTIFICATION_MIN_EFFECT && Math.abs(effect.npvDelta) < NOTIFICATION_MIN_EFFECT)) return null;
 
-  const lines = open.slice(0, MAX_LINES).map(({ path, index, from, to }) => {
+  const lines = open.slice(0, NOTIFICATION_MAX_LINES).map(({ path, index, from, to }) => {
     const year = index === null ? "" : ` ${years?.[index] ?? ""}`;
     return `${labelOf(path)}${year}: ${valueText(path, from)} → ${valueText(path, to)}`;
   });
-  if (open.length > MAX_LINES) lines.push(`…and ${open.length - MAX_LINES} more`);
+  if (open.length > NOTIFICATION_MAX_LINES) lines.push(`…and ${open.length - NOTIFICATION_MAX_LINES} more`);
 
   const effects = [];
-  if (Math.abs(effect.flowDelta) >= MIN_EFFECT && effect.year) effects.push(`Net cash flow ${effect.year}: ${signed(effect.flowDelta)}`);
-  if (Math.abs(effect.npvDelta) >= MIN_EFFECT) effects.push(`NPV: ${signed(effect.npvDelta)}`);
+  if (Math.abs(effect.flowDelta) >= NOTIFICATION_MIN_EFFECT && effect.year) effects.push(`Net cash flow ${effect.year}: ${signed(effect.flowDelta)}`);
+  if (Math.abs(effect.npvDelta) >= NOTIFICATION_MIN_EFFECT) effects.push(`NPV: ${signed(effect.npvDelta)}`);
   if (effect.irrBefore !== effect.irrAfter) effects.push(`IRR: ${pct(effect.irrBefore)} → ${pct(effect.irrAfter)}`);
 
   const worse = effect.flowDelta !== 0 ? effect.flowDelta < 0 : effect.npvDelta < 0;

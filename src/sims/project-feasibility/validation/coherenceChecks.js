@@ -1,6 +1,7 @@
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
 import { cbmToCostTableInputs } from '../costTable/cbmToCostTableInputs.js'
 import { annualizeYearZero } from '../demand/projectPurchaseOrders.js'
+import { COHERENCE_THRESHOLDS, MACHINERY_CATEGORY_PATTERN } from '../../../utils/constants/projectFeasibility.js'
 
 /**
  * Upload-time coherence checks: the workbook parsed fine (years, sheets,
@@ -18,15 +19,6 @@ import { annualizeYearZero } from '../demand/projectPurchaseOrders.js'
  *
  * Runs on the parsed project (after applyDerivedBase), in parseNovusProject.
  */
-export const COHERENCE_THRESHOLDS = {
-  demandJumpRatio: 2, // year-zero demand vs historical average (both ways)
-  growthTolerance: 0.1, // |implied COs growth - Demanda Anual| in points
-  capacityDropRatio: 0.5, // capacity below this share of the previous year
-  excelCapacityTolerance: 0.01, // Excel "Anual Capacity" vs the app's formula
-  machineryMismatchTolerance: 0.01,
-  yearZeroTotalTolerance: 0.05, // year-zero total vs sum of year-zero monthly orders
-  maxListed: 4,
-}
 // Not checked on purpose: Premisas "Tipo de cambio" (fxClose) - no
 // calculation reads it (the official template itself jumps 16.66 → 9.35),
 // so flagging it would only be noise.
@@ -59,7 +51,6 @@ function demandByYear(project) {
   return cbmToCostTableInputs(project).production.purchaseOrders ?? {}
 }
 
-const MACHINERY_CATEGORY = /maquinaria|machinery/i
 
 // ---------- errors: impossible data ----------
 
@@ -312,7 +303,7 @@ function checkExcelCapacity(project, years) {
 
 function checkMachinerySource(project) {
   const byCategory = project.assets?.byCategory ?? {}
-  const category = Object.keys(byCategory).find((name) => MACHINERY_CATEGORY.test(name))
+  const category = Object.keys(byCategory).find((name) => MACHINERY_CATEGORY_PATTERN.test(name))
   const machines = project.capacity?.machines ?? []
   if (!category || !machines.length) return []
   const inversion = sum(byCategory[category].map((asset) => asset.acquisitionByYear?.[0]))

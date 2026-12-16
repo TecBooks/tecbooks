@@ -16,13 +16,13 @@ import {
  * { [teamId]: { year, netFlow } } for timeline year `yearIndex` (round 1 =
  * year zero). Teams whose year is outside the horizon are left out. `premises`
  * is the room's copy (teacher's live edits); the project's D1 premises are the
- * fallback.
+ * fallback. linesByTeam: each team's production lines (productionState).
  */
 export async function closeTeamYears(
   database,
   projectGameId,
   teams,
-  { premises, employeesByTeam = {}, partCostsByTeam = {} },
+  { premises, employeesByTeam = {}, partCostsByTeam = {}, linesByTeam = {} },
   yearIndex,
 ) {
   const game = await getGameById(database, projectGameId);
@@ -35,6 +35,7 @@ export async function closeTeamYears(
       premises,
       employees: employeesByTeam[team.id],
       partCosts: partCostsByTeam[team.id],
+      lines: linesByTeam[team.id],
     });
     const flow = yearNetCashFlow(model, yearIndex);
     if (flow) results[team.id] = flow;

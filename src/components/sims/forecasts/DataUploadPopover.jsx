@@ -14,8 +14,8 @@ import {
 } from '@/store/forecast-playground.store';
 import { processUploadedData } from '@/utils/sims/forecasts/processUploadData';
 import { getPastTimelineDates, getFutureTimelineDates } from '@/utils/sims/forecasts/timelines';
+import { FORECAST_MAX_FILE_BYTES } from "../../../utils/constants/uploads.js";
 
-const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 
 function DataUploadPopover({ anchorEl, open, onClose }) {
   // console.log("rendering data upload popover");
@@ -33,7 +33,7 @@ function DataUploadPopover({ anchorEl, open, onClose }) {
 
     const file = acceptedFiles[0];
 
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > FORECAST_MAX_FILE_BYTES) {
       setError("File is too large. Max size is 3MB.");
       return;
     }

@@ -1,4 +1,4 @@
-import { SKIP_SERVICES_SUBCATEGORY } from '../constants.js'
+import { SKIP_SERVICES_SUBCATEGORY } from '../../../utils/constants/projectFeasibility.js'
 import { createYearReport } from './yearReport.js'
 import {
   detectYearHeader,

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { detectYearHeader } from "./cells.js";
 import { createYearReport } from "./yearReport.js";
 import { detectYearZero } from "./yearZero.js";
-import { horizonYears } from "../constants.js";
+import { horizonYears } from "../timeline.js";
 import { computeIRR } from "@/utils/dashboard/financialEvaluation";
 
 // Year problems found with project 150 (sheets starting in 2025 vs 2026,

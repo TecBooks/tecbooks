@@ -1,11 +1,10 @@
 import { computeCashBalanceByYear } from "../costTable/cashFlowCalculations.js";
 import { cbmToOperatingExpenseInputs } from "../costTable/cbmToCostTableInputs.js";
 import { computeIRR, computeNPV, computeTrema } from "@/utils/dashboard/financialEvaluation";
+import { DEFAULT_RISK_PREMIUM } from "../../../utils/constants/game.js";
 
-// Same default as the Cash Flows tab's MARR / IRR / NPV panel
-// (ProjectEvaluationSummary), where the risk premium is a manual input. In a
-// game the teacher sets it for the room (worker risk-premium.service.js).
-export const DEFAULT_RISK_PREMIUM = 0.1;
+// DEFAULT_RISK_PREMIUM: same default as the Cash Flows tab's MARR / IRR / NPV
+// panel (ProjectEvaluationSummary). In a game the teacher sets it for the room.
 
 /**
  * Game Overview numbers for a team's model (the result of applyTeamDecisions).

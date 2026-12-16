@@ -1,6 +1,5 @@
-const FEASIBILITY_CLASS_NAME = 'Project Feasibility';
-const GENERAL_SCHOOL_SLUG = 'general';
-const D1_BATCH_SIZE = 25;
+import { D1_BATCH_SIZE, FEASIBILITY_CLASS_NAME } from '../utils/constants/database.js';
+import { DEFAULT_SCHOOL_SLUG } from '../utils/constants/auth.js';
 
 async function runBatch(database, statements) {
   if (!statements.length) return;
@@ -21,7 +20,7 @@ export async function findUserSchoolId(database, userId) {
 export async function findOrCreateFeasibilityClass(database, { schoolId, teacherId }) {
   const general = await database
     .prepare('SELECT id FROM schools WHERE slug = ?')
-    .bind(GENERAL_SCHOOL_SLUG)
+    .bind(DEFAULT_SCHOOL_SLUG)
     .first();
   const resolvedSchoolId = general?.id ?? schoolId;
 

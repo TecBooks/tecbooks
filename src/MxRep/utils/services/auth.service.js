@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import { API_BASE_URL } from '../../../utils/constants/network.js'
 
 // utils/mockToken.js
 export function generateMockToken(userId = "user123", email = "jimmy@john.com", role = "admin") {

@@ -22,6 +22,8 @@ import {
 import { EditOutlined, PersonRemoveOutlined } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { integratedSalary } from "@/sims/project-feasibility/model/applyDerivedBase";
+import { directStaff, isLineCrewPosition } from "@/sims/project-feasibility/game/productionLines";
+import { MIN_PER_POSITION } from "../../../../utils/constants/game.js";
 
 // Rates are stored as decimals (0.03) and typed as percentages (3).
 const RATE_COLUMNS = [
@@ -87,7 +89,6 @@ function fromForm(form) {
 // Same rules as the worker (team-employees.service.js): a project position
 // can't be removed and keeps at least 1 person. Positions the team added can
 // be removed completely.
-const MIN_PER_POSITION = 1;
 const MIN_MESSAGE = `Each position needs at least ${MIN_PER_POSITION} person`;
 const isProjectPosition = (employee) => employee?.fromProject !== false;
 
@@ -143,10 +144,14 @@ function EmployeeDialog({ open, initial, keepZero = false, onClose, onSave }) {
 
 // "Reduce staff": take N people out of a position (1 by default). Project
 // positions stop at MIN_PER_POSITION; a position the team added can go to 0, which removes it.
-function ReduceStaffDialog({ employee, onClose, onReduce, onRemove }) {
+// Direct labor (DL) also stops where the open lines' minimum staff is reached
+// (lineSpare = people above that minimum; the worker enforces the same rule).
+function ReduceStaffDialog({ employee, lineSpare, onClose, onReduce, onRemove }) {
   const current = Number(employee.cantidad) || 0;
   const projectPosition = isProjectPosition(employee);
-  const max = projectPosition ? current - MIN_PER_POSITION : current;
+  const crewPosition = isLineCrewPosition(employee) && lineSpare !== undefined;
+  const positionMax = projectPosition ? current - MIN_PER_POSITION : current;
+  const max = crewPosition ? Math.min(positionMax, Math.max(0, lineSpare)) : positionMax;
   const [text, setText] = useState("1");
   const count = Number(text);
   const valid = Number.isInteger(count) && count >= 1 && count <= max;
@@ -175,8 +180,20 @@ function ReduceStaffDialog({ employee, onClose, onReduce, onRemove }) {
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") confirm(); }}
           error={!valid}
-          helperText={valid ? `${current} → ${after} ${after === 1 ? "person" : "people"}` : `Use a whole number from 1 to ${max}`}
+          helperText={
+            valid
+              ? `${current} → ${after} ${after === 1 ? "person" : "people"}`
+              : max >= 1
+                ? `Use a whole number from 1 to ${max}`
+                : "Your open lines are already at their minimum direct labor"
+          }
         />
+        {crewPosition && (
+          <Typography variant="body2" color="warning.main" sx={{ mt: 1.5 }}>
+            Direct labor runs your production lines: fewer people lowers quality
+            yield (more scrap per good unit).
+          </Typography>
+        )}
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
           {projectPosition
             ? `This is one of the project's positions: it keeps at least ${MIN_PER_POSITION} person.`
@@ -200,7 +217,9 @@ function ReduceStaffDialog({ employee, onClose, onReduce, onRemove }) {
  * onUpdate / onDelete) and come back to every team member; the table always
  * shows what the server holds.
  */
-export function EmployeesEditor({ employees, loading, error, readOnly = false, onCreate, onUpdate, onDelete }) {
+// minimumDirectStaff: what the team's open lines need at least (production
+// state); undefined outside a game with lines.
+export function EmployeesEditor({ employees, loading, error, readOnly = false, minimumDirectStaff, onCreate, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(null); // { id?, initial }
   const [reducing, setReducing] = useState(null);
   // Locked mid-edit (e.g. the teacher paused): close the dialogs, nothing can be saved.
@@ -318,6 +337,7 @@ export function EmployeesEditor({ employees, loading, error, readOnly = false, o
         <ReduceStaffDialog
           key={reducing.id}
           employee={reducing}
+          lineSpare={minimumDirectStaff === undefined ? undefined : directStaff(employees) - minimumDirectStaff}
           onClose={() => setReducing(null)}
           onReduce={(cantidad) => {
             onUpdate(reducing.id, { cantidad });

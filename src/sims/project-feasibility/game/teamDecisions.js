@@ -1,5 +1,7 @@
 import { applyDerivedBase } from "../model/applyDerivedBase.js";
 import { computeCashBalanceByYear } from "../costTable/cashFlowCalculations.js";
+import { cbmToCostTableInputs } from "../costTable/cbmToCostTableInputs.js";
+import { applyTeamProduction } from "./productionLines.js";
 
 /**
  * A game team's decisions applied on the room project's model. Shared by the
@@ -11,11 +13,14 @@ import { computeCashBalanceByYear } from "../costTable/cashFlowCalculations.js";
  * - premises:  the teacher's live premises (CBM premises shape), replaces cbm.premises
  * - employees: the team's payroll (CBM employee shape)
  * - partCosts: { [requiredMaterialId]: unit cost } from the team's suppliers
+ * - lines:     the team's production lines (productionState); quality and
+ *              units sold follow staffing, shift length and capacity
+ *              (see productionLines.js)
  *
  * `rate` converts those MXN amounts into the currency `cbm` is already in
  * (1 = MXN). Returns a new derived model; `cbm` is not mutated.
  */
-export function applyTeamDecisions(cbm, { premises, employees, partCosts } = {}, rate = 1) {
+export function applyTeamDecisions(cbm, { premises, employees, partCosts, lines } = {}, rate = 1) {
   const money = (value) => (typeof value === "number" ? value * rate : value);
   // applyDerivedBase rewrites capacity.line and derivedBase: copy what it touches.
   const next = { ...cbm, capacity: { ...cbm.capacity } };
@@ -39,6 +44,10 @@ export function applyTeamDecisions(cbm, { premises, employees, partCosts } = {},
           : part;
       }),
     };
+  }
+  if (lines) {
+    const { purchaseOrders } = cbmToCostTableInputs(next).production;
+    applyTeamProduction(next, cbm, lines, purchaseOrders);
   }
   return applyDerivedBase(next);
 }

@@ -1,5 +1,6 @@
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
 import { projectPurchaseOrders } from '../demand/projectPurchaseOrders.js'
+import { MACHINERY_CATEGORY_PATTERN } from '../../../utils/constants/projectFeasibility.js'
 
 // Every per-year series in the CBM (premises.*, capacity.line.*,
 // acquisitionByYear) is indexed from the project's own year zero:
@@ -181,9 +182,7 @@ export function timelineStart(cbm) {
 // project has one; fall back to Capacidad's machine list only when it
 // doesn't (some projects only ever put machinery in Capacidad, never in
 // Inversion) - never both, never neither. Same resolution as
-// computeFixedAssets.js's resolveMachineryAssets, kept separate (no shared
-// module boundary that both files already import from).
-const MACHINERY_CATEGORY_PATTERN = /maquinaria|machinery/
+// computeFixedAssets.js's resolveMachineryAssets.
 function machineryAssetsFromInversion(cbm) {
   const byCategory = cbm.assets?.byCategory ?? {}
   const key = Object.keys(byCategory).find((category) => (

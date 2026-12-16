@@ -2,6 +2,7 @@ import { computeAssetDepreciation, computeCumulativeInvestment } from '@/utils/d
 import { assetValueInYear } from '@/utils/dashboard/assetSchedule.js'
 import { mapAssetsToYears, timelineStart, yearMapFromSeries } from '@/sims/project-feasibility/costTable/cbmToCostTableInputs'
 import { Logger } from '../utils/logger.js'
+import { MACHINERY_CATEGORY_PATTERN } from '../../../utils/constants/projectFeasibility.js'
 
 const logger = new Logger('ComputeFixedAssets')
 
@@ -31,7 +32,6 @@ function normalize(text) {
   return String(text ?? '').toLowerCase().replace(/[.]/g, '').trim()
 }
 
-const MACHINERY_CATEGORY_PATTERN = /maquinaria|machinery/
 const MACHINERY_FALLBACK_LABEL = 'Machinery and Equipment'
 
 /**
