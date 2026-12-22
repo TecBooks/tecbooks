@@ -1,0 +1,1447 @@
+{
+ "case1_base_en": {
+  "years": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036
+  ],
+  "premises": {
+   "inflation": [
+    0.038,
+    0.036,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035
+   ],
+   "leadingRate": [
+    0.07,
+    0.0675,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065
+   ],
+   "isr": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "periods": 36,
+   "openingBalance": 1000000,
+   "demandGrowth": 0.06
+  },
+  "capacity": {
+   "qualityYield": [
+    0.92,
+    0.94,
+    0.95,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96
+   ],
+   "unitsPerHour": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "annualCapacity": [
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800
+   ],
+   "machineCount": 16,
+   "machinesTotal": 10800000
+  },
+  "bom": {
+   "productName": "F1 Pandemia Furiosa",
+   "partCount": 20,
+   "materialCostPerUnit": 33802,
+   "materialCostCheck": 33802,
+   "salePrice": 40900.42
+  },
+  "demand": {
+   "monthShareSum": 1.0,
+   "yearZeroTotal": 3330,
+   "annualizedYearZero": 9000.0,
+   "projectionBase": 8550.0,
+   "givenYears": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036
+   ]
+  },
+  "production": {
+   "purchaseOrders": [
+    3330,
+    9063,
+    9607,
+    10183,
+    10794,
+    11442,
+    12128,
+    12856,
+    13627,
+    14445,
+    15312
+   ],
+   "salesPricePerUnit": [
+    40900.42,
+    42372.835119999996,
+    43855.884349199994,
+    45390.84030142199,
+    46979.519711971756,
+    48623.80290189076,
+    50325.63600345694,
+    52087.03326357793,
+    53910.07942780315,
+    55796.93220777626,
+    57749.82483504843
+   ],
+   "materialCostPerUnit": [
+    33802,
+    35018.872,
+    36244.53252,
+    37513.0911582,
+    38826.049348737,
+    40184.96107594279,
+    41591.434713600785,
+    43047.13492857681,
+    44553.784651076996,
+    46113.167113864685,
+    47727.12796284995
+   ],
+   "netSales": [
+    136198398.6,
+    384025004.69255996,
+    421323480.94276434,
+    462214926.7893801,
+    507096935.77102315,
+    556353552.8034341,
+    610349313.4499258,
+    669630899.6365578,
+    734632652.3626735,
+    805986685.7413281,
+    884265317.8742615
+   ],
+   "workOrders": [
+    3619.565217391304,
+    9641.489361702128,
+    10112.631578947368,
+    10607.291666666668,
+    11243.75,
+    11918.75,
+    12633.333333333334,
+    13391.666666666668,
+    14194.791666666668,
+    15046.875,
+    15950.0
+   ],
+   "rawMaterial": [
+    122348543.47826086,
+    337634081.84680855,
+    366527604.12593687,
+    397912299.2332819,
+    436550392.3648616,
+    478954504.82389313,
+    525438458.5484899,
+    576472881.9185245,
+    632431691.083569,
+    693859061.4164327,
+    761247691.0074567
+   ]
+  },
+  "employees": [
+   {
+    "name": "DL Operator",
+    "category": "direct",
+    "integratedSalary": 17494.9844,
+    "quantity": 22
+   },
+   {
+    "name": "IL Materials",
+    "category": "indirect",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 2
+   },
+   {
+    "name": "IL Test Technician",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "IL Warehouse",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "DL Supervisor",
+    "category": "direct",
+    "integratedSalary": 21868.7305,
+    "quantity": 2
+   },
+   {
+    "name": "IL Quality Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "IL Product Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "IL Logistics Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "ME Process Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "ME Quality Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Product Engineer",
+    "category": "engineering",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "Maintenance Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Operations Manager",
+    "category": "engineering",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "Human Resources",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Finance and Accounting",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 2
+   },
+   {
+    "name": "Purchasing",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 3
+   },
+   {
+    "name": "IT",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Marketing",
+    "category": "administrative",
+    "integratedSalary": 26242.4766,
+    "quantity": 1
+   },
+   {
+    "name": "Logistics",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Executive Assistant",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Administrative Manager",
+    "category": "administrative",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "General Manager",
+    "category": "administrative",
+    "integratedSalary": 72895.7683333333,
+    "quantity": 1
+   },
+   {
+    "name": "Cleaning and Maintenance",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 5
+   },
+   {
+    "name": "Security",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 3
+   },
+   {
+    "name": "Secretary",
+    "category": "administrative",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   }
+  ],
+  "payroll": {
+   "monthlyByCategory": {
+    "direct": 428627.1178,
+    "indirect": 145062.5789833334,
+    "engineering": 166931.3094833333,
+    "administrative": 648772.338166667
+   },
+   "inflationIndex": [
+    1.0,
+    1.036,
+    1.07226,
+    1.1097891,
+    1.1486317185,
+    1.1888338286474998,
+    1.2304430126501622,
+    1.2735085180929178,
+    1.3180813162261698,
+    1.3642141622940855,
+    1.4119616579743783
+   ],
+   "annualByCategory": {
+    "direct": [
+     5143525.4136,
+     5328692.3284896,
+     5515196.559986736,
+     5708228.4395862715,
+     5908016.434971791,
+     6114797.010195802,
+     6328814.905552655,
+     6550323.427246997,
+     6779584.747200642,
+     7016870.213352663,
+     7262460.670820005
+    ],
+    "indirect": [
+     1740750.9478000007,
+     1803417.9819208006,
+     1866537.6112880288,
+     1931866.4276831097,
+     1999481.7526520183,
+     2069463.6139948387,
+     2141894.8404846583,
+     2216861.159901621,
+     2294451.3004981773,
+     2374757.0960156135,
+     2457873.5943761594
+    ],
+    "engineering": [
+     2003175.7137999996,
+     2075290.0394967997,
+     2147925.1908791875,
+     2223102.5725599593,
+     2300911.1625995575,
+     2381443.0532905417,
+     2464793.5601557107,
+     2551061.3347611604,
+     2640348.4814778008,
+     2732760.678329523,
+     2828407.3020710563
+    ],
+    "administrative": [
+     7785268.058000004,
+     8065537.708088004,
+     8347831.527871084,
+     8640005.631346572,
+     8942405.828443702,
+     9255390.03243923,
+     9579328.683574602,
+     9914605.187499713,
+     10261616.369062202,
+     10620772.941979377,
+     10992499.994948654
+    ]
+   }
+  },
+  "capexByBlock": {
+   "transportation equipment": [
+    1940000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machinery and equipment": [
+    10800000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "buildings": [
+    13500000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "computer equipment": [
+    930000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "case2_projection_en": {
+  "years": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036
+  ],
+  "premises": {
+   "inflation": [
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04
+   ],
+   "leadingRate": [
+    0.07,
+    0.0675,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065
+   ],
+   "isr": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "periods": 60,
+   "openingBalance": 2500000,
+   "demandGrowth": 0.08
+  },
+  "capacity": {
+   "qualityYield": [
+    0.9,
+    0.92,
+    0.94,
+    0.95,
+    0.96,
+    0.96,
+    0.97,
+    0.97,
+    0.97,
+    0.97,
+    0.97
+   ],
+   "unitsPerHour": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "annualCapacity": [
+    28800,
+    28800,
+    28800,
+    43200,
+    43200,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800
+   ],
+   "machineCount": 16,
+   "machinesTotal": 10800000
+  },
+  "bom": {
+   "productName": "F1 Pandemia Furiosa",
+   "partCount": 20,
+   "materialCostPerUnit": 33802,
+   "materialCostCheck": 33802,
+   "salePrice": 40900.42
+  },
+  "demand": {
+   "monthShareSum": 1.0,
+   "yearZeroTotal": 3330,
+   "annualizedYearZero": 9000.0,
+   "projectionBase": 8550.0,
+   "givenYears": [
+    2026
+   ]
+  },
+  "production": {
+   "purchaseOrders": [
+    3330,
+    9234.0,
+    9972.720000000001,
+    10770.537600000001,
+    11632.180608000002,
+    12562.755056640004,
+    13567.775461171204,
+    14653.197498064903,
+    15825.453297910095,
+    17091.489561742903,
+    18458.80872668234
+   ],
+   "salesPricePerUnit": [
+    40900.42,
+    42536.4368,
+    44237.894272000005,
+    46007.41004288001,
+    47847.70644459521,
+    49761.614702379025,
+    51752.07929047419,
+    53822.16246209316,
+    55975.04896057689,
+    58214.050918999965,
+    60542.61295575996
+   ],
+   "materialCostPerUnit": [
+    33802,
+    35154.08,
+    36560.243200000004,
+    38022.652928,
+    39543.559045120004,
+    41125.30140692481,
+    42770.313463201805,
+    44481.12600172988,
+    46260.37104179907,
+    48110.785883471035,
+    50035.217318809875
+   ],
+   "netSales": [
+    136198398.6,
+    392781457.41120005,
+    441172132.9642599,
+    495524539.7454568,
+    556573163.0420972,
+    625142976.7288836,
+    702160591.4618822,
+    788666776.3299862,
+    885830523.1738405,
+    994964843.6288577,
+    1117544512.3639333
+   ],
+   "workOrders": [
+    3700.0,
+    10036.95652173913,
+    10609.276595744683,
+    11337.408000000001,
+    12116.854800000003,
+    13086.203184000005,
+    13987.397382650726,
+    15106.389173262787,
+    16314.90030712381,
+    17620.092331693715,
+    19029.699718229214
+   ],
+   "rawMaterial": [
+    125067400.0,
+    352839972.5217391,
+    387877732.51649374,
+    431078329.4871307,
+    479143563.22494584,
+    538174050.2142594,
+    598245370.59034,
+    671949200.2470701,
+    754733341.717509,
+    847716489.4171063,
+    952155160.9132938
+   ]
+  },
+  "employees": [
+   {
+    "name": "DL Operator",
+    "category": "direct",
+    "integratedSalary": 17494.9844,
+    "quantity": 22
+   },
+   {
+    "name": "IL Materials",
+    "category": "indirect",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 2
+   },
+   {
+    "name": "IL Test Technician",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "IL Warehouse",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "DL Supervisor",
+    "category": "direct",
+    "integratedSalary": 21868.7305,
+    "quantity": 2
+   },
+   {
+    "name": "IL Quality Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "IL Product Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "IL Logistics Technician",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "ME Process Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "ME Quality Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Product Engineer",
+    "category": "engineering",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "Maintenance Engineer",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Operations Manager",
+    "category": "engineering",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "Human Resources",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Finance and Accounting",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 2
+   },
+   {
+    "name": "Purchasing",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 3
+   },
+   {
+    "name": "IT",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Marketing",
+    "category": "administrative",
+    "integratedSalary": 26242.4766,
+    "quantity": 1
+   },
+   {
+    "name": "Logistics",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Executive Assistant",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Administrative Manager",
+    "category": "administrative",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "General Manager",
+    "category": "administrative",
+    "integratedSalary": 72895.7683333333,
+    "quantity": 1
+   },
+   {
+    "name": "Cleaning and Maintenance",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 5
+   },
+   {
+    "name": "Security",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 3
+   },
+   {
+    "name": "Secretary",
+    "category": "administrative",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   }
+  ],
+  "payroll": {
+   "monthlyByCategory": {
+    "direct": 428627.1178,
+    "indirect": 145062.5789833334,
+    "engineering": 166931.3094833333,
+    "administrative": 648772.338166667
+   },
+   "inflationIndex": [
+    1.0,
+    1.04,
+    1.0816000000000001,
+    1.124864,
+    1.1698585600000002,
+    1.2166529024000003,
+    1.2653190184960004,
+    1.3159317792358405,
+    1.368569050405274,
+    1.4233118124214852,
+    1.4802442849183446
+   ],
+   "annualByCategory": {
+    "direct": [
+     5143525.4136,
+     5349266.430144,
+     5563237.08734976,
+     5785766.570843751,
+     6017197.233677501,
+     6257885.1230246015,
+     6508200.527945586,
+     6768528.54906341,
+     7039269.691025946,
+     7320840.4786669845,
+     7613674.097813664
+    ],
+    "indirect": [
+     1740750.9478000007,
+     1810380.9857120009,
+     1882796.225140481,
+     1958108.0741461,
+     2036432.3971119444,
+     2117889.6929964223,
+     2202605.280716279,
+     2290709.4919449305,
+     2382337.8716227277,
+     2477631.386487637,
+     2576736.641947143
+    ],
+    "engineering": [
+     2003175.7137999996,
+     2083302.7423519995,
+     2166634.85204608,
+     2253300.246127923,
+     2343432.25597304,
+     2437169.546211962,
+     2534656.3280604403,
+     2636042.581182858,
+     2741484.2844301723,
+     2851143.6558073796,
+     2965189.402039675
+    ],
+    "administrative": [
+     7785268.058000004,
+     8096678.780320005,
+     8420545.931532806,
+     8757367.768794117,
+     9107662.479545882,
+     9471968.978727719,
+     9850847.737876829,
+     10244881.647391902,
+     10654676.913287578,
+     11080863.989819082,
+     11524098.549411844
+    ]
+   }
+  },
+  "capexByBlock": {
+   "transportation equipment": [
+    1940000.0,
+    0.0,
+    0.0,
+    750000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "buildings": [
+    13500000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "computer equipment": [
+    930000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "case3_es_edge": {
+  "years": [
+   2025,
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035
+  ],
+  "premises": {
+   "inflation": [
+    0.038,
+    0.036,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035,
+    0.035
+   ],
+   "leadingRate": [
+    0.07,
+    0.0675,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065
+   ],
+   "isr": [
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34,
+    0.34
+   ],
+   "periods": 36,
+   "openingBalance": 1000000,
+   "demandGrowth": 0.06
+  },
+  "capacity": {
+   "qualityYield": [
+    0.92,
+    0.94,
+    0.95,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96
+   ],
+   "unitsPerHour": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "annualCapacity": [
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800,
+    28800
+   ],
+   "machineCount": 16,
+   "machinesTotal": 10800000
+  },
+  "bom": {
+   "productName": "F1 Pandemia Furiosa",
+   "partCount": 20,
+   "materialCostPerUnit": 33802,
+   "materialCostCheck": 33802,
+   "salePrice": 43942.6
+  },
+  "demand": {
+   "monthShareSum": 1.0,
+   "yearZeroTotal": 3330,
+   "annualizedYearZero": 9000.0,
+   "projectionBase": 8550.0,
+   "givenYears": [
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+   ]
+  },
+  "production": {
+   "purchaseOrders": [
+    3330,
+    9500,
+    10100,
+    10900,
+    11800,
+    12600,
+    12128.338409788803,
+    12856.038714376133,
+    13627.401037238702,
+    14445.045099473024,
+    15311.747805441406
+   ],
+   "salesPricePerUnit": [
+    43942.6,
+    45524.5336,
+    47117.892276,
+    48767.018505659995,
+    50473.86415335809,
+    52240.44939872562,
+    54068.86512768101,
+    55961.27540714984,
+    57919.92004640008,
+    59947.11724802408,
+    62045.266351704915
+   ],
+   "materialCostPerUnit": [
+    33802,
+    35018.872,
+    36244.53252,
+    37513.0911582,
+    38826.049348737,
+    40184.96107594279,
+    41591.434713600785,
+    43047.13492857681,
+    44553.784651076996,
+    46113.167113864685,
+    47727.12796284995
+   ],
+   "netSales": [
+    146328858.0,
+    432483069.20000005,
+    475890711.98759997,
+    531560501.71169394,
+    595591597.0096254,
+    658229662.4239428,
+    655765493.701744,
+    719440323.1401833,
+    789297978.5170952,
+    865938812.231105,
+    950021470.8987453
+   ],
+   "workOrders": [
+    3619.565217391304,
+    10106.382978723404,
+    10631.578947368422,
+    11354.166666666668,
+    12291.666666666668,
+    13125.0,
+    12633.685843530004,
+    13391.706994141805,
+    14195.209413790315,
+    15046.921978617733,
+    15949.7372973348
+   ],
+   "rawMaterial": [
+    122348543.47826086,
+    353914131.9148936,
+    385336608.8968421,
+    425929889.1920625,
+    477236856.5782256,
+    527427614.1217491,
+    525453119.9533206,
+    576474617.9007881,
+    632450303.2989546,
+    693861227.749283,
+    761235152.9637384
+   ]
+  },
+  "employees": [
+   {
+    "name": "MOD Operador",
+    "category": "direct",
+    "integratedSalary": 17494.9844,
+    "quantity": 22
+   },
+   {
+    "name": "MOID Materiales",
+    "category": "indirect",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 2
+   },
+   {
+    "name": "MOID Técnico Pruebas",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "MOID Almacén",
+    "category": "indirect",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "MOD Supervisor",
+    "category": "direct",
+    "integratedSalary": 21868.7305,
+    "quantity": 2
+   },
+   {
+    "name": "MOID Técnico Calidad",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "MOID Técnico Producto",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "MOID Técnico Logística",
+    "category": "indirect",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "IM Ingeniero Procesos",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "IM Ingeniero de Calidad",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Ingeniero de Producto",
+    "category": "engineering",
+    "integratedSalary": 24055.60355,
+    "quantity": 1
+   },
+   {
+    "name": "Ingeniero de Mtto",
+    "category": "engineering",
+    "integratedSalary": 30616.2227,
+    "quantity": 1
+   },
+   {
+    "name": "Gerente de Operaciones",
+    "category": "engineering",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "Recursos humanos",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Finanzas y Contabilidad",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 2
+   },
+   {
+    "name": "Compras",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 3
+   },
+   {
+    "name": "IT",
+    "category": "administrative",
+    "integratedSalary": 30616.2227,
+    "quantity": 2
+   },
+   {
+    "name": "Mercadotecnia",
+    "category": "administrative",
+    "integratedSalary": 26242.4766,
+    "quantity": 1
+   },
+   {
+    "name": "Logistica",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Secretaria Ejecutiva",
+    "category": "administrative",
+    "integratedSalary": 36447.8841666667,
+    "quantity": 1
+   },
+   {
+    "name": "Gerente Administrativo",
+    "category": "administrative",
+    "integratedSalary": 51027.0378333333,
+    "quantity": 1
+   },
+   {
+    "name": "Gerente General",
+    "category": "administrative",
+    "integratedSalary": 72895.7683333333,
+    "quantity": 1
+   },
+   {
+    "name": "Limpieza y Mtto",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 5
+   },
+   {
+    "name": "Seguridad",
+    "category": "administrative",
+    "integratedSalary": 14579.1536666667,
+    "quantity": 3
+   },
+   {
+    "name": "Secretaria",
+    "category": "administrative",
+    "integratedSalary": 21868.7305,
+    "quantity": 1
+   },
+   {
+    "name": "Becario de Proyectos",
+    "category": null,
+    "integratedSalary": 11663.3229333333,
+    "quantity": 2
+   }
+  ],
+  "payroll": {
+   "monthlyByCategory": {
+    "direct": 428627.1178,
+    "indirect": 145062.5789833334,
+    "engineering": 166931.3094833333,
+    "administrative": 648772.338166667
+   },
+   "inflationIndex": [
+    1.0,
+    1.036,
+    1.07226,
+    1.1097891,
+    1.1486317185,
+    1.1888338286474998,
+    1.2304430126501622,
+    1.2735085180929178,
+    1.3180813162261698,
+    1.3642141622940855,
+    1.4119616579743783
+   ],
+   "annualByCategory": {
+    "direct": [
+     5143525.4136,
+     5328692.3284896,
+     5515196.559986736,
+     5708228.4395862715,
+     5908016.434971791,
+     6114797.010195802,
+     6328814.905552655,
+     6550323.427246997,
+     6779584.747200642,
+     7016870.213352663,
+     7262460.670820005
+    ],
+    "indirect": [
+     1740750.9478000007,
+     1803417.9819208006,
+     1866537.6112880288,
+     1931866.4276831097,
+     1999481.7526520183,
+     2069463.6139948387,
+     2141894.8404846583,
+     2216861.159901621,
+     2294451.3004981773,
+     2374757.0960156135,
+     2457873.5943761594
+    ],
+    "engineering": [
+     2003175.7137999996,
+     2075290.0394967997,
+     2147925.1908791875,
+     2223102.5725599593,
+     2300911.1625995575,
+     2381443.0532905417,
+     2464793.5601557107,
+     2551061.3347611604,
+     2640348.4814778008,
+     2732760.678329523,
+     2828407.3020710563
+    ],
+    "administrative": [
+     7785268.058000004,
+     8065537.708088004,
+     8347831.527871084,
+     8640005.631346572,
+     8942405.828443702,
+     9255390.03243923,
+     9579328.683574602,
+     9914605.187499713,
+     10261616.369062202,
+     10620772.941979377,
+     10992499.994948654
+    ]
+   }
+  },
+  "capexByBlock": {
+   "equipo de transporte": [
+    1940000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "maquinaria y equipo": [
+    10800000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "edificios": [
+    13500000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "equipo de computo": [
+    930000.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,1993 @@
+{
+ "project": {
+  "metadata": {
+   "name": "F1 Pandemia Furiosa",
+   "source": "novus-excel",
+   "fileName": "case2_projection_en.xlsx"
+  },
+  "timeline": {
+   "years": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036
+   ],
+   "startYear": 2026,
+   "endYear": 2036,
+   "financingPeriods": 60
+  },
+  "premises": {
+   "startingMoney": 2500000,
+   "fxClose": [
+    18.4,
+    18.75,
+    19.1,
+    19.45,
+    19.8,
+    20.15,
+    20.5,
+    20.85,
+    21.2,
+    21.55,
+    21.9
+   ],
+   "nationalLeadingRate": [
+    0.07,
+    0.0675,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.065
+   ],
+   "cpp": [
+    0.056,
+    0.054,
+    0.052,
+    0.052,
+    0.052,
+    0.052,
+    0.052,
+    0.052,
+    0.052,
+    0.052,
+    0.052
+   ],
+   "cetes": [
+    0.068,
+    0.066,
+    0.064,
+    0.064,
+    0.064,
+    0.064,
+    0.064,
+    0.064,
+    0.064,
+    0.064,
+    0.064
+   ],
+   "libor": [
+    0.043,
+    0.04,
+    0.038,
+    0.038,
+    0.038,
+    0.038,
+    0.038,
+    0.038,
+    0.038,
+    0.038,
+    0.038
+   ],
+   "nationalInflation": [
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04
+   ],
+   "isr": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "impac": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ptu": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "foreignInflation": [
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025,
+    0.025
+   ],
+   "inventoryPct": [
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15
+   ],
+   "suppliersPct": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "shortTermLiabilityPct": [
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03
+   ],
+   "directProductCostPct": [
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05
+   ],
+   "indirectProductCostPct": [
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05
+   ],
+   "salesExpensePct": [
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02,
+    0.02
+   ],
+   "adminPct": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "depreciationBuildings": [
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05
+   ],
+   "depreciationMachinery": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "depreciationTransport": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "depreciationCompute": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "depreciationByCategory": {},
+   "demandGrowth": 0.08
+  },
+  "demand": {
+   "monthShares": [
+    0.08,
+    0.06,
+    0.05,
+    0.05,
+    0.06,
+    0.07,
+    0.07,
+    0.08,
+    0.11,
+    0.06,
+    0.13,
+    0.18
+   ],
+   "yearZeroOrders": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    540,
+    1170,
+    1620
+   ],
+   "history": [
+    {
+     "year": 2024,
+     "total": 8100
+    },
+    {
+     "year": 2025,
+     "total": 8550
+    }
+   ],
+   "yearlyTotals": [
+    {
+     "year": 2026,
+     "total": 3330
+    }
+   ],
+   "yearZeroYear": 2026,
+   "yearZeroTotal": 3330
+  },
+  "capacity": {
+   "line": {
+    "qualityYield": [
+     0.9,
+     0.92,
+     0.94,
+     0.95,
+     0.96,
+     0.96,
+     0.97,
+     0.97,
+     0.97,
+     0.97,
+     0.97
+    ],
+    "secondsPerUnit": [
+     900,
+     900,
+     900,
+     900,
+     900,
+     900,
+     900,
+     900,
+     900,
+     900,
+     900
+    ],
+    "hoursShift": [
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5,
+     7.5
+    ],
+    "shifts": [
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "productionLines": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "weekWorkingDays": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "monthsWorkingWeeks": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "yearWorkingMonths": [
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ]
+   },
+   "machines": [
+    {
+     "code": "M-001",
+     "description": "Line 1 - Frame CNC cutting",
+     "processSeconds": 1500,
+     "operators": 2,
+     "cycleTime": 750,
+     "acquisitionByYear": [
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000
+     ]
+    },
+    {
+     "code": "M-002",
+     "description": "Line 1 - PCB pick-and-place & reflow",
+     "processSeconds": 600,
+     "operators": 1,
+     "cycleTime": 600,
+     "acquisitionByYear": [
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000
+     ]
+    },
+    {
+     "code": "M-003",
+     "description": "Line 1 - Soldering & wiring station",
+     "processSeconds": 1500,
+     "operators": 2,
+     "cycleTime": 750,
+     "acquisitionByYear": [
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000
+     ]
+    },
+    {
+     "code": "M-004",
+     "description": "Line 1 - Motor & propulsion assembly",
+     "processSeconds": 1200,
+     "operators": 2,
+     "cycleTime": 600,
+     "acquisitionByYear": [
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000
+     ]
+    },
+    {
+     "code": "M-005",
+     "description": "Line 1 - Final airframe assembly",
+     "processSeconds": 1600,
+     "operators": 2,
+     "cycleTime": 800,
+     "acquisitionByYear": [
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000
+     ]
+    },
+    {
+     "code": "M-006",
+     "description": "Line 1 - Firmware flashing & calibration",
+     "processSeconds": 700,
+     "operators": 1,
+     "cycleTime": 700,
+     "acquisitionByYear": [
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000
+     ]
+    },
+    {
+     "code": "M-007",
+     "description": "Line 1 - Flight test chamber",
+     "processSeconds": 850,
+     "operators": 1,
+     "cycleTime": 850,
+     "acquisitionByYear": [
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000
+     ]
+    },
+    {
+     "code": "M-008",
+     "description": "Line 1 - Quality inspection & packing",
+     "processSeconds": 800,
+     "operators": 1,
+     "cycleTime": 800,
+     "acquisitionByYear": [
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000
+     ]
+    },
+    {
+     "code": "M-009",
+     "description": "Line 2 - Frame CNC cutting",
+     "processSeconds": 1500,
+     "operators": 2,
+     "cycleTime": 750,
+     "acquisitionByYear": [
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000,
+      1250000
+     ]
+    },
+    {
+     "code": "M-010",
+     "description": "Line 2 - PCB pick-and-place & reflow",
+     "processSeconds": 600,
+     "operators": 1,
+     "cycleTime": 600,
+     "acquisitionByYear": [
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000,
+      2300000
+     ]
+    },
+    {
+     "code": "M-011",
+     "description": "Line 2 - Soldering & wiring station",
+     "processSeconds": 1500,
+     "operators": 2,
+     "cycleTime": 750,
+     "acquisitionByYear": [
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000,
+      180000
+     ]
+    },
+    {
+     "code": "M-012",
+     "description": "Line 2 - Motor & propulsion assembly",
+     "processSeconds": 1200,
+     "operators": 2,
+     "cycleTime": 600,
+     "acquisitionByYear": [
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000
+     ]
+    },
+    {
+     "code": "M-013",
+     "description": "Line 2 - Final airframe assembly",
+     "processSeconds": 1600,
+     "operators": 2,
+     "cycleTime": 800,
+     "acquisitionByYear": [
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000
+     ]
+    },
+    {
+     "code": "M-014",
+     "description": "Line 2 - Firmware flashing & calibration",
+     "processSeconds": 700,
+     "operators": 1,
+     "cycleTime": 700,
+     "acquisitionByYear": [
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000,
+      160000
+     ]
+    },
+    {
+     "code": "M-015",
+     "description": "Line 2 - Flight test chamber",
+     "processSeconds": 850,
+     "operators": 1,
+     "cycleTime": 850,
+     "acquisitionByYear": [
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000,
+      900000
+     ]
+    },
+    {
+     "code": "M-016",
+     "description": "Line 2 - Quality inspection & packing",
+     "processSeconds": 800,
+     "operators": 1,
+     "cycleTime": 800,
+     "acquisitionByYear": [
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000,
+      140000
+     ]
+    }
+   ],
+   "excelAnnualCapacity": [
+    28800,
+    28800,
+    28800,
+    43200,
+    43200,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800
+   ]
+  },
+  "bom": {
+   "productName": "F1 Pandemia Furiosa",
+   "salePrice": 40900.42,
+   "parts": [
+    {
+     "id": "FR001",
+     "description": "Carbon-fiber frame base",
+     "quantity": 1,
+     "cost": 1450
+    },
+    {
+     "id": "FR003",
+     "description": "Carbon-fiber arms",
+     "quantity": 4,
+     "cost": 220
+    },
+    {
+     "id": "FR004",
+     "description": "Frame top plate",
+     "quantity": 1,
+     "cost": 480
+    },
+    {
+     "id": "FR005",
+     "description": "Frame bottom plate",
+     "quantity": 1,
+     "cost": 480
+    },
+    {
+     "id": "FR006",
+     "description": "Battery mounting plate",
+     "quantity": 1,
+     "cost": 260
+    },
+    {
+     "id": "PR001",
+     "description": "Brushless motor 2810",
+     "quantity": 4,
+     "cost": 690
+    },
+    {
+     "id": "PR002",
+     "description": "Carbon propeller set",
+     "quantity": 4,
+     "cost": 110
+    },
+    {
+     "id": "CE001",
+     "description": "Electronic speed controller (ESC) 4-in-1",
+     "quantity": 1,
+     "cost": 1850
+    },
+    {
+     "id": "CE002",
+     "description": "Power distribution board",
+     "quantity": 1,
+     "cost": 420
+    },
+    {
+     "id": "SE001",
+     "description": "Flight controller with IMU",
+     "quantity": 1,
+     "cost": 2900
+    },
+    {
+     "id": "SE002",
+     "description": "GNSS module with compass",
+     "quantity": 1,
+     "cost": 1150
+    },
+    {
+     "id": "SE003",
+     "description": "Encrypted telemetry radio link",
+     "quantity": 1,
+     "cost": 3600
+    },
+    {
+     "id": "SE004",
+     "description": "Stabilized EO/IR camera gimbal",
+     "quantity": 1,
+     "cost": 9800
+    },
+    {
+     "id": "SE005",
+     "description": "FPV camera and video transmitter",
+     "quantity": 1,
+     "cost": 1350
+    },
+    {
+     "id": "BT001",
+     "description": "Li-ion battery pack 6S 10Ah",
+     "quantity": 2,
+     "cost": 2400
+    },
+    {
+     "id": "AC001",
+     "description": "Landing gear set",
+     "quantity": 4,
+     "cost": 95
+    },
+    {
+     "id": "AC002",
+     "description": "Motor vibration dampers",
+     "quantity": 4,
+     "cost": 18
+    },
+    {
+     "id": "AC003",
+     "description": "Front and rear bumpers",
+     "quantity": 2,
+     "cost": 60
+    },
+    {
+     "id": "AC004",
+     "description": "Antenna mounts",
+     "quantity": 2,
+     "cost": 45
+    },
+    {
+     "id": "AC005",
+     "description": "Wiring harness, connectors and fasteners",
+     "quantity": 1,
+     "cost": 520
+    }
+   ]
+  },
+  "assets": {
+   "transport": [
+    {
+     "name": "Delivery van 1",
+     "acquisitionByYear": [
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000
+     ]
+    },
+    {
+     "name": "Delivery van 2",
+     "acquisitionByYear": [
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000,
+      690000
+     ]
+    },
+    {
+     "name": "Pickup truck",
+     "acquisitionByYear": [
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000,
+      560000
+     ]
+    },
+    {
+     "name": "Delivery van 3",
+     "acquisitionByYear": [
+      0,
+      0,
+      0,
+      750000,
+      750000,
+      750000,
+      750000,
+      750000,
+      750000,
+      750000,
+      750000
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "name": "Manufacturing plant",
+     "acquisitionByYear": [
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000,
+      9800000
+     ]
+    },
+    {
+     "name": "Raw-material warehouse",
+     "acquisitionByYear": [
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000,
+      2400000
+     ]
+    },
+    {
+     "name": "Administrative offices",
+     "acquisitionByYear": [
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000,
+      1300000
+     ]
+    }
+   ],
+   "compute": [
+    {
+     "name": "Engineering workstations",
+     "acquisitionByYear": [
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000,
+      210000
+     ]
+    },
+    {
+     "name": "Production floor terminals",
+     "acquisitionByYear": [
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000,
+      120000
+     ]
+    },
+    {
+     "name": "Office laptops",
+     "acquisitionByYear": [
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000,
+      260000
+     ]
+    },
+    {
+     "name": "Servers and network",
+     "acquisitionByYear": [
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000,
+      340000
+     ]
+    }
+   ],
+   "byCategory": {
+    "TRANSPORTATION EQUIPMENT.": [
+     {
+      "name": "Delivery van 1",
+      "acquisitionByYear": [
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000
+      ]
+     },
+     {
+      "name": "Delivery van 2",
+      "acquisitionByYear": [
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000,
+       690000
+      ]
+     },
+     {
+      "name": "Pickup truck",
+      "acquisitionByYear": [
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000,
+       560000
+      ]
+     },
+     {
+      "name": "Delivery van 3",
+      "acquisitionByYear": [
+       0,
+       0,
+       0,
+       750000,
+       750000,
+       750000,
+       750000,
+       750000,
+       750000,
+       750000,
+       750000
+      ]
+     }
+    ],
+    "BUILDINGS.": [
+     {
+      "name": "Manufacturing plant",
+      "acquisitionByYear": [
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000,
+       9800000
+      ]
+     },
+     {
+      "name": "Raw-material warehouse",
+      "acquisitionByYear": [
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000,
+       2400000
+      ]
+     },
+     {
+      "name": "Administrative offices",
+      "acquisitionByYear": [
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000,
+       1300000
+      ]
+     }
+    ],
+    "COMPUTER EQUIPMENT.": [
+     {
+      "name": "Engineering workstations",
+      "acquisitionByYear": [
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000,
+       210000
+      ]
+     },
+     {
+      "name": "Production floor terminals",
+      "acquisitionByYear": [
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000,
+       120000
+      ]
+     },
+     {
+      "name": "Office laptops",
+      "acquisitionByYear": [
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000,
+       260000
+      ]
+     },
+     {
+      "name": "Servers and network",
+      "acquisitionByYear": [
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000,
+       340000
+      ]
+     }
+    ]
+   }
+  },
+  "employees": [
+   {
+    "name": "DL Operator",
+    "type": "operations",
+    "percepcion": 12000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 22
+   },
+   {
+    "name": "IL Materials",
+    "type": "operations",
+    "percepcion": 10000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.11,
+    "cantidad": 2
+   },
+   {
+    "name": "IL Test Technician",
+    "type": "operations",
+    "percepcion": 15000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.18,
+    "cantidad": 1
+   },
+   {
+    "name": "IL Warehouse",
+    "type": "operations",
+    "percepcion": 15000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.18,
+    "cantidad": 1
+   },
+   {
+    "name": "DL Supervisor",
+    "type": "operations",
+    "percepcion": 15000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.18,
+    "cantidad": 2
+   },
+   {
+    "name": "IL Quality Technician",
+    "type": "operations",
+    "percepcion": 16500,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "IL Product Technician",
+    "type": "operations",
+    "percepcion": 16500,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "IL Logistics Technician",
+    "type": "operations",
+    "percepcion": 16500,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "ME Process Engineer",
+    "type": "operations",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "ME Quality Engineer",
+    "type": "operations",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "Product Engineer",
+    "type": "operations",
+    "percepcion": 16500,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "Maintenance Engineer",
+    "type": "operations",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.21,
+    "cantidad": 1
+   },
+   {
+    "name": "Operations Manager",
+    "type": "operations",
+    "percepcion": 35000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.24,
+    "cantidad": 1
+   },
+   {
+    "name": "Human Resources",
+    "type": "administration",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 2
+   },
+   {
+    "name": "Finance and Accounting",
+    "type": "administration",
+    "percepcion": 25000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 2
+   },
+   {
+    "name": "Purchasing",
+    "type": "administration",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 3
+   },
+   {
+    "name": "IT",
+    "type": "administration",
+    "percepcion": 21000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 2
+   },
+   {
+    "name": "Marketing",
+    "type": "administration",
+    "percepcion": 18000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   },
+   {
+    "name": "Logistics",
+    "type": "administration",
+    "percepcion": 25000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   },
+   {
+    "name": "Executive Assistant",
+    "type": "administration",
+    "percepcion": 25000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   },
+   {
+    "name": "Administrative Manager",
+    "type": "administration",
+    "percepcion": 35000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   },
+   {
+    "name": "General Manager",
+    "type": "administration",
+    "percepcion": 50000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   },
+   {
+    "name": "Cleaning and Maintenance",
+    "type": "administration",
+    "percepcion": 10000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 5
+   },
+   {
+    "name": "Security",
+    "type": "administration",
+    "percepcion": 10000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 3
+   },
+   {
+    "name": "Secretary",
+    "type": "administration",
+    "percepcion": 15000,
+    "imss": 0.2,
+    "infonavit": 0.05,
+    "valesDespensa": 0.1,
+    "primaVacacional": 0.0083,
+    "aguinaldo": 0.288461,
+    "fondoAhorro": 0.07,
+    "comedor": 0.02,
+    "isr": 0.16,
+    "cantidad": 1
+   }
+  ],
+  "services": [
+   {
+    "category": "Utilities",
+    "subcategory": "Electricity",
+    "description": "Power consumption for offices, equipment, air conditioning and lighting.",
+    "monthlyAmount": 95000,
+    "notes": "Strongly depends on the size of the space, equipment use (servers, machinery) and the CFE rate (e.g., PDBT, GDMTO). Companies with their own substation may have different rates."
+   },
+   {
+    "category": "Utilities",
+    "subcategory": "Water",
+    "description": "Water consumption for restrooms, kitchen and cleaning.",
+    "monthlyAmount": 8000,
+    "notes": "Rates vary by municipality and type of use (commercial/industrial). Consumption volume is key."
+   },
+   {
+    "category": "Utilities",
+    "subcategory": "Landline Telephone",
+    "description": "Phone lines for internal and external communication.",
+    "monthlyAmount": 5000,
+    "notes": "Multi-line packages with unlimited calls are usually cheaper per line."
+   },
+   {
+    "category": "Utilities",
+    "subcategory": "Internet",
+    "description": "Company-wide broadband connection (fiber optic recommended).",
+    "monthlyAmount": 8000,
+    "notes": "Will vary by speed (Mbps), provider and whether extra services are included (e.g., VPN, static IP). 50-100 employees require a fast, stable service."
+   },
+   {
+    "category": "Other Services",
+    "subcategory": "Cleaning",
+    "description": "Cleaning staff or outsourced cleaning company.",
+    "monthlyAmount": 30000,
+    "notes": "Can be in-house staff or an external service billed by the hour/day. Depends on facility size and frequency."
+   },
+   {
+    "category": "Other Services",
+    "subcategory": "Security",
+    "description": "Alarm systems, cameras and/or security staff.",
+    "monthlyAmount": 25000,
+    "notes": "Varies by desired security level and whether it is a monitoring service or on-site staff."
+   },
+   {
+    "category": "Other Services",
+    "subcategory": "Maintenance",
+    "description": "Facility maintenance (air conditioning, plumbing, electrical, etc.).",
+    "monthlyAmount": 15000,
+    "notes": "Can be preventive or corrective. Some months will be higher than others."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Office/Space Rent",
+    "description": "Rent for the sales and liaison office in Mexico City (the plant is owned).",
+    "monthlyAmount": 35000,
+    "notes": "Highly dependent on location (area, city), size of the space and amenities."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Office Supplies",
+    "description": "Stationery, toner, pens, desk supplies, etc.",
+    "monthlyAmount": 8000,
+    "notes": "Varies with usage volume and whether processes are digitized."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Software and Licenses",
+    "description": "Accounting software, CRM, ERP, office suite, specialized software.",
+    "monthlyAmount": 15000,
+    "notes": "Many software products are paid per license or per user. An ERP for 50-100 employees can be a significant investment."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Accounting/Tax Services",
+    "description": "External accounting firm for tax and accounting management.",
+    "monthlyAmount": 20000,
+    "notes": "Depends on the complexity of the operation and transaction volume."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Legal Advisory",
+    "description": "Legal consulting for contracts, labor matters and compliance.",
+    "monthlyAmount": 15000,
+    "notes": "Can be a recurring retainer or per-project fee. Varies according to need."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Insurance",
+    "description": "General liability, office and equipment insurance.",
+    "monthlyAmount": 5000,
+    "notes": "Annual payments prorated monthly."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Training and Development",
+    "description": "Courses, workshops and seminars for administrative staff.",
+    "monthlyAmount": 10000,
+    "notes": "Investment in team growth and skills. May vary."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Travel and Entertainment Expenses",
+    "description": "Per diem, business meals, transportation to meetings.",
+    "monthlyAmount": 10000,
+    "notes": "Depends on the nature of the business and travel frequency."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Advertising and Marketing (Internal)",
+    "description": "Internal communication materials, employee events.",
+    "monthlyAmount": 5000,
+    "notes": "If there is an in-house marketing department, its expenses would be recorded here."
+   },
+   {
+    "category": "Administrative Expenses",
+    "subcategory": "Other (Kitchen Supplies, Coffee, etc.)",
+    "description": "Coffee, bottled water, snacks for employees and visitors.",
+    "monthlyAmount": 4000,
+    "notes": "Small touches that contribute to the work environment."
+   }
+  ],
+  "derivedBase": {
+   "unitsPerHour": 4,
+   "annualCapacity": 28800,
+   "annualCapacityByYear": [
+    28800,
+    28800,
+    28800,
+    43200,
+    43200,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800,
+    64800
+   ],
+   "operatorCount": 24,
+   "supervisorCount": 16,
+   "bomMaterialCost": 33802,
+   "monthShareSum": 1,
+   "yearZeroOrdersSum": 3330,
+   "employees": [
+    {
+     "name": "DL Operator",
+     "category": "direct",
+     "quantity": 22,
+     "benefitsTotal": 5494.98,
+     "salarioIntegrado": 17494.98
+    },
+    {
+     "name": "IL Materials",
+     "category": "indirect",
+     "quantity": 2,
+     "benefitsTotal": 4579.15,
+     "salarioIntegrado": 14579.15
+    },
+    {
+     "name": "IL Test Technician",
+     "category": "indirect",
+     "quantity": 1,
+     "benefitsTotal": 6868.73,
+     "salarioIntegrado": 21868.73
+    },
+    {
+     "name": "IL Warehouse",
+     "category": "indirect",
+     "quantity": 1,
+     "benefitsTotal": 6868.73,
+     "salarioIntegrado": 21868.73
+    },
+    {
+     "name": "DL Supervisor",
+     "category": "direct",
+     "quantity": 2,
+     "benefitsTotal": 6868.73,
+     "salarioIntegrado": 21868.73
+    },
+    {
+     "name": "IL Quality Technician",
+     "category": "indirect",
+     "quantity": 1,
+     "benefitsTotal": 7555.6,
+     "salarioIntegrado": 24055.6
+    },
+    {
+     "name": "IL Product Technician",
+     "category": "indirect",
+     "quantity": 1,
+     "benefitsTotal": 7555.6,
+     "salarioIntegrado": 24055.6
+    },
+    {
+     "name": "IL Logistics Technician",
+     "category": "indirect",
+     "quantity": 1,
+     "benefitsTotal": 7555.6,
+     "salarioIntegrado": 24055.6
+    },
+    {
+     "name": "ME Process Engineer",
+     "category": "engineering",
+     "quantity": 1,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "ME Quality Engineer",
+     "category": "engineering",
+     "quantity": 1,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "Product Engineer",
+     "category": "engineering",
+     "quantity": 1,
+     "benefitsTotal": 7555.6,
+     "salarioIntegrado": 24055.6
+    },
+    {
+     "name": "Maintenance Engineer",
+     "category": "engineering",
+     "quantity": 1,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "Operations Manager",
+     "category": "engineering",
+     "quantity": 1,
+     "benefitsTotal": 16027.04,
+     "salarioIntegrado": 51027.04
+    },
+    {
+     "name": "Human Resources",
+     "category": "administrative",
+     "quantity": 2,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "Finance and Accounting",
+     "category": "administrative",
+     "quantity": 2,
+     "benefitsTotal": 11447.88,
+     "salarioIntegrado": 36447.88
+    },
+    {
+     "name": "Purchasing",
+     "category": "administrative",
+     "quantity": 3,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "IT",
+     "category": "administrative",
+     "quantity": 2,
+     "benefitsTotal": 9616.22,
+     "salarioIntegrado": 30616.22
+    },
+    {
+     "name": "Marketing",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 8242.48,
+     "salarioIntegrado": 26242.48
+    },
+    {
+     "name": "Logistics",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 11447.88,
+     "salarioIntegrado": 36447.88
+    },
+    {
+     "name": "Executive Assistant",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 11447.88,
+     "salarioIntegrado": 36447.88
+    },
+    {
+     "name": "Administrative Manager",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 16027.04,
+     "salarioIntegrado": 51027.04
+    },
+    {
+     "name": "General Manager",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 22895.77,
+     "salarioIntegrado": 72895.77
+    },
+    {
+     "name": "Cleaning and Maintenance",
+     "category": "administrative",
+     "quantity": 5,
+     "benefitsTotal": 4579.15,
+     "salarioIntegrado": 14579.15
+    },
+    {
+     "name": "Security",
+     "category": "administrative",
+     "quantity": 3,
+     "benefitsTotal": 4579.15,
+     "salarioIntegrado": 14579.15
+    },
+    {
+     "name": "Secretary",
+     "category": "administrative",
+     "quantity": 1,
+     "benefitsTotal": 6868.73,
+     "salarioIntegrado": 21868.73
+    }
+   ]
+  }
+ },
+ "validation": {
+  "valid": true,
+  "errors": [],
+  "warnings": [
+   "COs: no total after 2026 - 2027-2036 are projected with \"Demanda Anual\""
+  ],
+  "coherence": []
+ },
+ "yearZero": {
+  "selected": 2026,
+  "suggested": 2026,
+  "candidates": [
+   {
+    "sheet": "Premisas",
+    "firstYear": 2026
+   },
+   {
+    "sheet": "COs (Año Cero)",
+    "firstYear": 2026
+   },
+   {
+    "sheet": "Capacidad (line)",
+    "firstYear": 2026
+   },
+   {
+    "sheet": "Inversion",
+    "firstYear": 2026
+   }
+  ],
+  "projectionYears": 10
+ }
+}

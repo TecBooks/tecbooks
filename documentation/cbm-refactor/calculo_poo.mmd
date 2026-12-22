@@ -1,0 +1,132 @@
+classDiagram
+  direction TB
+
+  class WorkbookReader {
+    <<interface>>
+    +canRead(workbook) bool
+    +read(workbook) Project
+  }
+  class NovusReader {
+    +canRead(workbook) bool
+    +read(workbook) Project
+  }
+  class StandardReader {
+    +canRead(workbook) bool
+    +read(workbook) Project
+    -readIndustry(family, sheet) IndustryParams
+  }
+  note for StandardReader "Lee las 6 familias Standard 1.0, Energía incluida.\nSolo cambia la hoja Industry según business_family."
+  note for NovusReader "Formato oficial anterior (Premisas, COs, Empleados_2...)"
+  class ReaderRegistry {
+    +WorkbookReader[] readers
+    +parse(workbook) Project
+  }
+
+  class Project
+  class IndustryParams {
+    <<abstract>>
+  }
+
+  class FeasibilityModel {
+    <<abstract>>
+    #Project p
+    #Payroll payroll
+    #DepreciationSchedule depreciation
+    #Loan[] loans
+    +revenue(year) number
+    +costOfSales(year) number
+    +operatingExpenses(year) number
+    +taxes(year) number
+    +workingCapital(year) number
+    +incomeStatement() Statement
+    +cashFlow() Statement
+    +balanceSheet() Statement
+    +evaluation() Evaluation
+    +forProject(p)$ FeasibilityModel
+  }
+
+  class ManufacturingModel {
+    +revenue(year) number
+    +costOfSales(year) number
+    -materials(year) number
+    -inventories(year) number
+  }
+  class TransformativeModel {
+    -overheadAllocation(year) number
+    -routingCapacity(year) number
+  }
+  class AgribusinessModel {
+    +revenue(year) number
+    +taxes(year) number
+    -matureHectares(year) number
+    -farmInputs(year) number
+    -bearerPlants(year) number
+  }
+  class RealEstateModel {
+    +revenue(year) number
+    +costOfSales(year) number
+    -realEstateInventory(year) number
+    -noi(year) number
+    -residualValue() number
+  }
+  class EducationModel {
+    +revenue(year) number
+    +costOfSales(year) number
+    -enrollment(year) number
+    -scholarships(year) number
+  }
+  class EnergyModel {
+    +revenue(year) number
+    +costOfSales(year) number
+    -generationMWh(year) number
+    -ppaRevenue(year) number
+    -spotRevenue(year) number
+  }
+
+  class Payroll {
+    +annual(year, laborClass) number
+    +total(year) number
+  }
+  class DepreciationSchedule {
+    +accounting(year) number
+    +tax(year) number
+    +bookValue(year) number
+  }
+  class Amortization {
+    +drawdown(year) number
+    +principal(year) number
+    +interest(year) number
+    +balance(year) number
+  }
+  class Evaluation {
+    +trema(year) number
+    +irrTemplate() number
+    +npvTemplate() number
+    +irrProject() number
+    +npvProject() number
+    +payback() number
+  }
+  class Statement {
+    +Map~String,YearSeries~ rows
+    +row(key) YearSeries
+  }
+
+  WorkbookReader <|.. NovusReader
+  WorkbookReader <|.. StandardReader
+  ReaderRegistry o-- WorkbookReader
+  WorkbookReader ..> Project : crea
+  Project *-- IndustryParams
+
+  FeasibilityModel <|-- ManufacturingModel
+  ManufacturingModel <|-- TransformativeModel
+  FeasibilityModel <|-- AgribusinessModel
+  FeasibilityModel <|-- RealEstateModel
+  FeasibilityModel <|-- EducationModel
+  FeasibilityModel <|-- EnergyModel
+
+  FeasibilityModel --> Project : usa
+  FeasibilityModel *-- Payroll
+  FeasibilityModel *-- DepreciationSchedule
+  FeasibilityModel *-- Amortization
+  FeasibilityModel ..> Statement : produce
+  FeasibilityModel ..> Evaluation : produce

@@ -31,6 +31,16 @@ Projects uploaded before the year-zero picker were parsed with year zero fixed a
 
 When `develop-gamming` merges: `game_project.project_id` references `feasibility_projects(id)` (migration 0017 there). `deleteProject` must then delete (or block on) `game_project` rows for that project before deleting it, or the D1 foreign key will fail.
 
+## Calculation quirks kept on purpose by the OOP refactor
+
+The refactor (`src/sims/project-feasibility/domain/`) moved the math without changing a single number (`model/cbmPipeline.snapshot.test.js`). These were kept as they are because fixing them changes results - each is a business decision, then its own commit with the snapshot diff:
+
+- **Payroll inflation** (`Payroll.byYear` → `getInflation`): `(1 + inflation[t])^t`, while price and material compound `(1+i1)…(1+it)`. Equal only with flat inflation (`it.fails` in `cbmGolden.test.js`).
+- **Two loans**: `Amortization.fixedRate` (RF-56: financing amount, year-zero rate - Income Statement, Cash Flow, Balance) vs `Amortization.yearlyRates` (initial investment total, each year's rate - Outflows "Amortization / Interests" via `useOutflows`).
+- **Two services series**: `FeasibilityModel.servicesExpense()` (annual ×12, compounded - Income Statement, loan) vs `monthlyServicesExpense()` (monthly, power inflation - Outflows production costs, Working Capital). Same debt as the `computeAdminExpenses` bullet below.
+- **Two labor classifiers**: `derivedBase.employees[].category` (Cost Table) vs `sumAnnualSalariesByTitle` (Inflows unit costs) - see the leftover bullet below.
+- **Placeholders**: current actives `stocks` = 2,000,000 × currencyRate at year zero; `computeSales` / `salesAtMaterialCost` = CO × material COST (only the unused `computeFlow` reads it).
+
 ## Related leftovers
 
 - `GET /api/expenses?gameId=` still exists (old seed-shaped payload). Outflows UI does **not** use it; it uses the fat CBM. Do not hardcode `gameId = 1`.

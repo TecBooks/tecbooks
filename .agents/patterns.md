@@ -73,6 +73,25 @@ Upload is multipart: `name`, `projects` (JSON, CBM **without** `derivedBase`), `
 - Employee category: name prefix (MOD/DL direct, MOID/IL indirect, IM/ME engineering) first, then type (administracion/administration, operacion/operations). Same rule in `applyDerivedBase.js` and `worker/src/mappers/cbm-to-game.mapper.js` (keep both in sync).
 - Test fixtures: `src/test-fixtures/official-input-template_EN.xlsx` (English template) and `public/official-input-template.xlsx` (Spanish).
 
+## Feasibility domain (calculations as classes)
+
+The CBM stays plain JSON (D1 round-trip, TanStack, Redux, the worker). Every calculation is a class over it, in `src/sims/project-feasibility/domain/`:
+
+| Piece | File | Role |
+|---|---|---|
+| `YearSeries` | `YearSeries.js` | One value per year. `fromIndexed(series, years, start, fallback)` (CBM arrays) ↔ `toMap()` (`{ [year]: value }` the statements use). |
+| `Project` | `Project.js` | Typed read-only view: `Project.fromCbm(json)` / `toCbm()`. `premises` (`Premises`), `positions` (`Position`), `machinery()` (Investment category first, else Capacity machines - the ONLY machinery rule), `assetClassOf(label)` (the ONLY asset-category match list), `operatingInputs(years)`. |
+| Components | `components/` | `Payroll`, `DepreciationSchedule`, `Amortization` (`fixedRate` RF-56 loan, `yearlyRates` Outflows table), `Evaluation` (`irrTemplate` / `npvTemplate` - the teacher's method, never replaced). |
+| Models | `models/` | `FeasibilityModel` (abstract: income statement, cash flow, balance, evaluation - NOT overridden) + one subclass per business family implementing the hooks `production()` and `civilWorksRate`. `ManufacturingModel` = Novus. `TransformativeModel` will **extend `ManufacturingModel`**. Register a family with `FeasibilityModel.register(BusinessFamily.X, Class)`. |
+| Statements | `statements/cashFlowRows.js` | Flujo rows + base value per row (pure). |
+| Readers | `readers/` | `WorkbookReader` (`id`, `canRead(workbook)`, `read(input, options)`), `NovusReader`, `ReaderRegistry` (`readers.parse`, `parseProjectFile` = upload entry). New format = one reader registered there. |
+
+- Calculations: `feasibilityModelFor(cbm)` from `domain/model.js` (NOT `domain/index.js`: the readers import the parser, which imports the calculations through `coherenceChecks` - `model.js` keeps that out of the cycle).
+- One model instance = one calculation; results are memoized on it (`model.memo(key, fn)`). Do not cache models across calls - the CBM can change between them.
+- The old functions (`buildCostOfSales`, `cbmToCostTableInputs`, `computeFinancing`, `computeCashBalanceByYear`, `computeActives`/`computePassives`, `computeFixedAssets*`, `computeInvestment`, `computeProductionCost`, outflow helpers...) are thin wrappers that build a model - React tabs and hooks keep calling them. New code calls the model.
+- Shared formula primitives stay in `src/utils/dashboard/` (the standalone Cost Table uses them too). Do not copy them into the domain.
+- Safety net: `model/cbmGolden.test.js` (independent Python oracle) + `model/cbmPipeline.snapshot.test.js` (27 JSON under `model/__snapshots__/pipeline/`: every public calculation × 3 workbooks). A change to any of them is either a bug or an intentional fix (`-u` + explain in the commit).
+
 ## Editable fixed cells (user override, saved per project)
 
 - `EditableTable` editing is globally off (`ROWS_EDITABLE = false`). To let the user edit ONE fixed row anyway, mark it `editable: true` in that table's `rows` (double-click to edit, dashed underline as hint).

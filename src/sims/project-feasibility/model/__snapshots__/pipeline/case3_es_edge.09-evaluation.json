@@ -1,0 +1,390 @@
+{
+ "irr": 4.79,
+ "byRiskPremium": [
+  {
+   "riskPremium": 0,
+   "trema": 0.108,
+   "npv": 735588769.19,
+   "decision": {
+    "accepted": true,
+    "reason": null
+   }
+  },
+  {
+   "riskPremium": 0.1,
+   "trema": 0.208,
+   "npv": 372891567.9,
+   "decision": {
+    "accepted": true,
+    "reason": null
+   }
+  }
+ ],
+ "kpiAlerts": [
+  {
+   "id": "irr-over-limit",
+   "severity": "error",
+   "title": "TIR (479.5%) is above the 100.0% limit",
+   "reasons": [
+    "The 2025 cash flow is -MX$2,509,411.96 and the 2026 cash flow is MX$8,010,410.51. TIR comes out high when the initial negative flow is small compared to the positive flows that follow.",
+    "The 2025 loan (MX$51,378,720.13) covers 166.0% of that year's investment (MX$30,950,000.00). Since the template counts it as an inflow, year 0 barely reflects the investment.",
+    "The template's Net Cash Flow is cumulative: each year adds the previous year's balance, so a strong sales run carries over into every following year.",
+    "Causes in the input data: COs totals don't follow the 6.0% annual demand growth."
+   ],
+   "source": "Cash flow table (Net Cash Flow) and input sheets"
+  },
+  {
+   "id": "demand-ignores-growth",
+   "severity": "warning",
+   "title": "COs totals don't follow the 6.0% annual demand growth",
+   "reasons": [
+    "With the 6.0% annual demand growth (Premisas), 2030 would be 11,442 units, but COs has 12,600 (+10.1%).",
+    "Years more than 10.0% away from the projection: 2030: 12,600 vs 11,442.",
+    "When COs has a total for a year, the app uses that total and does not apply the growth rate, so the annual demand growth has no effect on those years."
+   ],
+   "source": "COs sheet (Año Cero | Total) and Premisas (Demanda Anual)"
+  }
+ ],
+ "breakEven": [
+  {
+   "desiredProfit": 0,
+   "point": {
+    "fixedCosts": 35458478.31,
+    "variableCostPerUnit": 35223.03,
+    "salePrice": 43942.6,
+    "contributionMargin": 8719.57,
+    "breakEvenUnits": 4066.54,
+    "breakEvenRevenue": 178694414.08,
+    "unitsForProfit": 4066.54,
+    "revenueForProfit": 178694414.08
+   },
+   "series": [
+    {
+     "units": 0,
+     "Cost": 35458478.31,
+     "Sales": 0
+    },
+    {
+     "units": 271,
+     "Cost": 45003920.53,
+     "Sales": 11908444.6
+    },
+    {
+     "units": 542,
+     "Cost": 54549362.76,
+     "Sales": 23816889.2
+    },
+    {
+     "units": 813,
+     "Cost": 64094804.99,
+     "Sales": 35725333.8
+    },
+    {
+     "units": 1084,
+     "Cost": 73640247.21,
+     "Sales": 47633778.4
+    },
+    {
+     "units": 1356,
+     "Cost": 83220912.47,
+     "Sales": 59586165.6
+    },
+    {
+     "units": 1627,
+     "Cost": 92766354.7,
+     "Sales": 71494610.2
+    },
+    {
+     "units": 1898,
+     "Cost": 102311796.93,
+     "Sales": 83403054.8
+    },
+    {
+     "units": 2169,
+     "Cost": 111857239.16,
+     "Sales": 95311499.4
+    },
+    {
+     "units": 2440,
+     "Cost": 121402681.38,
+     "Sales": 107219944
+    },
+    {
+     "units": 2711,
+     "Cost": 130948123.61,
+     "Sales": 119128388.6
+    },
+    {
+     "units": 2982,
+     "Cost": 140493565.84,
+     "Sales": 131036833.2
+    },
+    {
+     "units": 3253,
+     "Cost": 150039008.06,
+     "Sales": 142945277.8
+    },
+    {
+     "units": 3524,
+     "Cost": 159584450.29,
+     "Sales": 154853722.4
+    },
+    {
+     "units": 3795,
+     "Cost": 169129892.52,
+     "Sales": 166762167
+    },
+    {
+     "units": 4067,
+     "Cost": 178710557.78,
+     "Sales": 178714554.2
+    },
+    {
+     "units": 4338,
+     "Cost": 188256000.01,
+     "Sales": 190622998.8
+    },
+    {
+     "units": 4609,
+     "Cost": 197801442.23,
+     "Sales": 202531443.4
+    },
+    {
+     "units": 4880,
+     "Cost": 207346884.46,
+     "Sales": 214439888
+    },
+    {
+     "units": 5151,
+     "Cost": 216892326.69,
+     "Sales": 226348332.6
+    },
+    {
+     "units": 5422,
+     "Cost": 226437768.91,
+     "Sales": 238256777.2
+    },
+    {
+     "units": 5693,
+     "Cost": 235983211.14,
+     "Sales": 250165221.8
+    },
+    {
+     "units": 5964,
+     "Cost": 245528653.37,
+     "Sales": 262073666.4
+    },
+    {
+     "units": 6235,
+     "Cost": 255074095.6,
+     "Sales": 273982111
+    },
+    {
+     "units": 6506,
+     "Cost": 264619537.82,
+     "Sales": 285890555.6
+    },
+    {
+     "units": 6778,
+     "Cost": 274200203.08,
+     "Sales": 297842942.8
+    },
+    {
+     "units": 7049,
+     "Cost": 283745645.31,
+     "Sales": 309751387.4
+    },
+    {
+     "units": 7320,
+     "Cost": 293291087.54,
+     "Sales": 321659832
+    },
+    {
+     "units": 7591,
+     "Cost": 302836529.77,
+     "Sales": 333568276.6
+    },
+    {
+     "units": 7862,
+     "Cost": 312381971.99,
+     "Sales": 345476721.2
+    },
+    {
+     "units": 8133,
+     "Cost": 321927414.22,
+     "Sales": 357385165.8
+    }
+   ]
+  },
+  {
+   "desiredProfit": 1000000,
+   "point": {
+    "fixedCosts": 35458478.31,
+    "variableCostPerUnit": 35223.03,
+    "salePrice": 43942.6,
+    "contributionMargin": 8719.57,
+    "breakEvenUnits": 4066.54,
+    "breakEvenRevenue": 178694414.08,
+    "unitsForProfit": 4181.23,
+    "revenueForProfit": 183733953.92
+   },
+   "series": [
+    {
+     "units": 0,
+     "Cost": 35458478.31,
+     "Sales": 0
+    },
+    {
+     "units": 271,
+     "Cost": 45003920.53,
+     "Sales": 11908444.6
+    },
+    {
+     "units": 542,
+     "Cost": 54549362.76,
+     "Sales": 23816889.2
+    },
+    {
+     "units": 813,
+     "Cost": 64094804.99,
+     "Sales": 35725333.8
+    },
+    {
+     "units": 1084,
+     "Cost": 73640247.21,
+     "Sales": 47633778.4
+    },
+    {
+     "units": 1356,
+     "Cost": 83220912.47,
+     "Sales": 59586165.6
+    },
+    {
+     "units": 1627,
+     "Cost": 92766354.7,
+     "Sales": 71494610.2
+    },
+    {
+     "units": 1898,
+     "Cost": 102311796.93,
+     "Sales": 83403054.8
+    },
+    {
+     "units": 2169,
+     "Cost": 111857239.16,
+     "Sales": 95311499.4
+    },
+    {
+     "units": 2440,
+     "Cost": 121402681.38,
+     "Sales": 107219944
+    },
+    {
+     "units": 2711,
+     "Cost": 130948123.61,
+     "Sales": 119128388.6
+    },
+    {
+     "units": 2982,
+     "Cost": 140493565.84,
+     "Sales": 131036833.2
+    },
+    {
+     "units": 3253,
+     "Cost": 150039008.06,
+     "Sales": 142945277.8
+    },
+    {
+     "units": 3524,
+     "Cost": 159584450.29,
+     "Sales": 154853722.4
+    },
+    {
+     "units": 3795,
+     "Cost": 169129892.52,
+     "Sales": 166762167
+    },
+    {
+     "units": 4067,
+     "Cost": 178710557.78,
+     "Sales": 178714554.2
+    },
+    {
+     "units": 4338,
+     "Cost": 188256000.01,
+     "Sales": 190622998.8
+    },
+    {
+     "units": 4609,
+     "Cost": 197801442.23,
+     "Sales": 202531443.4
+    },
+    {
+     "units": 4880,
+     "Cost": 207346884.46,
+     "Sales": 214439888
+    },
+    {
+     "units": 5151,
+     "Cost": 216892326.69,
+     "Sales": 226348332.6
+    },
+    {
+     "units": 5422,
+     "Cost": 226437768.91,
+     "Sales": 238256777.2
+    },
+    {
+     "units": 5693,
+     "Cost": 235983211.14,
+     "Sales": 250165221.8
+    },
+    {
+     "units": 5964,
+     "Cost": 245528653.37,
+     "Sales": 262073666.4
+    },
+    {
+     "units": 6235,
+     "Cost": 255074095.6,
+     "Sales": 273982111
+    },
+    {
+     "units": 6506,
+     "Cost": 264619537.82,
+     "Sales": 285890555.6
+    },
+    {
+     "units": 6778,
+     "Cost": 274200203.08,
+     "Sales": 297842942.8
+    },
+    {
+     "units": 7049,
+     "Cost": 283745645.31,
+     "Sales": 309751387.4
+    },
+    {
+     "units": 7320,
+     "Cost": 293291087.54,
+     "Sales": 321659832
+    },
+    {
+     "units": 7591,
+     "Cost": 302836529.77,
+     "Sales": 333568276.6
+    },
+    {
+     "units": 7862,
+     "Cost": 312381971.99,
+     "Sales": 345476721.2
+    },
+    {
+     "units": 8133,
+     "Cost": 321927414.22,
+     "Sales": 357385165.8
+    }
+   ]
+  }
+ ]
+}

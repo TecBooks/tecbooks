@@ -6,7 +6,6 @@ import { checkProjectCoherence, formatCoherenceIssue } from '../validation/coher
 import { createProjectClass } from '../model/createProjectClass.js'
 import { applyDerivedBase } from '../model/applyDerivedBase.js'
 import { validateProjectClass } from '../model/validateProjectClass.js'
-import { getFileGateError } from './fileGates.js'
 import { Logger } from '../utils/logger.js'
 import {
   readBOM,
@@ -36,7 +35,13 @@ function toRows(workbook, sheetName) {
   return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: undefined, raw: true })
 }
 
-function readWorkbook(input) {
+/** True when the workbook has every Novus sheet (in any language listed in SHEET_ALIASES). */
+export function hasNovusSheets(workbook) {
+  const sheets = resolveSheets(workbook)
+  return REQUIRED_SHEETS.every((name) => sheets[name])
+}
+
+export function readWorkbook(input) {
   if (input && input.SheetNames && input.Sheets) return input
   if (input instanceof ArrayBuffer) {
     return XLSX.read(input, { type: 'array' })
@@ -131,16 +136,3 @@ export function parseNovusProject(input, { fileName, yearZero, projectionYears }
   }
 }
 
-export async function parseNovusProjectFile(file, { yearZero, projectionYears } = {}) {
-  const gate = getFileGateError(file)
-  if (gate) {
-    logger.warn('rejected file before parsing', { fileName: file?.name, reason: gate })
-    return {
-      project: null,
-      validation: { valid: false, errors: [gate], warnings: [] },
-      yearZero: null,
-    }
-  }
-  const buffer = await file.arrayBuffer()
-  return parseNovusProject(buffer, { fileName: file.name, yearZero, projectionYears })
-}

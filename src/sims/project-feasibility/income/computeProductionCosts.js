@@ -1,31 +1,14 @@
-import {
-  computeRawMaterialCost,
-  computeAdminExpenses,
-  computeWorkforceAnualSalaries,
-} from "@/utils/dashboard/costCalculations";
-import { cbmToCostTableInputs } from "@/sims/project-feasibility/costTable/cbmToCostTableInputs";
+import { feasibilityModelFor } from "../domain/model.js";
 import { Logger } from "../utils/logger.js";
 
 const logger = new Logger("ComputeProductionCosts");
 
+/**
+ * Outflows production costs per year: raw material, payroll per CO and the
+ * monthly services. Thin wrapper over FeasibilityModel.productionCosts().
+ */
 export default function computeProductionCost(project) {
-  const cbm = cbmToCostTableInputs(project);
-
-  const costRawMaterials = computeRawMaterialCost(cbm.production);
-  const workForce = computeWorkforceAnualSalaries(project, cbm);
-  const adminExpenses = computeAdminExpenses(project);
-
-  const total = Object.keys(costRawMaterials).reduce((acc, curr) => {
-    acc[curr] =
-      costRawMaterials[curr] +
-      adminExpenses[curr] +
-      Object.values(workForce[curr]).reduce((acc, val) => acc + val, 0);
-    return acc;
-  }, {});
-
-  const result = { costRawMaterials, workForce, adminExpenses, total };
-  logger.debug("computeProductionCost", result);
-  return result;
+  return feasibilityModelFor(project).productionCosts();
 }
 
 function inflationFactor(premises, yearIndex) {
