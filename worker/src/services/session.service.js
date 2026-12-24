@@ -1,5 +1,4 @@
 import { sign } from 'hono/jwt';
-import { createClerkSignInTicket } from './clerk-auth.service.js';
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -23,12 +22,8 @@ async function createSessionToken(env, user) {
 
 export async function buildAuthSession(env, user) {
   try {
-    const [token, clerkTicket] = await Promise.all([
-      createSessionToken(env, user),
-      createClerkSignInTicket(env, user.clerk_user_id),
-    ]);
-
-    return { token, clerkTicket };
+    const token = await createSessionToken(env, user);
+    return { token };
   } catch (error) {
     if (!error.status) {
       console.error('[session.service] buildAuthSession failed:', error);

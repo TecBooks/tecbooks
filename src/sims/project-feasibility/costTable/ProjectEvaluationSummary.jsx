@@ -20,6 +20,7 @@ import formatCurrency from "@/utils/sims/program/formatCurrency.util";
 import { buildKpiAlerts } from "@/sims/project-feasibility/validation/kpiAlerts.js";
 import KpiAlerts from "./KpiAlerts.jsx";
 import ExportButton from "@/components/global/ExportButton.jsx";
+import StatCard from "@/components/global/StatCard.jsx";
 
 function formatPct(value) {
   return `${(Number(value) * 100).toFixed(2)}%`;
@@ -46,18 +47,7 @@ function PercentField({ label, value, onChange, helperText }) {
   );
 }
 
-function Stat({ label, value, highlight }) {
-  return (
-    <div
-      className={`h-full rounded-xl border p-3 ${
-        highlight ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-slate-50/60"
-      }`}
-    >
-      <p className="text-[15px] text-slate-500">{label}</p>
-      <p className="mt-0.5 text-[19px] font-semibold text-slate-900 tabular-nums">{value}</p>
-    </div>
-  );
-}
+const Stat = StatCard;
 
 /**
  * RF-65 (TREMA) + RF-66 (TIR/VNA) + RF-67 (accept/reject decision, absorbed

@@ -39,3 +39,6 @@ worker/dev.vars
 pnpm-lock.yaml
 pnpm-workspace.yaml
 .\worker\.wrangler\state\v3\d1\miniflare-D1DatabaseObject\*
+
+# Business-family Excel templates shared locally (fixtures live in src/test-fixtures/standard)
+/templates/

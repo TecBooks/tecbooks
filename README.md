@@ -40,7 +40,6 @@ cd ..
 - Root: copy `.env.example` → `.env`. Defaults already point at a locally-running worker (`VITE_WORKER_API_URL=http://localhost:8787`).
 - `worker/`: create `worker/.dev.vars` (already in `.gitignore` — never commit it) with:
   ```
-  CLERK_SECRET_KEY=sk_test_...   # from https://dashboard.clerk.com
   JWT_SECRET=any-random-string-for-local-dev
   ```
 
@@ -82,7 +81,7 @@ pnpm run dev:develop        # http://127.0.0.1:8787, uses tecbooks-db-develop
 pnpm run dev                # http://localhost:5173
 ```
 
-Open `http://localhost:5173` (redirects to `/home`). Signing up should create a row in the local D1 `users` table through the worker + Clerk. If you see a `D1_ERROR` like the ones above, go back to step 4 and migrate the DB matching whichever `pnpm run dev*` command you're using in the API terminal.
+Open `http://localhost:5173` (redirects to `/home`). Signing up should create a row in the local D1 `users` table through the worker. If you see a `D1_ERROR` like the ones above, go back to step 4 and migrate the DB matching whichever `pnpm run dev*` command you're using in the API terminal.
 
 > Large production builds may need more Node heap, e.g.
 > `NODE_OPTIONS=--max-old-space-size=8192 pnpm run build`

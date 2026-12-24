@@ -7,6 +7,11 @@ import { YearSeries } from './YearSeries.js'
  */
 export const BusinessFamily = Object.freeze({
   MANUFACTURING: 'MANUFACTURING',
+  TRANSFORMATIVE: 'TRANSFORMATIVE',
+  AGRIBUSINESS: 'AGRIBUSINESS',
+  REAL_ESTATE: 'REAL_ESTATE',
+  HUMAN_CAPITAL: 'HUMAN_CAPITAL',
+  ENERGY: 'ENERGY',
 })
 
 /** Labor classes as the CBM stores them (`derivedBase.employees[].category`). */
@@ -35,6 +40,8 @@ const ASSET_CLASS_MATCH = [
   { match: 'equipo de transporte', assetClass: AssetClass.TRANSPORT },
   { match: 'transport equipment', assetClass: AssetClass.TRANSPORT },
   { match: 'transportation equipment', assetClass: AssetClass.TRANSPORT },
+  // Standard 1.0 asset class.
+  { match: 'vehicle', assetClass: AssetClass.TRANSPORT },
   { match: 'edificios', assetClass: AssetClass.BUILDINGS },
   { match: 'buildings', assetClass: AssetClass.BUILDINGS },
   { match: 'equipo de computo', assetClass: AssetClass.COMPUTE },
@@ -161,7 +168,7 @@ export class Project {
     return {
       name: cbm.metadata?.name ?? '',
       fileName: cbm.metadata?.fileName ?? '',
-      family: BusinessFamily.MANUFACTURING,
+      family: cbm.metadata?.family ?? BusinessFamily.MANUFACTURING,
       firstProjectionYear: this.startYear,
       horizon: this.#years.length,
       financingPeriods: cbm.timeline?.financingPeriods,

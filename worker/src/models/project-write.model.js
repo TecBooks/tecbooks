@@ -1,3 +1,5 @@
+import { deleteStandardWorkbook } from './standard-workbook.model.js';
+
 const FEASIBILITY_CLASS_NAME = 'Project Feasibility';
 const GENERAL_SCHOOL_SLUG = 'general';
 const D1_BATCH_SIZE = 25;
@@ -520,5 +522,7 @@ export async function deleteGameGraph(database, gameId) {
   await database.prepare('DELETE FROM premises WHERE game_id = ?').bind(gameId).run();
   // Table edits (row_table, migration 0014) reference games(id).
   await database.prepare('DELETE FROM row_table WHERE game_id = ?').bind(gameId).run();
+  // Standard 1.0 workbook tables (migration 0022) reference games(id).
+  await deleteStandardWorkbook(database, gameId);
   await database.prepare('DELETE FROM games WHERE id = ?').bind(gameId).run();
 }

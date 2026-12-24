@@ -53,6 +53,27 @@ export function readWorkbook(input) {
 }
 
 /**
+ * Last step of every reader that fills the CBM fields: derived base values,
+ * then model + coherence validation (validation/coherenceChecks.js:
+ * impossible data → error, incoherent strategy / likely mistake → warning).
+ * `report` = reader errors/warnings so far ({ errors, warnings }).
+ */
+export function finishProject(project, report) {
+  applyDerivedBase(project)
+  const modelValidation = validateProjectClass(project)
+  const coherence = checkProjectCoherence(project)
+  const coherenceOf = (severity) =>
+    coherence.filter((item) => item.severity === severity).map(formatCoherenceIssue)
+  const errors = [...report.errors, ...modelValidation.errors, ...coherenceOf('error')]
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings: [...report.warnings, ...modelValidation.warnings, ...coherenceOf('warning')],
+    coherence,
+  }
+}
+
+/**
  * Parse one Novus project workbook.
  *
  * Year zero: `options.yearZero` (what the user picked at upload) or, when not
@@ -103,21 +124,7 @@ export function parseNovusProject(input, { fileName, yearZero, projectionYears }
   readServicios(rows.Servicios, project)
 
   project.metadata.name = project.bom.productName || ''
-  applyDerivedBase(project)
-
-  const modelValidation = validateProjectClass(project)
-  // Coherence (validation/coherenceChecks.js): impossible data → error,
-  // incoherent strategy / likely mistake → warning.
-  const coherence = checkProjectCoherence(project)
-  const coherenceOf = (severity) =>
-    coherence.filter((item) => item.severity === severity).map(formatCoherenceIssue)
-  const errors = [...report.errors, ...modelValidation.errors, ...coherenceOf('error')]
-  const validation = {
-    valid: errors.length === 0,
-    errors,
-    warnings: [...report.warnings, ...modelValidation.warnings, ...coherenceOf('warning')],
-    coherence,
-  }
+  const validation = finishProject(project, report)
   if (!validation.valid) {
     logger.warn('workbook parsed with validation errors', { fileName, errors: validation.errors })
   } else {

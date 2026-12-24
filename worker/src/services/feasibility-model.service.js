@@ -22,6 +22,8 @@ import {
   listTeamEmployees,
 } from '../models/feasibility-read.model.js';
 import { mapGameRowsToCbm } from '../mappers/game-to-cbm.mapper.js';
+import { fromStandardWorkbookRows, withStandardWorkbook } from '../mappers/standard-workbook.mapper.js';
+import { getStandardWorkbookRows } from '../models/standard-workbook.model.js';
 
 export async function getFeasibilityModel(database, { gameId, userId }) {
   const game = await getOwnedGame(database, gameId, userId);
@@ -48,7 +50,7 @@ export async function getFeasibilityModel(database, { gameId, userId }) {
   const bom = await getBom(database, productionLine?.product_id);
   const bomParts = await listBomParts(database, bom?.id);
 
-  return mapGameRowsToCbm({
+  const cbm = mapGameRowsToCbm({
     game,
     premises: await getPremises(database, gameId),
     premisesYearly: await listPremisesYearly(database, gameId),
@@ -70,4 +72,8 @@ export async function getFeasibilityModel(database, { gameId, userId }) {
     monthShares: await listMonthShares(database, gameId),
     demandYearlyTotals: await listDemandYearlyTotals(database, gameId),
   });
+
+  // Standard 1.0 projects: `standard.sheets` + `metadata.family` (null for Novus).
+  const standardRows = await getStandardWorkbookRows(database, gameId);
+  return withStandardWorkbook(cbm, fromStandardWorkbookRows(standardRows ?? {}));
 }

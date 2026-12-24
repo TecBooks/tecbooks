@@ -40,6 +40,8 @@ import {
   projectDisplayName,
 } from "../model/programExtractors";
 import { usePrograms } from "./ProgramsContext.jsx";
+import StandardDashboard from "../standard/StandardDashboard.jsx";
+import { standardTabsFor } from "../standard/standardTabs.js";
 import {
   costTableEditsSlice,
   operatingExpenseEditsSlice,
@@ -174,6 +176,13 @@ function ProjectDashboard() {
   );
   const [currency, setCurrency] = useState("MXN");
 
+  // Standard 1.0 families (Human Capital, Real Estate, Agribusiness) have their
+  // own tabs, built from their family model (standard/StandardDashboard.jsx);
+  // Manufacturing and Novus projects keep TABS.
+  const { data: baseCbm, isPending: baseCbmPending } = useFeasibilityModel(project?.gameId, "MXN", "MXN");
+  const standardTabs = standardTabsFor(baseCbm);
+  const tabs = standardTabs ?? TABS;
+
   // Shared by Cost Table + Operating Expenses + Financial Result + Taxes +
   // Profit Summary + Balance Sheet (Current/Defered Actives, Passives,
   // Equity) so an edit in one is instantly visible in every other table/
@@ -208,9 +217,9 @@ function ProjectDashboard() {
     const original = tab;
     const sheets = [];
     try {
-      for (let index = 0; index < TABS.length; index += 1) {
-        const id = TABS[index].id;
-        progress(`Reading ${TABS[index].label} (${index + 1} of ${TABS.length})…`);
+      for (let index = 0; index < tabs.length; index += 1) {
+        const id = tabs[index].id;
+        progress(`Reading ${tabs[index].label} (${index + 1} of ${tabs.length})…`);
         setTab(index);
         await waitUntil(() => {
           const el = contentRef.current;
@@ -218,7 +227,7 @@ function ProjectDashboard() {
         });
         // Let charts finish their animation before they are captured.
         await new Promise((resolve) => setTimeout(resolve, 400));
-        sheets.push(...(await collectSheets(contentRef.current, TABS[index].label)));
+        sheets.push(...(await collectSheets(contentRef.current, tabs[index].label)));
       }
     } finally {
       setTab(original);
@@ -246,7 +255,11 @@ function ProjectDashboard() {
     );
   }
 
-  const activeTab = TABS[tab];
+  if (project.gameId && baseCbmPending) {
+    return <Typography sx={{ p: 4, fontSize: 20 }}>Loading project data…</Typography>;
+  }
+
+  const activeTab = tabs[Math.min(tab, tabs.length - 1)];
 
   return (
     <Box sx={{ p: 4, textAlign: "left" }}>
@@ -289,7 +302,7 @@ function ProjectDashboard() {
 
       <Tabs
         id="project-dashboard-tabs"
-        value={tab}
+        value={Math.min(tab, tabs.length - 1)}
         onChange={(_, next) => setTab(next)}
         variant="scrollable"
         scrollButtons="auto"
@@ -299,7 +312,7 @@ function ProjectDashboard() {
           "& .MuiTab-root": { fontSize: 18, minHeight: 48 },
         }}
       >
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <Tab key={item.id} label={item.label} />
         ))}
       </Tabs>
@@ -307,13 +320,17 @@ function ProjectDashboard() {
       <Box id="project-dashboard-content" ref={contentRef} data-tab={activeTab.id}>
         <Box sx={{ mt: 2 }}>
           <Provider store={editsStore}>
-            <TabContent
-              activeTab={activeTab}
-              programId={programId}
-              projectId={projectId}
-              project={project}
-              currency={currency}
-            />
+            {standardTabs ? (
+              <StandardDashboard tab={activeTab} project={project} cbm={baseCbm} currency={currency} />
+            ) : (
+              <TabContent
+                activeTab={activeTab}
+                programId={programId}
+                projectId={projectId}
+                project={project}
+                currency={currency}
+              />
+            )}
           </Provider>
         </Box>
       </Box>

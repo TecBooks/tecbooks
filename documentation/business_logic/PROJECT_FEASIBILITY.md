@@ -35,7 +35,7 @@ Input (Excel / builder / sim) ──► Adapter ──► CBM ──► Cálculo
 | Estado | Redux Toolkit (stores **por feature**, no global) + React Context + React Query (solo 2 archivos) + `sessionStorage` |
 | Gráficas | Chart.js, Recharts, Highcharts y FusionCharts — las cuatro |
 | Excel | SheetJS (`xlsx`) y ExcelJS |
-| Auth | Clerk (`@clerk/react`) en front; `@clerk/backend` + JWT propio en el worker |
+| Auth | JWT propio en el worker (cookie de sesión); contraseñas en D1. Clerk se eliminó (2026-12-22) |
 | Backend | Cloudflare Workers + Hono 4 + **D1** (SQLite). Sin ORM: SQL crudo con `db.prepare().bind()` |
 | Deploy | Cloudflare Pages (`tecbooks-frontend[-develop]`) + Workers, vía Wrangler |
 
@@ -590,8 +590,8 @@ flujo de efectivo. La continuación natural son dos cosas:
 | **Alta** | Ceros hardcodeados con TODO producen estados financieros silenciosamente incorrectos (activos, pasivos, flujo de inversión) | `src/utils/dashboard/statements.js`, `evaluations.js` |
 | **Media** | `<Expenses/>` embebido en el dashboard de proyecto lee del subsistema de juegos/equipos: muestra los mismos datos sin relación con el proyecto abierto | `pages/ProjectDashboard.jsx` |
 | **Media** | RBAC diseñado (`roles`, `permissions`, `role_permission`, `role_id` en el JWT) pero **sin middleware que lea el rol** | `worker/src/middleware/` |
-| **Media** | `isAuthenticated` deriva solo de `localStorage`, sin validar contra servidor ni contra la sesión de Clerk | `src/contexts/AuthContext.jsx` |
-| **Media** | `VITE_CLERK_PUBLISHABLE_KEY`, `JWT_SECRET` y `CLERK_SECRET_KEY` no están documentadas en `.env.example` | raíz |
+| **Media** | `isAuthenticated` deriva solo de `localStorage`, sin validar contra servidor | `src/contexts/AuthContext.jsx` |
+| **Media** | `JWT_SECRET` no está documentada en `.env.example` | raíz |
 | **Media** | Sin CI de calidad: ni lint, ni build, ni tests en PRs | `.github/workflows/` |
 | **Media** | Prettier instalado pero desconectado (sin config, sin script, sin `eslint-config-prettier` aplicado) | `package.json`, `eslint.config.js` |
 | **Baja** | `buildCostOfSales` recalculado 5 veces por render | §6.4 |

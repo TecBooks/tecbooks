@@ -77,7 +77,8 @@ function mapEmployees(cbm) {
         (asNumber(employee.comedor, 0) ?? 0));
     return {
       name: employee.name ?? 'Employee',
-      category: classifyEmployeeCategory(employee.name, employee.type),
+      // Standard 1.0 files carry the class explicitly; Novus encodes it in the name.
+      category: employee.category ?? classifyEmployeeCategory(employee.name, employee.type),
       type: employee.type ?? null,
       quantity: Math.max(1, Math.round(asNumber(employee.cantidad, 1))),
       baseSalary: percepcion,

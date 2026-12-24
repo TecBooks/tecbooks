@@ -37,4 +37,26 @@ export class Evaluation {
   decision(trema) {
     return decideProject(this.npvTemplate(trema), this.irrTemplate(), trema)
   }
+
+  /**
+   * The project-flow method (Standard templates' Operaciones "Project
+   * evaluation flows"): IRR and NPV over a free cash flow - project
+   * (unlevered) or equity - instead of the year-end cash balance.
+   *
+   * NPV here = Σ flow[t] ÷ (1 + rate)^t from t = 0 (the first year is not
+   * discounted), the Standard workbooks' convention. The Novus method
+   * (`npvTemplate`, computeNPV) discounts from t + 1 and is left as is.
+   * @param {Object<number, number>} freeCashFlowByYear
+   */
+  static ofFreeCashFlow(freeCashFlowByYear) {
+    return new Evaluation(freeCashFlowByYear)
+  }
+
+  npvProject(rate) {
+    return this.#flows.reduce((sum, flow, t) => sum + flow / (1 + rate) ** t, 0)
+  }
+
+  irrProject() {
+    return computeIRR(this.#flows)
+  }
 }

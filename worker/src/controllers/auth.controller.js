@@ -10,11 +10,11 @@ export async function loginController(context) {
       return context.json({ error: 'invalid_body', details: validationResult.error.flatten() }, 400);
     }
 
-    const { safeUser, token, clerkTicket } = await loginUseCase(context.env, validationResult.data);
+    const { safeUser, token } = await loginUseCase(context.env, validationResult.data);
 
     setSessionCookie(context, token);
 
-    return context.json({ user: safeUser, token, clerkTicket }, 200);
+    return context.json({ user: safeUser, token }, 200);
   } catch (error) {
     if (!error.status) {
       console.error('[auth.controller] loginController failed:', error);
@@ -31,11 +31,11 @@ export async function registerController(context) {
       return context.json({ error: 'invalid_body', details: validationResult.error.flatten() }, 400);
     }
 
-    const { safeUser, token, clerkTicket } = await registerUseCase(context.env, validationResult.data);
+    const { safeUser, token } = await registerUseCase(context.env, validationResult.data);
 
     setSessionCookie(context, token);
 
-    return context.json({ user: safeUser, token, clerkTicket }, 201);
+    return context.json({ user: safeUser, token }, 201);
   } catch (error) {
     if (!error.status) {
       console.error('[auth.controller] registerController failed:', error);

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { useClerk } from '@clerk/react'
 import { logoutRequest } from '@/sims/project-feasibility/api/auth.api'
 import { resetSessionInvalidGuard, setSessionInvalidHandler } from '@/utils/worker.util'
 
@@ -18,7 +17,6 @@ export const useAuth = () => {
 }
 
 export const AuthProvider = ({ children }) => {
-  const { signOut } = useClerk()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [user, setUser] = useState(() => {
@@ -41,8 +39,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem(STORAGE_KEY)
     setUser(null)
     queryClient.clear()
-    await signOut()
-  }, [queryClient, signOut])
+  }, [queryClient])
 
   useEffect(() => {
     setSessionInvalidHandler(async () => {

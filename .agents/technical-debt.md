@@ -41,6 +41,33 @@ The refactor (`src/sims/project-feasibility/domain/`) moved the math without cha
 - **Two labor classifiers**: `derivedBase.employees[].category` (Cost Table) vs `sumAnnualSalariesByTitle` (Inflows unit costs) - see the leftover bullet below.
 - **Placeholders**: current actives `stocks` = 2,000,000 × currencyRate at year zero; `computeSales` / `salesAtMaterialCost` = CO × material COST (only the unused `computeFlow` reads it).
 
+## Standard 1.0 files calculated with the Novus meaning
+
+`domain/readers/standard/novusFields.js` fills the Novus CBM fields from a Standard file so the current models (and the worker DB mappers) work unchanged: F1 Standard gives exactly the F1 Novus (case1) statements. What the Standard says beyond Novus is not used yet (warnings at upload say which rows):
+
+- BOM cost = quantity × unit cost; the Standard **Yield** column is ignored (Standard's own "Cost per unit of product" divides by it).
+- No proration by `operations_start_month` (the Standard's calculated depreciation schedule prorates the first year; Novus uses full years).
+- Expenses: only `pesos per month` rows, first-year amount (the model inflates it). `per unit sold`, `per employee` and `% of revenue` rows, and different amounts per year, are not calculated.
+- Employees: first-year headcount only; Standard-only columns (state payroll tax, other benefits) are not in the cost.
+- Demand: first product only; price comes from its first-year price (the model inflates it).
+- Investment: installation / civil works = `civilWorksRate` × machinery (model), the Standard row is not read.
+- After saving, only these Novus fields reach D1 (the worker maps them to tables); `standard.sheets` and the family are not stored yet, so a reloaded project is a plain Novus CBM.
+- Only Manufacturing passes upload (`CALCULATED_FAMILIES`); the other families need their model.
+
+Fix = a model that reads `standardModelOf(cbm)` directly (step 2 of the Standard plan), then storing the Standard tables in D1.
+
+## Standard family models: what is still unchecked
+
+`EducationModel` (Human Capital), `RealEstateModel` and `AgribusinessModel` calculate from the Standard tables and are checked against each template's own Operaciones results (`models/standardFamilies.test.js`). They upload, are stored (migration 0022: applied to develop D1 2026-12-23, not production; worker and frontend not deployed yet) and are shown by `standard/StandardDashboard.jsx`, but:
+
+- `feat/standardTemplatePipeline` has `0016_standard_models.sql` (one JSON document per game). It is superseded by 0022: do not apply it nor build on `standard_models`.
+- Real Estate: only the Rent model has a workbook result; Sale (inventory, cost of real estate sold) and Hospitality follow the template notes, unchecked (needs template copies with those business models). The dashboard shows a "calculated by TECBooks" note for them.
+- Agribusiness: the template only calculates the investment summary, biological assets, AGAPES tax and farm inputs (checked). Income statement, cash flow, balance sheet and IRR are calculated by TECBooks with no workbook to compare: tests only check consistency (balance = 0, cash = cash flow, Δequity = net income + contributions).
+- Human Capital: the template has no balance sheet nor IRR; both are calculated by TECBooks, consistency-checked only. Its flows never turn negative, so IRR is N/A and there is no decision.
+- Dashboard input edits (`standard/standardEdits.js`, stored in `row_table` under `standardInputs`) are keyed by sheet / table / row position: a re-uploaded file with rows inserted above moves them to other rows. Only numbers are editable (text cells never), inputs are shown in the workbook currency (only statements are converted).
+- `ManufacturingModel` has no `statements()` (legacy shapes only); `TransformativeModel` and Energy have no model.
+- NPV: the Standard workbooks do not discount the first year (`Evaluation.npvProject`); the Novus `computeNPV` discounts from t + 1 although its own comment says year 0 is not discounted. Left as is (methodology decision).
+
 ## Related leftovers
 
 - `GET /api/expenses?gameId=` still exists (old seed-shaped payload). Outflows UI does **not** use it; it uses the fat CBM. Do not hardcode `gameId = 1`.

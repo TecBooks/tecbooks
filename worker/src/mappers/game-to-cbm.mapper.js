@@ -83,6 +83,16 @@ function normalizeCompensationName(name) {
     .trim();
 }
 
+// employees.job_title stores the labor class cbm-to-game.mapper.js resolved
+// (or the raw type when it resolved none). Returned as `category` so a class
+// that is not in the name (Standard 1.0 files) survives the DB round-trip.
+const LABOR_CLASSES = new Set(['direct', 'indirect', 'engineering', 'administrative']);
+
+function categoryFromJobTitle(jobTitle) {
+  const normalized = String(jobTitle ?? '').trim().toLowerCase();
+  return LABOR_CLASSES.has(normalized) ? normalized : undefined;
+}
+
 function typeFromJobTitle(jobTitle) {
   const normalized = String(jobTitle ?? '').toLowerCase();
   if (normalized === 'administrative' || normalized === 'administracion') {
@@ -143,6 +153,7 @@ export function mapGameRowsToCbm({
     const row = {
       name: employee.name,
       type: typeFromJobTitle(employee.job_title),
+      category: categoryFromJobTitle(employee.job_title),
       percepcion: asNumber(employee.base_salary),
       cantidad: Math.max(1, Math.round(asNumber(employee.quantity, 1))),
       imss: undefined,

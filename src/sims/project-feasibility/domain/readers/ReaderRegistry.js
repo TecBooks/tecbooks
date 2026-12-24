@@ -2,6 +2,7 @@ import { readWorkbook } from '../../parse/parseNovusProject.js'
 import { getFileGateError } from '../../parse/fileGates.js'
 import { Logger } from '../../utils/logger.js'
 import { NovusReader } from './NovusReader.js'
+import { StandardReader } from './StandardReader.js'
 
 const logger = new Logger('ReaderRegistry')
 
@@ -55,7 +56,7 @@ export class ReaderRegistry {
   }
 }
 
-export const readers = new ReaderRegistry([new NovusReader()])
+export const readers = new ReaderRegistry([new NovusReader(), new StandardReader()])
 
 /** Upload a project workbook (any registered format). */
 export function parseProjectFile(file, options) {

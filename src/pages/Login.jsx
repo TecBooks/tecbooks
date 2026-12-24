@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Box, Button, TextField, Typography, Alert, Link as MuiLink } from '@mui/material'
-import { useSignIn } from '@clerk/react'
 import GenericHeader from '@/components/global/GenericHeader'
 import { useAuth } from '@/contexts/AuthContext'
 import { loginRequest, registerRequest, forgotPasswordRequest } from '@/sims/project-feasibility/api/auth.api'
@@ -39,17 +38,9 @@ const SIGN_UP_ERROR_MESSAGES = {
 
 function useCompleteAuth(redirectTo) {
   const { login } = useAuth()
-  const { isLoaded: clerkLoaded, signIn, setActive } = useSignIn()
   const navigate = useNavigate()
 
-  return async ({ user, clerkTicket }) => {
-    if (clerkTicket && clerkLoaded) {
-      const result = await signIn.create({ strategy: 'ticket', ticket: clerkTicket })
-      if (result.status === 'complete') {
-        await setActive({ session: result.createdSessionId })
-      }
-    }
-
+  return ({ user }) => {
     login(user)
     navigate(redirectTo, { replace: true })
   }
@@ -132,8 +123,8 @@ function SignInForm({ onSwitch, onForgotPassword, redirectTo }) {
 
   const onSubmit = async ({ email, password }) => {
     try {
-      const { user, clerkTicket } = await loginRequest(email, password)
-      await completeAuth({ user, clerkTicket })
+      const { user } = await loginRequest(email, password)
+      completeAuth({ user })
     } catch (err) {
       const code = err.response?.data?.error
       setError('root', { message: SIGN_IN_ERROR_MESSAGES[code] || 'Unable to sign in, please try again' })
@@ -193,13 +184,13 @@ function SignUpForm({ onSwitch, redirectTo }) {
 
   const onSubmit = async ({ firstName, lastName, email, password }) => {
     try {
-      const { user, clerkTicket } = await registerRequest({
+      const { user } = await registerRequest({
         email,
         password,
         first_name: firstName,
         last_name: lastName,
       })
-      await completeAuth({ user, clerkTicket })
+      completeAuth({ user })
     } catch (err) {
       const code = err.response?.data?.error
       setError('root', { message: SIGN_UP_ERROR_MESSAGES[code] || 'Unable to create account, please try again' })

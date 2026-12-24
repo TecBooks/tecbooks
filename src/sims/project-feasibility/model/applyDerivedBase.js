@@ -135,7 +135,9 @@ export function applyDerivedBase(project) {
         pct(employee.comedor))
         + asNumber(employee.percepcion) / 30 * pct(employee.aguinaldo)
         
-    const category = classifyEmployeeCategory(employee.name, employee.type)
+    // Standard files (and DB reloads of them) carry the class explicitly;
+    // Novus encodes it in the name prefix (DL/IL/ME...).
+    const category = employee.category ?? classifyEmployeeCategory(employee.name, employee.type)
     if (!category) {
       logger.warn('employee did not match any category - excluded from workforce totals', {
         name: employee.name,

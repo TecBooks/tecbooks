@@ -132,8 +132,8 @@ describe("FeasibilityModel", () => {
 
   it("refuses a family with no registered model", () => {
     const project = Project.fromCbm({});
-    Object.defineProperty(project, "general", { value: { family: "AGRIBUSINESS" } });
-    expect(() => FeasibilityModel.forProject(project)).toThrow(/AGRIBUSINESS/);
+    Object.defineProperty(project, "general", { value: { family: "ENERGY" } });
+    expect(() => FeasibilityModel.forProject(project)).toThrow(/ENERGY/);
   });
 });
 
