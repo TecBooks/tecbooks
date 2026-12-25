@@ -1,5 +1,6 @@
 import { normalizeLabel } from '../../../parse/cells.js'
 import { PREMISE_KEYS } from './standardSections.js'
+import { PLANT_CALENDAR, bottleneckSeconds, calendarRow, processRouting } from '../../components/standard/processRouting.js'
 
 /**
  * Standard sections → the CBM fields the feasibility models and the worker
@@ -86,25 +87,17 @@ function demandOf(model, years, warnings) {
   }
 }
 
-const LINE_KEYS = {
-  qualityYield: 'quality_yield',
-  hoursShift: 'hours_per_shift',
-  shifts: 'shifts_per_day',
-  productionLines: 'production_lines',
-  weekWorkingDays: 'operating_days_per_week',
-  monthsWorkingWeeks: 'operating_weeks_per_month',
-  yearWorkingMonths: 'operating_months_per_year',
-}
-
 function capacityOf(model, years) {
   const { installed, processes } = model.capacity
-  const line = {}
-  for (const [field, key] of Object.entries(LINE_KEYS)) {
-    line[field] = yearValues(installed[key]?.byYear, years)
+  const line = { qualityYield: yearValues(installed.quality_yield?.byYear, years) }
+  for (const [field, , pattern] of PLANT_CALENDAR) {
+    line[field] = yearValues(calendarRow(installed, pattern)?.byYear, years)
   }
-  // Novus stores seconds per unit; the Standard, units per hour.
-  line.secondsPerUnit = yearValues(installed.units_per_hour?.byYear, years).map((units) =>
-    typeof units === 'number' && units > 0 ? 3600 / units : undefined,
+  // Novus stores seconds per unit; the Standard, units per hour. Without a
+  // units-per-hour row (Transformative), the bottleneck process sets it (op_05).
+  const bottleneck = bottleneckSeconds(processRouting(model.capacity, years), years)
+  line.secondsPerUnit = yearValues(installed.units_per_hour?.byYear, years).map((units, index) =>
+    typeof units === 'number' && units > 0 ? 3600 / units : installed.units_per_hour ? undefined : bottleneck[index],
   )
   return {
     line,

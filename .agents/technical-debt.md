@@ -58,14 +58,24 @@ Fix = a model that reads `standardModelOf(cbm)` directly (step 2 of the Standard
 
 ## Standard family models: what is still unchecked
 
-`EducationModel` (Human Capital), `RealEstateModel` and `AgribusinessModel` calculate from the Standard tables and are checked against each template's own Operaciones results (`models/standardFamilies.test.js`). They upload, are stored (migration 0022: applied to develop D1 2026-12-23, not production; worker and frontend not deployed yet) and are shown by `standard/StandardDashboard.jsx`, but:
+`EducationModel` (Human Capital), `RealEstateModel` and `AgribusinessModel` calculate from the Standard tables and are checked against each template's own Operaciones results (`models/standardFamilies.test.js`). They upload, are stored (migration 0022: applied to develop D1 2026-12-23, not production; worker and frontend deployed to develop 2026-12-24) and are shown by `standard/StandardDashboard.jsx` (official-template layout, `standard/standardLayout.js`), but:
+
+- Break-even: only Real Estate's template calculates one, so the Income Statement › Break-even Point section exists only there. Human Capital and Agribusiness have none.
+- Percent inputs (unit starting with "%") show as % but are edited as the decimal (7% → type 0.07).
 
 - `feat/standardTemplatePipeline` has `0016_standard_models.sql` (one JSON document per game). It is superseded by 0022: do not apply it nor build on `standard_models`.
 - Real Estate: only the Rent model has a workbook result; Sale (inventory, cost of real estate sold) and Hospitality follow the template notes, unchecked (needs template copies with those business models). The dashboard shows a "calculated by TECBooks" note for them.
 - Agribusiness: the template only calculates the investment summary, biological assets, AGAPES tax and farm inputs (checked). Income statement, cash flow, balance sheet and IRR are calculated by TECBooks with no workbook to compare: tests only check consistency (balance = 0, cash = cash flow, Δequity = net income + contributions).
 - Human Capital: the template has no balance sheet nor IRR; both are calculated by TECBooks, consistency-checked only. Its flows never turn negative, so IRR is N/A and there is no decision.
 - Dashboard input edits (`standard/standardEdits.js`, stored in `row_table` under `standardInputs`) are keyed by sheet / table / row position: a re-uploaded file with rows inserted above moves them to other rows. Only numbers are editable (text cells never), inputs are shown in the workbook currency (only statements are converted).
-- `ManufacturingModel` has no `statements()` (legacy shapes only); `TransformativeModel` and Energy have no model.
+- `ManufacturingModel` has no `statements()` (legacy shapes only); Energy has no model.
+- Transformative Processes (`TransformativeModel` extends `ManufacturingModel`, user's choice: Novus tabs + hooks). Its template's Operaciones has formulas only, no cached results: tests are consistency / hand-worked checks, no oracle. Not done yet:
+  - op_17 absorption costing: productive depreciation stays in operating expenses (Novus), not in the cost of sales; labor goes by Classification like Manufacturing.
+  - One routing shared by every product: Industry › Production routing by product rows give a warning, not per-product times.
+  - Not prorated from `operations_start_month` (payroll and expenses full first year, like Novus); the first-year volume is the template's own.
+  - Industry › Manufacturing overhead and the hooks read the uploaded workbook (`cbm.standard.sheets`); Novus-tab cell edits do not change them.
+  - Inflows "Unit Costs" MOD / MOI / Engineering read 0 for English Standard titles (title parser, see "Employee labor category" below) - same for F1 Manufacturing.
+  - Not deployed; Transformative uploads only on local until develop is redeployed.
 - NPV: the Standard workbooks do not discount the first year (`Evaluation.npvProject`); the Novus `computeNPV` discounts from t + 1 although its own comment says year 0 is not discounted. Left as is (methodology decision).
 
 ## Related leftovers

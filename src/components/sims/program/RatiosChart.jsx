@@ -25,7 +25,9 @@ const CHART_SERIES = [
  * row by row. `valuesByKey[definitionKey][year]` are raw numbers (not the
  * formatted/colored strings the table cells use).
  */
-function RatiosChart({ years, valuesByKey }) {
+// `series` ({ key, name, color }[]) = which KPIs can be picked; the Novus
+// Financial Ratios by default, the Standard dashboard passes its own rows.
+function RatiosChart({ years, valuesByKey, series: chartSeries = CHART_SERIES }) {
   const [selectedKeys, setSelectedKeys] = useState([]);
 
   const toggleKey = (key) => {
@@ -52,7 +54,7 @@ function RatiosChart({ years, valuesByKey }) {
       },
       tooltip: { shared: true, valueDecimals: 2, style: { fontSize: "17.5px" } },
       legend: { enabled: false },
-      series: CHART_SERIES.filter((series) => selectedKeys.includes(series.key)).map((series) => ({
+      series: chartSeries.filter((series) => selectedKeys.includes(series.key)).map((series) => ({
         name: series.name,
         color: series.color,
         data: years.map((year) => {
@@ -64,7 +66,7 @@ function RatiosChart({ years, valuesByKey }) {
       })),
       credits: { enabled: false },
     };
-  }, [years, valuesByKey, selectedKeys]);
+  }, [years, valuesByKey, selectedKeys, chartSeries]);
 
   return (
     <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02]">
@@ -86,7 +88,7 @@ function RatiosChart({ years, valuesByKey }) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
-        {CHART_SERIES.map((series) => {
+        {chartSeries.map((series) => {
           const active = selectedKeys.includes(series.key);
           return (
             <button

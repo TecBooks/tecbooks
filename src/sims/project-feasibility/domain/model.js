@@ -4,6 +4,7 @@
 import { Project } from './Project.js'
 import { FeasibilityModel } from './models/FeasibilityModel.js'
 import './models/ManufacturingModel.js'
+import './models/TransformativeModel.js'
 import './models/EducationModel.js'
 import './models/RealEstateModel.js'
 import './models/AgribusinessModel.js'

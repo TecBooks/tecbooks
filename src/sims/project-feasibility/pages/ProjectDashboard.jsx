@@ -41,7 +41,8 @@ import {
 } from "../model/programExtractors";
 import { usePrograms } from "./ProgramsContext.jsx";
 import StandardDashboard from "../standard/StandardDashboard.jsx";
-import { standardTabsFor } from "../standard/standardTabs.js";
+import TransformativeOperations from "../standard/TransformativeOperations.jsx";
+import { standardTabsFor } from "../standard/standardLayout.js";
 import {
   costTableEditsSlice,
   operatingExpenseEditsSlice,
@@ -68,6 +69,8 @@ const TABS = [
   { id: "ratios", label: "Ratios" },
 ];
 
+const TRANSFORMATIVE_TABS = [...TABS, { id: "production-operations", label: "Production Operations" }];
+
 const LIVE_TAB_IDS = new Set([
   "inflows",
   "outflows",
@@ -75,6 +78,7 @@ const LIVE_TAB_IDS = new Set([
   "cash-flows",
   "balance",
   "ratios",
+  "production-operations",
 ]);
 
 const projectDashboardTour = new PageTour([
@@ -181,7 +185,8 @@ function ProjectDashboard() {
   // Manufacturing and Novus projects keep TABS.
   const { data: baseCbm, isPending: baseCbmPending } = useFeasibilityModel(project?.gameId, "MXN", "MXN");
   const standardTabs = standardTabsFor(baseCbm);
-  const tabs = standardTabs ?? TABS;
+  // Transformative Processes = the Manufacturing tabs + its own operations.
+  const tabs = standardTabs ?? (baseCbm?.metadata?.family === "TRANSFORMATIVE" ? TRANSFORMATIVE_TABS : TABS);
 
   // Shared by Cost Table + Operating Expenses + Financial Result + Taxes +
   // Profit Summary + Balance Sheet (Current/Defered Actives, Passives,
@@ -385,6 +390,7 @@ function TabContent({ activeTab, programId, projectId, project, currency }) {
   if (activeTab.id === "cash-flows") return <CashFlow project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "balance") return <Balance project={projectWithCbm} currency={currency}/>;
   if (activeTab.id === "ratios") return <FinancialRatios project={projectWithCbm} currency={currency}/>;
+  if (activeTab.id === "production-operations") return <TransformativeOperations cbm={cbm} currency={currency} />;
 
   return (
     <MockStatement

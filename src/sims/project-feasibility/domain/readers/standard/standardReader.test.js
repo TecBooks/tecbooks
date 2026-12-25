@@ -276,9 +276,12 @@ describe("Upload: Standard files go through the registry", () => {
       // The staging preview reads the derived Novus fields.
       expect(project.derivedBase, name).toBeDefined();
     }
+    // Transformative = ManufacturingModel subclass: the Novus checks pass on its example data.
     const { validation } = readers.parse(standardWorkbook("transformative"));
-    expect(validation.valid).toBe(false);
-    expect(validation.errors.join(" ")).toMatch(/calculations are not available yet/);
+    expect(validation.errors).toEqual([]);
+    expect(validation.valid).toBe(true);
+    // Its plant calendar uses working_* keys (F1: operating_*): capacity is still calculated.
+    expect(validation.warnings.join(" ")).not.toMatch(/Annual capacity can't be computed/);
   });
 
   it("labor classes come from the Classification column, not the name prefix", () => {

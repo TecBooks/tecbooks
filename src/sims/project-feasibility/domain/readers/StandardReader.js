@@ -16,8 +16,11 @@ const logger = new Logger('StandardReader')
 /** Documentation sheets: not stored in the CBM (Instructions text, generated Dictionary). */
 const DOCUMENTATION_SHEETS = new Set(['instructions', 'dictionary'])
 
-/** Manufacturing: the Novus fields + the Novus coherence checks (finishProject). */
-const CALCULATED_FAMILIES = new Set([BusinessFamily.MANUFACTURING])
+/**
+ * Manufacturing and Transformative (a ManufacturingModel subclass): the Novus
+ * fields + the Novus coherence checks (finishProject).
+ */
+const CALCULATED_FAMILIES = new Set([BusinessFamily.MANUFACTURING, BusinessFamily.TRANSFORMATIVE])
 
 /**
  * Families with their own Standard model (StandardFamilyModel): stored in D1
@@ -42,6 +45,17 @@ function checkFamilyModel(project, { errors, warnings }) {
     errors.push(`The ${project.metadata.familyLabel ?? project.metadata.family} calculation failed: ${error.message}`)
   }
   return { valid: errors.length === 0, errors, warnings }
+}
+
+/** A calculated family's model may say what it could not use (TransformativeModel.warnings). */
+function withModelWarnings(validation, project) {
+  try {
+    const modelWarnings = feasibilityModelFor(project).warnings ?? []
+    validation.warnings.push(...modelWarnings.filter((warning) => !validation.warnings.includes(warning)))
+  } catch (error) {
+    logger.warn('model warnings failed', { error: error.message })
+  }
+  return validation
 }
 
 function horizonYearsOf(general) {
@@ -80,7 +94,7 @@ function checkYearHeaders(sheets, years, errors) {
  *   the models and the worker's DB mappers read those today.
  *
  * Families in CALCULATED_FAMILIES and MODELLED_FAMILIES pass validation; the
- * others (Transformative, Energy) are read but the upload is blocked with an
+ * others (Energy) are read but the upload is blocked with an
  * explicit error until their model exists.
  */
 export class StandardReader extends WorkbookReader {
@@ -112,7 +126,7 @@ export class StandardReader extends WorkbookReader {
       errors.push(`General › business_family: "${general.familyLabel}" is not a supported business family`)
     } else if (!CALCULATED_FAMILIES.has(general.family) && !MODELLED_FAMILIES.has(general.family)) {
       errors.push(
-        `General › business_family: "${general.familyLabel}" files are read, but their calculations are not available yet (Manufacturing, Human Capital, Real Estate and Agribusiness for now)`,
+        `General › business_family: "${general.familyLabel}" files are read, but their calculations are not available yet (Manufacturing, Transformative Processes, Human Capital, Real Estate and Agribusiness for now)`,
       )
     }
     const years = horizonYearsOf(general)
@@ -149,7 +163,7 @@ export class StandardReader extends WorkbookReader {
 
     // Coherence checks run the family's model - only for families that have one.
     const validation = CALCULATED_FAMILIES.has(general.family)
-      ? finishProject(project, { errors, warnings })
+      ? withModelWarnings(finishProject(project, { errors, warnings }), project)
       : MODELLED_FAMILIES.has(general.family)
         ? checkFamilyModel(project, { errors, warnings })
         : { valid: false, errors, warnings }

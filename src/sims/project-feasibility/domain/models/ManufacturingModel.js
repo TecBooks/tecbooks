@@ -52,6 +52,7 @@ const CIVIL_WORKS_RATE = 0.35
  *
  * - `production()`: units, quality yield, price and material cost per year.
  * - `civilWorksRate`: civil works as a share of the machinery bought.
+ * - `indirectMaterials(premises, netSales)`: the cost of sales overhead line.
  *
  * Results keep the exact legacy shapes (`{ [year]: value }` maps, row arrays)
  * because the React tables and the worker read them as is. They are not
@@ -62,6 +63,11 @@ export class ManufacturingModel extends FeasibilityModel {
 
   get civilWorksRate() {
     return CIVIL_WORKS_RATE
+  }
+
+  /** Cost of sales "Indirect materials" per year: Premisas indirect cost % × net sales. */
+  indirectMaterials(premises, netSales) {
+    return computeIndirectMaterialCosts(premises, netSales)
   }
 
   /** @returns {{ purchaseOrders, qualityYield, materialCostPerUnit, salesPricePerUnit }} */
@@ -345,7 +351,7 @@ export class ManufacturingModel extends FeasibilityModel {
 
       const MP = computeRawMaterialCost(production)
       const netSales = computeNetSales(production)
-      const indirectMaterials = computeIndirectMaterialCosts(premises, netSales)
+      const indirectMaterials = this.indirectMaterials(premises, netSales)
       const costOfSalesByYear = buildCostOfSalesTable(years, {
         MP,
         MOD: MODByYear,

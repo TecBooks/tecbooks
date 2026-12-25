@@ -152,6 +152,7 @@ function BreakEvenSummary({ project, currency }) {
         variableCostPerUnit={variableCostPerUnit}
         salePrice={salePrice}
         breakEvenUnits={breakEvenUnits}
+        currency={currency}
       />
     </Box>
   );

@@ -5,6 +5,7 @@ import AddIcon from '@mui/icons-material/Add'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import formatCurrency from '@/utils/sims/program/formatCurrency.util'
+import InfoTooltip from '@/components/global/InfoTooltip'
 
 // Same Tailwind look as components/global/TableContainer.jsx (the shared
 // card+table shell for financial data) - kept as its own component here
@@ -165,8 +166,9 @@ function EditableLabelCell({ label, onCommit }) {
  *   Without a `slice`: an `editable` cell's edit goes here (the caller owns
  *   the value and recalculates), not to a Redux override.
  *
- * A row may also carry `formatValue` (its own format, e.g. %) and
- * `emphasis: true` (a subtotal: bold, top border).
+ * A row may also carry `formatValue` (its own format, e.g. %),
+ * `emphasis: true` (a subtotal: bold, top border) and `tooltip` (ⓘ next to
+ * its label).
  */
 const NO_OVERRIDES = {}
 const NO_CUSTOM_ROWS = []
@@ -245,7 +247,10 @@ function EditableTable({
                   )}
                 </TableCell>
                 <TableCell className={`${CELL_PAD} whitespace-nowrap ${row.emphasis ? 'text-slate-900' : 'text-slate-700'}`}>
-                  {row.label}
+                  <span className="inline-flex items-center">
+                    {row.label}
+                    <InfoTooltip title={row.tooltip} />
+                  </span>
                 </TableCell>
                 {columns.map(({ key: columnKey }) => (
                   <EditableValueCell
