@@ -44,9 +44,9 @@ const isLandOrBuilding = (assetClass) => isClass(assetClass, 'land') || isClass(
  *   NOI ÷ exit cap rate in Rent / Hospitality), TREMA, payback, ratios,
  *   break-even.
  *
- * Verified against the template in the Rent model; the Sale branch
- * (inventory, cost of real estate sold) follows the template notes but has no
- * workbook result to check yet (technical-debt.md).
+ * Verified row by row against the template's Operaciones sheet in the Rent,
+ * Sale and Hospitality models (standardFamilies.test.js). Step-by-step math
+ * and causal graph: docs/modelos/real-estate/.
  */
 export class RealEstateModel extends StandardFamilyModel {
   get businessModel() {
@@ -62,15 +62,32 @@ export class RealEstateModel extends StandardFamilyModel {
     return num(this.inputs().industryValue('building_operation_start_year')) ?? this.inputs().firstOperatingYear
   }
 
-  /** Buildings and building equipment depreciate from the operation start; Sale: land and building are inventory. */
+  /** Industry › sales_close_year: the Sale project ends after it (no close year = never). */
+  get salesCloseYear() {
+    return num(this.inputs().industryValue('sales_close_year')) ?? Infinity
+  }
+
+  /**
+   * Capacity › building_operating_flag, the template's way: operating from the
+   * operation start year; in Sale only until the sales close year.
+   */
+  isBuildingOperating(year) {
+    return year >= this.operationStartYear && (!this.isSale || year <= this.salesCloseYear)
+  }
+
+  /**
+   * Buildings and building equipment depreciate only while the building
+   * operates (template: rate × building_operating_flag); Sale: land and
+   * building are inventory. Other classes depreciate every year, even after a
+   * Sale close (as the template does).
+   */
   depreciation() {
     return this.memo('depreciation', () => {
-      const start = this.operationStartYear
+      const isBuildingClass = (assetClass) => isClass(assetClass, 'building') || isClass(assetClass, 'machinery')
       return new StandardDepreciation(this.inputs(), {
         warnings: this.warnings,
         keep: (assetClass) => !(this.isSale && isLandOrBuilding(assetClass)),
-        startYearOf: (assetClass, purchaseYear) =>
-          isClass(assetClass, 'building') || isClass(assetClass, 'machinery') ? Math.max(purchaseYear, start) : purchaseYear,
+        depreciatesIn: (assetClass, year) => !isBuildingClass(assetClass) || this.isBuildingOperating(year),
       })
     })
   }
@@ -362,7 +379,10 @@ export class RealEstateModel extends StandardFamilyModel {
         accepted: projectIrr !== null && projectIrr >= trema,
         equityIrr: equityFlows.irrProject(),
         equityNpv: equityFlows.npvProject(trema),
-        breakEven: this.#breakEven({ revenue, volume, adminExpenses, propertyCosts, indirectLabor, engineering, adminPayroll, principal, interest, directLabor, indirectCosts, selling, directCosts, costOfRealEstateSold }),
+        breakEven: this.#breakEven({
+          unitsServed, developmentCostPerUnit, pct, adminExpenses, propertyCosts, indirectLabor, engineering,
+          adminPayroll, principal, interest, directLabor,
+        }),
       }
 
       // --- ratios ---
@@ -422,20 +442,41 @@ export class RealEstateModel extends StandardFamilyModel {
     return YearSeries.of(this.years, (year) => rows.reduce((sum, [, entry]) => sum + (num(entry.byYear?.[year]) ?? 0), 0))
   }
 
+  /**
+   * The Demand product of the selected business model: Demand lists one
+   * product per model in the selector's order (Rent, Sale, Hospitality), as
+   * the template's CHOOSE does. A file with other products falls back to the
+   * first one with volume.
+   */
+  #selectedProduct() {
+    const lines = this.productRevenue().lines
+    const index = Object.values(RealEstateBusinessModel).indexOf(this.businessModel)
+    if (lines.length === Object.values(RealEstateBusinessModel).length) return lines[index]
+    return lines.find((line) => line.volume.toArray().some(Boolean)) ?? lines[0]
+  }
+
+  /**
+   * Operaciones › Break-even analysis (analysis year):
+   * - price = the selected model's Demand price;
+   * - fixed costs = admin + property costs + indirect / engineering / admin
+   *   payroll + debt service;
+   * - variable cost per unit = development cost per m² (Sale) + direct
+   *   staff ÷ units served + price × (direct + indirect + commission %).
+   */
   #breakEven(parts) {
     const inputs = this.inputs()
     const year = num(inputs.industryValue('breakeven_analysis_year'))
     if (!year || !this.years.includes(year)) return null
     const target = num(inputs.industryValue('breakeven_target_profit')) ?? 0
-    const units = parts.volume.at(year)
-    const price = units ? parts.revenue.at(year) / units : 0
+    const price = this.#selectedProduct()?.price.at(year) ?? 0
     const fixedCosts =
       parts.adminExpenses.at(year) + parts.propertyCosts.at(year) + parts.indirectLabor.at(year) +
       parts.engineering.at(year) + parts.adminPayroll.at(year) + parts.principal.at(year) + parts.interest.at(year)
-    const variable =
-      parts.directLabor.at(year) + parts.indirectCosts.at(year) + parts.selling.at(year) +
-      parts.directCosts.at(year) + parts.costOfRealEstateSold.at(year)
-    const variableUnitCost = units ? variable / units : 0
+    const unitsServed = parts.unitsServed.at(year)
+    const variableUnitCost =
+      (this.isSale ? parts.developmentCostPerUnit : 0) +
+      (unitsServed ? parts.directLabor.at(year) / unitsServed : 0) +
+      price * (parts.pct('directCostPct')(year) + parts.pct('indirectCostPct')(year) + parts.pct('sellingExpensesPct')(year))
     const margin = price - variableUnitCost
     const breakEvenUnits = margin > 0 ? fixedCosts / margin : null
     const targetUnits = margin > 0 ? (fixedCosts + target) / margin : null

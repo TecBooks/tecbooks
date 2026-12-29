@@ -13,6 +13,8 @@ import { num } from './StandardInputs.js'
  *   stops when the accumulated depreciation reaches its cost.
  * - `startYearOf(assetClass, purchaseYear)` lets a family delay the first
  *   year (Real Estate: buildings from the operation start).
+ * - `depreciatesIn(assetClass, year)` lets a family pause a class in some
+ *   years (Real Estate Sale: buildings and equipment stop after the close).
  */
 export class StandardDepreciation {
   #inputs
@@ -22,7 +24,13 @@ export class StandardDepreciation {
   /** @param {import('./StandardInputs.js').StandardInputs} inputs */
   constructor(
     inputs,
-    { startYearOf = (_, purchaseYear) => purchaseYear, keep = () => true, extraPurchases = [], warnings = [] } = {},
+    {
+      startYearOf = (_, purchaseYear) => purchaseYear,
+      depreciatesIn = () => true,
+      keep = () => true,
+      extraPurchases = [],
+      warnings = [],
+    } = {},
   ) {
     this.#inputs = inputs
     const years = inputs.years
@@ -54,7 +62,7 @@ export class StandardDepreciation {
       const start = startYearOf(purchase.assetClass, purchase.year)
       let accumulated = 0
       const depreciation = YearSeries.of(years, (year) => {
-        if (year < start) return 0
+        if (year < start || !depreciatesIn(purchase.assetClass, year)) return 0
         const value = Math.min(purchase.amount * rate, purchase.amount - accumulated)
         accumulated += value
         return value

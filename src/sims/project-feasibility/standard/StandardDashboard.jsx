@@ -19,8 +19,6 @@ import { cbmWithEdits, editKey, inputTables } from './standardEdits.js'
 /** The workbooks' own currency: Standard templates are in Mexican pesos. */
 const BASE_CURRENCY = 'MXN'
 
-const COMPUTED_NOTE =
-  "Calculated by TECBooks from this project's inputs: the template has no result for this statement. It is checked against the other statements (e.g. the balance sheet balances)."
 
 const CHART_COLORS = ['#1f6f8b', '#c0392b', '#8e44ad', '#16a085', '#d35400', '#2c3e50', '#27ae60', '#e67e22', '#7f8c8d', '#2980b9', '#b7950b', '#a93226', '#117864', '#6c3483']
 
@@ -282,10 +280,8 @@ function StandardDashboard({ tab, project, cbm, currency }) {
     )
   }
 
-  const { model, statements, layout } = result
+  const { statements, layout } = result
   const activeTab = layout.find((candidate) => candidate.id === tab.id) ?? layout[0]
-  // Real Estate Sale / Hospitality: no workbook result checked yet.
-  const unchecked = model.businessModel && model.businessModel !== 'rent'
   const editCount = Object.keys(edits).length
   const hasInputs = activeTab.sections.some((section) => section.items.some((item) => item.type === 'inputs'))
 
@@ -324,11 +320,9 @@ function StandardDashboard({ tab, project, cbm, currency }) {
       )}
 
       {activeTab.sections.map((section, index) => {
-        const computed = section.items.some((item) => item.type === 'statement' && (item.computed || unchecked))
         return (
           <CollapsibleSection key={section.id} title={section.title} defaultExpanded={index < 2}>
             {section.intro && <Typography sx={{ fontSize: 17.5, color: '#64748b', mb: 1 }}>{section.intro}</Typography>}
-            {computed && <Typography sx={{ fontSize: 15, color: '#8a6d1f', mb: 1 }}>{COMPUTED_NOTE}</Typography>}
             {section.items.map((item, itemIndex) => (
               <SectionItem
                 key={`${itemIndex}-${item.type}-${item.statementKey ?? item.sheet ?? ''}`}

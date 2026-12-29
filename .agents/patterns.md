@@ -134,3 +134,9 @@ The CBM stays plain JSON (D1 round-trip, TanStack, Redux, the worker). Every cal
 - Worker feature: `worker/src/{routes,controllers,usecases,services,models,mappers}/`
 - Redux in this sim: edit slices only (`src/store/costTable.store.js`), not the project document.
 - Table/row formula help: `InfoTooltip` (`src/components/global/InfoTooltip.jsx`) next to `TableContainer` titles (`titleTooltip`) and row labels (`row.tooltip`). Same icon on `CollapsibleSection` via `tooltip`.
+
+## Model documentation (math + causal)
+
+- One folder per family in `docs/modelos/<family>/`, four formats: `.tex` (LaTeX + TikZ graph), `.md` (Mermaid + `$$` math), `.html` (interactive causal graph, KaTeX), `.pdf` (the HTML printed by headless Chrome). Index: `docs/modelos/README.md`.
+- All families are generated: edit `docs/modelos/<family>/modelo.data.mjs` (steps in code order, equations, graph nodes/edges, worked example) and run `node docs/modelos/_generador/build.mjs [family] [--pdf]`. Never edit the generated `.tex/.md/.html/.pdf` by hand. The build fails on a graph cycle or a node pointing to a missing step. `--pdf` needs Chrome/Edge (or `CHROME=<path>`) and internet for the KaTeX/Mermaid CDN.
+- A formula change in a model updates its document in the same change. Worked-example numbers come from `src/test-fixtures/`.

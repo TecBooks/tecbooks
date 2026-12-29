@@ -144,16 +144,63 @@ describe("Human Capital (EducationModel) vs its Operaciones sheet", () => {
   });
 });
 
-describe("Real Estate (RealEstateModel, Rent) vs its Operaciones sheet", () => {
-  const { project: cbm } = readFixture("real_estate");
+/**
+ * One fixture per business model: real_estate_sale / _hospitality are the
+ * same template with Industry › business_model switched and recalculated by
+ * Excel, so each carries its own Operaciones results.
+ */
+const REAL_ESTATE_FIXTURES = [
+  ["real_estate", "rent"],
+  ["real_estate_sale", "sale"],
+  ["real_estate_hospitality", "hospitality"],
+  // Example projects: other inputs and extra rows inserted inside the tables
+  // (General, Industry, Expenses, Employees, Investment), recalculated by Excel.
+  ["re_example_1_rent_viable", "rent"],
+  ["re_example_2_hotel_viable", "hospitality"],
+  ["re_example_3_sale_not_viable", "sale"],
+];
+
+describe("Real Estate examples: rows added by the user are read and calculated", () => {
+  const EXPECTED = {
+    re_example_1_rent_viable: { added: ["elevator_maintenance", "cybersecurity_services", "elevator_technician", "community_manager", "electric_vehicle", "server_rack", "capex_rooftop_solar"], decision: "Accept the project" },
+    re_example_2_hotel_viable: { added: ["laundry_service", "booking_platform_fees", "night_auditor", "revenue_manager", "shuttle_van", "pos_terminals", "capex_kitchen_equipment"], decision: "Accept the project" },
+    re_example_3_sale_not_viable: { added: ["show_apartment", "notary_fees", "site_guard", "sales_advisor", "sales_office_car", "sales_tablets", "capex_sales_office"], decision: "Reject the project" },
+  };
+  for (const [fixture, { added, decision }] of Object.entries(EXPECTED)) {
+    it(fixture, () => {
+      const { project: cbm } = readFixture(fixture);
+      const model = FeasibilityModel.forProject(Project.fromCbm(cbm));
+      const { model: inputs } = model.inputs();
+      // Template: 25 positions, 17 expenses, 11 fixed assets, 7 capex lines; each example adds rows.
+      expect(model.payroll().positions).toHaveLength(27);
+      expect(inputs.fixedAssets).toHaveLength(13);
+      expect(inputs.capex).toHaveLength(8);
+      const keys = [
+        ...model.payroll().positions.map((position) => position.key),
+        ...inputs.fixedAssets.map((asset) => asset.key),
+        ...inputs.capex.map((line) => line.key),
+        ...Object.values(cbm.standard.sheets.Expenses.tables[0].rows).map((row) => row.key),
+      ];
+      expect(keys).toEqual(expect.arrayContaining(added));
+      // The narrative row added to General is kept with the workbook.
+      const general = cbm.standard.sheets.General.tables[0].rows;
+      expect(general.find((row) => row.key === "project_description")?.cells.value).toMatch(/^.{40,}$/);
+      expect(operacionesValues(cbm).decision).toBe(decision);
+      expect(model.statements().evaluation.accepted).toBe(decision === "Accept the project");
+    });
+  }
+});
+
+describe.each(REAL_ESTATE_FIXTURES)("Real Estate (RealEstateModel) %s vs its Operaciones sheet", (fixture, businessModel) => {
+  const { project: cbm } = readFixture(fixture);
   const model = FeasibilityModel.forProject(Project.fromCbm(cbm));
   const oracle = operaciones(cbm);
   const values = operacionesValues(cbm);
   const result = model.statements();
 
-  it("is the registered model of the family, Rent selected", () => {
+  it(`is the registered model of the family, ${businessModel} selected`, () => {
     expect(model).toBeInstanceOf(RealEstateModel);
-    expect(model.businessModel).toBe("rent");
+    expect(model.businessModel).toBe(businessModel);
   });
 
   const STATEMENTS = {

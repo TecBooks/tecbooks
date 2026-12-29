@@ -53,6 +53,7 @@ export class StandardFamilyModel extends FeasibilityModel {
         return {
           key: product.key,
           name: product.name,
+          price: price.map((value, year) => value * factor.at(year)),
           volume: YearSeries.of(this.years, (year) => product.volume?.[year] ?? 0),
           revenue: price.map((value, year) => value * (product.volume?.[year] ?? 0) * factor.at(year)),
         }

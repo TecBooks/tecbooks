@@ -11,7 +11,7 @@ Notación: *t* = año, *p* = producto, *i* = proceso. Todo el dinero está en pe
 | Template | Archivo | Proyecto de ejemplo | Motor en TECBooks | Estado |
 |---|---|---|---|---|
 | Human Capital | Template_TECBooks_Human_Capital_EN | Campus universitario (Tec de Monterrey, ejemplo) | `EducationModel` | Se sube y se calcula |
-| Real Estate | Template_Financiero_RealEstate_Estandarizado | Edificio de oficinas clase A (renta) | `RealEstateModel` | Se calcula solo el modelo Rent; Sale y Hospitality están pendientes |
+| Real Estate | Template_Financiero_RealEstate_Estandarizado | Edificio de oficinas clase A (renta) | `RealEstateModel` | Se calculan Rent, Sale y Hospitality, los tres verificados contra Excel |
 | Agribusiness | Template__Agribusiness | Huerta de aguacate Hass, sur de Jalisco | `AgribusinessModel` | Se sube y se calcula |
 | Transformative Processes | ProcesosTransformativos_Estandarizado | Fabricante de drones (modelo IN3001B) | `TransformativeModel` (hereda de `ManufacturingModel`) | Se sube y se calcula; tiene la tab Production Operations |
 | Manufacturing | TECBooks_Manufacturing_Standard_EN | El template viene vacío; se usa un ejemplo ilustrativo | `ManufacturingModel` (Novus) | Se sube y se mapea a los campos de Novus |
@@ -106,7 +106,15 @@ La hoja Operaciones no recibe captura: todo se calcula a partir de las demás ho
 - Renta: 480 por m² al mes. Exit cap rate: 9%.
 - Préstamo a 120 meses, con 36 de gracia en el capital.
 
-El selector `business_model` (Rent, Sale o Hospitality) recalcula todo el archivo. TECBooks implementa hoy solo Rent.
+El selector `business_model` (Rent, Sale o Hospitality) recalcula todo el archivo. TECBooks calcula los tres; cada uno está verificado contra una copia del template recalculada por Excel con ese modelo.
+
+| Modelo | Negocio | Ingreso | Qué cambia | TIR | VPN | Recuperación | Decisión |
+|---|---|---|---|---|---|---|---|
+| Rent | Edificio que se renta (oficinas, locales) | m² ocupados × renta anual por m² | El edificio es activo fijo; valor residual = NOI ÷ exit cap rate | 15.8% | 8,244,573 | 10 años | Aceptar |
+| Sale | Desarrollo para vender (departamentos, lotes) | m² vendidos × precio por m² (absorción por año) | Terreno y edificio van a inventario; costo vendido = costo de desarrollo por m² × m² vendidos; el proyecto cierra en `sales_close_year` (2030) y desde ahí edificio y equipo dejan de depreciar; sin valor residual; préstamo a 48 meses | 8.7% | −48,111,988 | 3 años | Rechazar |
+| Hospitality | Hotel | Cuartos-noche × tarifa promedio (ADR) | Ocupación sobre cuartos × días de operación; costo directo 55% del ingreso; valor residual como en Rent | 12.2% | −82,084,792 | 10 años | Rechazar |
+
+Para cambiar de modelo hay que cambiar el selector en Excel y volver a subir el archivo: los volúmenes, porcentajes y plazos por modelo vienen calculados en el libro.
 
 ### Panel de control
 
@@ -135,7 +143,7 @@ El selector `business_model` (Rent, Sale o Hospitality) recalcula todo el archiv
 |---|---|---|---|
 | capex_by_<clase> | Inversión por clase | Plan de inversión + lista de activos por año de compra | Total 2026: 168,959,850; 2027: 269,672,000 |
 | gross_<clase> | Activo fijo bruto | Inversión acumulada; en Sale, el terreno y el edificio van a inventario | — |
-| dep_<clase> | Depreciación | mín(bruto × tasa, bruto). Edificio y equipo del edificio × factor de operación: deprecian desde que arranca el edificio | 2028: 20,904,657 |
+| dep_<clase> | Depreciación | mín(bruto × tasa, bruto). Edificio y equipo del edificio × factor de operación: deprecian desde que arranca el edificio y, en Sale, solo hasta el cierre | 2028: 20,904,657 |
 | inv_development_cost | Costo de desarrollo acumulado (Sale) | Terreno + edificio acumulados | 0 en Rent |
 | inv_cost_of_sales | Costo de inmuebles vendidos (Sale) | Costo por m² × m² vendidos ÷ rendimiento | 0 en Rent |
 | inv_real_estate_inventory | Inventario inmobiliario | Costo de desarrollo − costo vendido acumulado | 0 en Rent |
@@ -186,7 +194,7 @@ Año de análisis: 2032. Utilidad deseada: 500,000.
 |---|---|---|---|
 | be_price | Precio unitario | Precio del modelo en el año de análisis | 7,080.51 |
 | be_fixed_costs | Costos fijos | Gastos administrativos + costos del inmueble + nómina indirecta, de ingeniería y administrativa + servicio de deuda | 74,792,003 |
-| be_variable_unit_cost | Costo variable unitario | Nómina directa ÷ unidades + precio × (% directo + % indirecto + % comisiones) | 417.75 |
+| be_variable_unit_cost | Costo variable unitario | Costo de desarrollo por m² (solo Sale) + nómina directa ÷ unidades + precio × (% directo + % indirecto + % comisiones) | 417.75 |
 | be_units | Unidades de equilibrio | Fijos ÷ (precio − variable) | 11,225 m² |
 | be_revenue | Ingreso de equilibrio | Fijos ÷ margen de contribución % | 79,481,449 |
 

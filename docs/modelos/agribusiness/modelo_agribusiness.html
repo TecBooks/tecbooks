@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<!-- GENERADO por docs/modelos/_generador/build.mjs desde modelo.data.mjs: no editar a mano. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo matemático y causal: Agribusiness (huerto frutícola) (TECBooks)</title>
+<!-- KaTeX dibuja las fórmulas (y Mermaid los diagramas de paso); sin internet se ven como texto. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root { --ink: #1d2430; --muted: #5b6575; --line: #d8dde5; --bg: #f4f6f9; --card: #fff; --up: #3b6fd8; --down: #c2453d; --good: #2f8a4e; --bad: #c2453d; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header, main { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+  header { padding-top: 34px; padding-bottom: 6px; }
+  main { padding-bottom: 64px; }
+  .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
+  header p { margin: 6px 0; max-width: 900px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .badges span { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: #e8ecf2; color: var(--muted); }
+  .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .callout { border-left: 4px solid var(--c, #3b6fd8); background: color-mix(in srgb, var(--c, #3b6fd8) 7%, #fff); border-radius: 0 8px 8px 0; padding: 10px 14px; }
+  .callout.info { --c: #3b6fd8; }
+  .callout.warn { --c: #d98a1f; }
+  .callout.out { --c: #2f8a4e; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .graph { padding: 10px; overflow-x: auto; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 6px 10px; }
+  .toolbar button { font: inherit; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  .toolbar button:hover { background: #eef2f8; }
+  .step-label { color: var(--muted); margin-left: 6px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; font-size: 13px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  #graph { display: block; min-width: 1100px; width: 100%; height: auto; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .node rect { rx: 7; stroke-width: 1.5; cursor: pointer; transition: opacity .15s; }
+  .node text { font-size: 12px; pointer-events: none; }
+  .node .sub { font-size: 10.5px; fill: var(--muted); }
+  .edge { fill: none; stroke: #9aa4b2; stroke-width: 1.2; opacity: .55; transition: opacity .15s; }
+  .dim .node:not(.on) { opacity: .18; }
+  .dim .edge:not(.on) { opacity: .06; }
+  .edge.on { opacity: 1; stroke-width: 2; }
+  .edge.up { stroke: var(--up); }
+  .edge.down { stroke: var(--down); }
+  .node.sel rect { stroke-width: 3; }
+  .panel { padding: 16px 18px; position: fixed; right: 16px; top: 16px; width: 420px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 10px 30px rgba(20, 30, 50, .18); display: none; z-index: 5; }
+  .panel.open { display: block; }
+  .panel .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+  .panel h2 { margin: 0 0 4px; font-size: 18px; padding-right: 20px; }
+  .panel .stepname { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 4px; }
+  .panel .katex-display { font-size: .9em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: #fafbfc; }
+  .formula { overflow-x: auto; padding: 4px 0; }
+  .formula code { font-size: 12.5px; white-space: pre-wrap; }
+  .intro { padding: 16px 22px; margin-top: 18px; }
+  .intro h2 { margin: 0 0 6px; font-size: 19px; }
+  .intro ul { margin: 6px 0; padding-left: 20px; }
+  .intro li { margin: 6px 0; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 8px; }
+  nav.toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 12px 8px; font-size: 14px; line-height: 1.35; }
+  nav.toc .t { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 2px 8px 8px; }
+  nav.toc a { display: flex; gap: 8px; align-items: flex-start; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { background: #eef2f8; }
+  nav.toc a.here { background: #e6ecf7; font-weight: 600; }
+  nav.toc .n { flex: none; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 11px; color: #fff; background: var(--c); }
+  .content { min-width: 0; max-width: 960px; }
+  section.steps { margin-top: 30px; scroll-margin-top: 12px; }
+  section.steps > h2 { font-size: 23px; margin: 0 0 14px; }
+  .stepcard { padding: 18px 24px 16px; margin-bottom: 18px; scroll-margin-top: 12px; border-left: 5px solid var(--c, var(--line)); }
+  .sh { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .sh h3 { margin: 0; font-size: 20px; line-height: 1.3; flex: 1; }
+  .sh .n { flex: none; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; background: var(--c, var(--ink)); color: #fff; font-size: 15px; font-weight: 600; }
+  .sh button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; color: var(--muted); }
+  .sh button:hover { background: #eef2f8; }
+  .stepcard.active { box-shadow: 0 0 0 2px var(--down); }
+  .stepcard p { margin: 4px 0 8px; }
+  .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 14px 0 4px; }
+  .formulas { background: #f3f5f9; border-radius: 8px; padding: 6px 14px; }
+  .formulas .formula + .formula { border-top: 1px dashed var(--line); }
+  ul.notes { margin: 2px 0; padding-left: 20px; color: #3e4757; font-size: 15px; }
+  ul.notes li { margin: 3px 0; }
+  .stepcard .callout.out { margin-top: 14px; }
+  .nodes { margin-top: 10px; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .mermaid { background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; text-align: center; }
+  table { border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  table.wide { width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 12px; text-align: left; vertical-align: top; }
+  th { background: #e8ecf2; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8f9fb; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.decision th { font-size: 16px; }
+  tr.decision.good th { background: color-mix(in srgb, var(--good) 14%, #fff); color: var(--good); }
+  tr.decision.bad th { background: color-mix(in srgb, var(--bad) 14%, #fff); color: var(--bad); }
+  @media (max-width: 1000px) { .layout { display: block; } nav.toc { display: none; } }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 11pt; line-height: 1.5; }
+    header, main { max-width: none; padding: 0; }
+    .toolbar, .panel, nav.toc, .sh button, .graph .meta { display: none !important; }
+    .layout { display: block; }
+    .content { max-width: none; }
+    .graph { border: 0; padding: 0; break-after: page; }
+    #graph { min-width: 0; }
+    .card, .callout, .formulas, .mermaid, table, tr { break-inside: avoid; }
+    .stepcard { border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    h2, .sh { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">TECBooks · Project Feasibility</p>
+  <h1>Modelo matemático y causal: Agribusiness (huerto frutícola)</h1>
+  <div class="badges"><span>Motor Standard 1.0</span><span>17 pasos</span><span>29 nodos causales</span></div>
+  <p>Qué calcula TECBooks con un Excel de la familia <b>Agribusiness</b> (un huerto, por ejemplo de aguacate Hass): paso por paso y en el orden del código, desde que lee las hojas hasta la decisión <b>Aceptar / Rechazar</b>.</p>
+  <p>La familia tiene operaciones propias: <b>plantas productoras</b> a costo (NIC 16), <b>fruto en el árbol</b> a valor razonable (NIC 41), el <b>ISR del régimen AGAPES</b> e <b>insumos agrícolas</b> por hectárea.</p>
+  <p>Código: <code>AgribusinessModel.js</code> (hereda de <code>StandardFamilyModel</code>) y los componentes <code>StandardInputs</code>, <code>StandardPayroll</code>, <code>StandardExpenses</code>, <code>StandardDepreciation</code>, <code>StandardLoan</code> y <code>Evaluation</code>.</p>
+</header>
+<main>
+  <div class="callouts">
+    <div class="callout info"><b>Cómo se comprueba.</b> Las operaciones propias del template (resumen de inversión, activos biológicos, ISR AGAPES e insumos) se comparan renglón por renglón con su hoja <i>Operaciones</i> (<code>standardFamilies.test.js</code>). El template no trae estado de resultados, flujo, balance ni TIR: los calcula TECBooks con las operaciones Standard, y las pruebas revisan su consistencia (el balance cuadra en 0, su efectivo es el del flujo y el capital crece con la utilidad más las aportaciones).</div>
+    <div class="callout warn"><b>Regla de lectura dinámica.</b> Ninguna fórmula usa una celda fija. Cada Σ recorre <b>todos</b> los renglones de su tabla (puestos, gastos, inversiones, activos fijos, columnas de prestaciones), así que lo que agregue el usuario entra solo. Las plantas productoras se reconocen por su clase de activo (<i>bearer</i>), no por su posición. Lo que no se puede calcular se reporta como <i>warning</i>.</div>
+  </div>
+
+  <div class="card graph">
+    <div class="toolbar">
+      <button id="prev">◀ Paso anterior</button>
+      <button id="next">Paso siguiente ▶</button>
+      <button id="reset">Ver todo</button>
+      <span class="step-label" id="stepLabel">Haz clic en un nodo o recorre los pasos.</span>
+      <div class="legend" id="legend"></div>
+    </div>
+    <svg id="graph" role="img" aria-label="Grafo causal del modelo"></svg>
+    <p class="meta" style="padding:0 8px">Cada flecha X → Y significa «Y se calcula con X». Al seleccionar un nodo, en azul se ve de qué depende y en rojo a qué alimenta. El grafo no tiene ciclos: se calcula de una sola pasada, de izquierda a derecha.</p>
+  </div>
+  <aside class="card panel" id="panel"></aside>
+
+  <div class="card intro">
+    <h2>Efectos causales clave</h2>
+    <ul><li><b>Precio × toneladas → ingreso, ISR y valor del fruto.</b> El precio del año siguiente también mueve el valor razonable del fruto en el árbol, así que un alza de precio sube la utilidad dos veces: por la venta y por la revaluación.</li><li><b>Ingreso vs. exento AGAPES → impuestos.</b> Mientras el ingreso quede bajo el exento por socio, la tasa efectiva es 0 y el proyecto no paga ISR. Pasar el exento cambia mucho el flujo.</li><li><b>Valor razonable → utilidad, pero no efectivo.</b> <span class="m" data-tex="\Delta VR">\Delta VR</span> sube la utilidad, se resta en el flujo y no está en la base gravable ni en el flujo libre: no cambia la TIR.</li><li><b>Nueva plantación → plantas productoras.</b> La inversión en plantación se capitaliza sin depreciarse hasta el año en que produce; ese año se transfiere completa a plantas productoras y empieza su depreciación.</li></ul>
+  </div>
+
+  <div class="layout">
+    <nav class="toc card" id="toc">
+      <div class="t">Contenido</div>
+      <a href="#notacion">Notación</a>
+      <a href="#step-0" data-step="0"><span class="n" style="--c:#3b6fd8">0</span>Lectura del Excel</a>
+      <a href="#step-1" data-step="1"><span class="n" style="--c:#d98a1f">1</span>Calendario: factores e índices</a>
+      <a href="#step-2" data-step="2"><span class="n" style="--c:#2f9a6a">2</span>Ingresos</a>
+      <a href="#step-3" data-step="3"><span class="n" style="--c:#2f9a6a">3</span>Insumos agrícolas</a>
+      <a href="#step-4" data-step="4"><span class="n" style="--c:#2f9a6a">4</span>Nómina</a>
+      <a href="#step-5" data-step="5"><span class="n" style="--c:#2f9a6a">5</span>Gastos de operación</a>
+      <a href="#step-6" data-step="6"><span class="n" style="--c:#2f9a6a">6</span>Plantas productoras (NIC 16)</a>
+      <a href="#step-7" data-step="7"><span class="n" style="--c:#2f9a6a">7</span>Fruto en el árbol (NIC 41)</a>
+      <a href="#step-8" data-step="8"><span class="n" style="--c:#2f9a6a">8</span>Otros activos fijos y depreciación</a>
+      <a href="#step-9" data-step="9"><span class="n" style="--c:#2f9a6a">9</span>Resumen de inversión (template)</a>
+      <a href="#step-10" data-step="10"><span class="n" style="--c:#2f9a6a">10</span>Préstamo</a>
+      <a href="#step-11" data-step="11"><span class="n" style="--c:#2f9a6a">11</span>ISR del régimen AGAPES</a>
+      <a href="#step-12" data-step="12"><span class="n" style="--c:#1f8a9a">12</span>Estado de resultados</a>
+      <a href="#step-13" data-step="13"><span class="n" style="--c:#1f8a9a">13</span>Capital de trabajo</a>
+      <a href="#step-14" data-step="14"><span class="n" style="--c:#1f8a9a">14</span>Flujo de efectivo</a>
+      <a href="#step-15" data-step="15"><span class="n" style="--c:#1f8a9a">15</span>Balance general (calculado por TECBooks)</a>
+      <a href="#step-16" data-step="16"><span class="n" style="--c:#c2453d">16</span>Evaluación: TREMA, VPN, TIR, recuperación y decisión</a>
+      <a href="#ejemplo">Ejemplo resuelto</a>
+    </nav>
+    <div class="content">
+      <section class="steps" id="notacion">
+        <h2>Notación</h2>
+        <div class="card stepcard"><table class="wide"><tr><th>Símbolo</th><th>Significado</th><th>Origen (hoja › key)</th></tr><tr><td><span class="m" data-tex="t=1..T,\ y_t">t=1..T,\ y_t</span></td><td>Año de proyección y su año calendario</td><td>General</td></tr><tr><td><span class="m" data-tex="y^{op},\ m">y^{op},\ m</span></td><td>Primer año de operación y mes de inicio (el huerto arranca en octubre)</td><td>General › <code>first_operating_year</code>, <code>operations_start_month</code></td></tr><tr><td><span class="m" data-tex="\pi_t,\ I_t">\pi_t,\ I_t</span></td><td>Inflación e índice de inflación (<span class="m" data-tex="I_1=1">I_1=1</span>)</td><td>PREMISES › <code>inflation_mexico</code></td></tr><tr><td><span class="m" data-tex="s_k">s_k</span></td><td>Estacionalidad mensual de la cosecha</td><td>Demand › Monthly seasonality</td></tr><tr><td><span class="m" data-tex="V_t,\ P_t">V_t,\ P_t</span></td><td>Toneladas vendidas y precio por tonelada</td><td>Demand</td></tr><tr><td><span class="m" data-tex="c^{ins},\ ha_t">c^{ins},\ ha_t</span></td><td>Paquete de insumos por hectárea (año 1) y hectáreas en producción</td><td>BOM › <code>inputs_cost_per_hectare</code>, Capacity › <code>hectares_for_input_costing</code></td></tr><tr><td><span class="m" data-tex="\delta^{pp}_t">\delta^{pp}_t</span></td><td>Tasa de depreciación de las plantas productoras</td><td>PREMISES › Depreciation rates (clase <i>bearer</i>)</td></tr><tr><td><span class="m" data-tex="g^{fr},\ \sigma_t,\ \gamma">g^{fr},\ \sigma_t,\ \gamma</span></td><td>Grado de desarrollo del fruto, parte de la próxima cosecha en el árbol, costos de venta</td><td>Industry › <code>fruit_development_degree</code>, <code>share_of_next_harvest_on_trees</code>, <code>costs_to_sell</code></td></tr><tr><td><span class="m" data-tex="M,\ UMA_t">M,\ UMA_t</span></td><td>Socios AGAPES y valor anual de la UMA</td><td>Industry › <code>agapes_members</code>, <code>uma_annual_value</code></td></tr><tr><td><span class="m" data-tex="u^{ex},\ u^{red},\ \bar u,\ \rho^{red}">u^{ex},\ u^{red},\ \bar u,\ \rho^{red}</span></td><td>UMAs exentas por socio, UMAs con reducción por socio, tope de UMAs y reducción del impuesto</td><td>Industry › <code>agapes_exempt_uma_per_member</code>, <code>agapes_reduced_uma_per_member</code>, <code>agapes_reduced_uma_cap</code>, <code>agapes_tax_reduction</code></td></tr><tr><td><span class="m" data-tex="\mu">\mu</span></td><td>Meses de capital de trabajo</td><td>Industry › <code>working_capital_months</code></td></tr><tr><td><span class="m" data-tex="\tau^{ISR}_t,\ \tau^{PTU}_t">\tau^{ISR}_t,\ \tau^{PTU}_t</span></td><td>Tasas de ISR y PTU</td><td>PREMISES</td></tr><tr><td><span class="m" data-tex="k^{ind},\ k^{com}">k^{ind},\ k^{com}</span></td><td>Costo indirecto de campo y gasto de venta como % del ingreso</td><td>PREMISES › <code>indirect_cost</code>, <code>selling_expenses</code></td></tr><tr><td><span class="m" data-tex="d^C,\ d^P">d^C,\ d^P</span></td><td>Días de cobro y de pago</td><td>PREMISES</td></tr><tr><td><span class="m" data-tex="C_0">C_0</span></td><td>Efectivo inicial</td><td>General</td></tr></table>
+        <p class="meta"><span class="m" data-tex="\mathbf{1}[\cdot]"></span> vale 1 si la condición se cumple y 0 si no.</p></div>
+      </section>
+
+      <section class="steps">
+        <h2>Pasos del cálculo, en orden</h2>
+        <div id="steps"></div>
+      </section>
+      <section class="steps" id="ejemplo"><h2>Ejemplo resuelto: template Agribusiness (aguacate Hass)</h2><div class="card stepcard">
+      <p>Archivo <code>agribusiness.xlsx</code>: horizonte 2025–2035, el huerto opera desde octubre de 2025, con 25 puestos, 18 gastos, 1 renglón de inversión y 27 activos fijos.</p>
+      <table class="wide"><tr><th>Concepto</th><th class="num">Valor</th></tr><tr><td>Activos del año 1</td><td class="num">195,311,807</td></tr><tr><td>Capital de trabajo (nómina 23.46 M + gastos 1.76 M + insumos 19.10 M, en meses)</td><td class="num">22,163,950</td></tr><tr><td>Inversión total / préstamo (50 %)</td><td class="num">217,475,757 / 108,737,879</td></tr><tr><td>Ingreso 2025 (octubre–diciembre) / 2026 / 2035</td><td class="num">23,696,400 / 66,807,938 / 126,184,960</td></tr><tr><td>Insumos 2025 / 2026</td><td class="num">4,775,000 / 19,839,170</td></tr><tr><td>Plantas productoras a costo 2025 → 2029 (transferencia de 10.35 M)</td><td class="num">60,000,000 → 70,350,000</td></tr><tr><td>Cambio en valor razonable del fruto 2026</td><td class="num">3,311,140</td></tr><tr><td>Tasa efectiva ISR AGAPES, todos los años</td><td class="num">0 % (ingreso dentro del exento)</td></tr><tr><td>Intereses 2025</td><td class="num">11,417,477</td></tr><tr><td>Utilidad neta 2025 → 2035</td><td class="num">−9,535,772 → 32,923,816</td></tr><tr><td>Flujo libre 2025 / acumulado 2034</td><td class="num">−183,079,002 / 18,945,242</td></tr><tr><td>Check del balance, todos los años</td><td class="num">0</td></tr><tr><td>TREMA</td><td class="num">19.85 %</td></tr><tr><td>TIR / VPN del proyecto</td><td class="num">4.28 % / −97,103,577</td></tr><tr><td>Recuperación</td><td class="num">9 años</td></tr><tr class="decision bad"><th>Decisión</th><th class="num">Rechazar (4.28 % &lt; 19.85 %)</th></tr></table>
+      <div class="callout info"><b>Lectura.</b> La inversión inicial (183 M de flujo negativo en 2025) se recupera hasta 2034. El flujo positivo de los años siguientes no alcanza a pagar una TREMA de casi 20 %, así que el VPN es negativo y el proyecto se rechaza, aunque no paga ISR gracias al régimen AGAPES.</div></div></section>
+    </div>
+  </div>
+</main>
+
+<script>
+const DATA = {"steps":[{"n":0,"title":"Lectura del Excel","what":"\u003ccode>StandardReader\u003c/code> guarda todas las tablas de todas las hojas, completas, en \u003ccode>cbm.standard.sheets\u003c/code>. \u003ccode>StandardInputs\u003c/code> es la única puerta por la que el modelo lee datos.","reads":"","out":"Entradas de General, PREMISES, Industry, Demand, Capacity, BOM, Employees, Expenses, Investment y Financing.","tex":[],"notes":[],"table":"","mermaid":"","color":"#3b6fd8"},{"n":1,"title":"Calendario: factores e índices","what":"El huerto empieza en un mes del año (octubre en el template), así que el primer año se prorratea. La nómina y los gastos usan \u003cspan class=\"m\" data-tex=\"f\">f\u003c/span> (meses en operación). La cosecha usa \u003cspan class=\"m\" data-tex=\"\\rho\">\\rho\u003c/span>: la parte de la estacionalidad mensual que cae desde el mes de inicio. También se calculan el índice de inflación \u003cspan class=\"m\" data-tex=\"I\">I\u003c/span>, el índice salarial \u003cspan class=\"m\" data-tex=\"S\">S\u003c/span> y la regla de arrastre (un año en blanco toma el anterior × (1 + inflación)).","reads":"","out":"\u003cspan class=\"m\" data-tex=\"f\">f\u003c/span>, \u003cspan class=\"m\" data-tex=\"\\rho\">\\rho\u003c/span>, \u003cspan class=\"m\" data-tex=\"I\">I\u003c/span>, \u003cspan class=\"m\" data-tex=\"S\">S\u003c/span> y la regla de arrastre.","tex":["f_{y^{op}}=\\frac{13-m}{12},\\qquad \\rho_{y^{op}}=\\frac{\\sum_{k=m}^{12}s_k}{\\sum_{k=1}^{12}s_k},\\qquad f_t=\\rho_t=1\\ \\ (y_t>y^{op})","I_1=1,\\ I_t=I_{t-1}(1+\\pi_t);\\qquad S_1=1,\\ S_t=S_{t-1}(1+g_t)"],"notes":[],"table":"","mermaid":"","color":"#d98a1f"},{"n":2,"title":"Ingresos","what":"Toneladas vendidas × precio por tonelada, con el precio arrastrado con inflación y el primer año prorrateado por la estacionalidad. Este mismo ingreso es la base del ISR AGAPES.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"R\">R\u003c/span> (ingreso) y \u003cspan class=\"m\" data-tex=\"V\">V\u003c/span> (toneladas).","tex":["R_t=\\sum_p V_{p,t}\\,\\tilde P_{p,t}\\,\\rho_t"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":3,"title":"Insumos agrícolas","what":"El paquete de insumos por hectárea (fertilizantes, agroquímicos, riego) del año 1 se actualiza con el índice de inflación y se multiplica por las hectáreas en producción de cada año, con el primer año prorrateado. Es el costo directo del huerto.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"INS\">INS\u003c/span> (insumos del año) y el costo por hectárea.","tex":["c^{ins}_t=c^{ins}\\,I_t,\\qquad INS_t=c^{ins}_t\\cdot ha_t\\cdot f_t"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":4,"title":"Nómina","what":"El costo mensual total de cada puesto es el sueldo base más \u003cb>todas\u003c/b> las columnas de % de Positions, más aguinaldo y prima vacacional (el ISR retenido no se suma). Se anualiza × plantilla × 12 × \u003cspan class=\"m\" data-tex=\"S\">S\u003c/span> × \u003cspan class=\"m\" data-tex=\"f\">f\u003c/span> y se agrupa por la clasificación del puesto.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"DL\">DL\u003c/span>, \u003cspan class=\"m\" data-tex=\"IL\">IL\u003c/span>, \u003cspan class=\"m\" data-tex=\"EN\">EN\u003c/span>, \u003cspan class=\"m\" data-tex=\"NAV\">NAV\u003c/span> y la plantilla \u003cspan class=\"m\" data-tex=\"H\">H\u003c/span>.","tex":["c_j=w_j\\Big(1+\\sum_q r_{j,q}\\Big)+\\frac{w_j}{30}\\cdot\\frac{A_j}{12}+\\frac{w_j}{30}\\cdot\\frac{D_jv_j}{12},\\qquad N_{j,t}=c_j\\,n_{j,t}\\cdot12\\cdot S_t\\cdot f_t"],"notes":["Clasificación Direct → \u003cspan class=\"m\" data-tex=\"DL\">DL\u003c/span> (mano de obra directa), Indirect → \u003cspan class=\"m\" data-tex=\"IL\">IL\u003c/span>, Engineering → \u003cspan class=\"m\" data-tex=\"EN\">EN\u003c/span>, cualquier otra → \u003cspan class=\"m\" data-tex=\"NAV\">NAV\u003c/span> (administración y ventas). \u003cspan class=\"m\" data-tex=\"H_t=\\sum_j n_{j,t}\">H_t=\\sum_j n_{j,t}\u003c/span>."],"table":"","mermaid":"","color":"#2f9a6a"},{"n":5,"title":"Gastos de operación","what":"La unidad de cada renglón de Expenses decide cómo se anualiza (por mes ×12, por año, por empleado × \u003cspan class=\"m\" data-tex=\"H\">H\u003c/span>, por tonelada × \u003cspan class=\"m\" data-tex=\"V\">V\u003c/span> o % del ingreso), con el primer año prorrateado. Todos suman a un solo total. Una unidad desconocida da 0 y un \u003ci>warning\u003c/i>.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"GO\">GO\u003c/span> (gastos de operación).","tex":["GO_t=\\sum_e G_{e,t}"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":6,"title":"Plantas productoras (NIC 16)","what":"Las plantas productoras (los árboles) son un activo fijo a costo, separado de los demás. Su costo es lo \u003cb>adquirido\u003c/b> (activos fijos de clase \u003ci>bearer\u003c/i> comprados hasta ese año) más lo \u003cb>transferido\u003c/b> desde la plantación en desarrollo. La nueva plantación acumula su inversión (renglones de capex de clase \u003ci>bearer\u003c/i>) y se transfiere completa en el primer año en que empieza a producir (Industry › \u003ccode>new_planting_productive_share\u003c/code> &gt; 0). Se deprecia con la tasa de su clase sobre el costo de cada año.","reads":"","out":"Costo, depreciación y valor neto de las plantas productoras, y el saldo de la plantación en desarrollo \u003cspan class=\"m\" data-tex=\"PD\">PD\u003c/span>.","tex":["PD_t=\\sum_{s\\le t}K^{pp}_s-\\sum_{s\\le t}TR_s,\\qquad TR_t=\\mathbf{1}[t=t^{prod}]\\sum_{s\\le t}K^{pp}_s","PP_t=ADQ_t+\\sum_{s\\le t}TR_s,\\qquad D^{pp}_t=PP_t\\,\\delta^{pp}_t,\\qquad PPN_t=PP_t-\\sum_{s\\le t}D^{pp}_s"],"notes":[],"table":"","mermaid":"flowchart LR\n  CAPEX[\"Capex de clase bearer\u003cbr/>(nueva plantación)\"] --> PD[\"Plantación en desarrollo\u003cbr/>(se acumula, no se deprecia)\"]\n  PD --> Q{\"¿Primer año con\u003cbr/>productive share mayor que 0?\"}\n  Q -->|sí| TR[\"Transferencia completa\"]\n  Q -->|no| PD\n  ADQ[\"Activos fijos bearer\u003cbr/>adquiridos\"] --> PP[\"Plantas productoras a costo\"]\n  TR --> PP\n  PP --> DEP[\"Depreciación = costo × tasa bearer\"]\n  DEP --> NET[\"Valor neto\"]\n  PP --> NET","color":"#2f9a6a"},{"n":7,"title":"Fruto en el árbol (NIC 41)","what":"Al 31 de diciembre, parte de la próxima cosecha ya está en el árbol: es un activo biológico a valor razonable menos costos de venta. Se valúa con la cosecha del año siguiente (el último año, la del mismo año), el grado de desarrollo del fruto, la parte de esa cosecha que ya está en el árbol y el precio esperado. El \u003cb>cambio\u003c/b> en ese valor es una ganancia o pérdida que no es efectivo.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"VR\">VR\u003c/span> (valor razonable del fruto) y \u003cspan class=\"m\" data-tex=\"\\Delta VR\">\\Delta VR\u003c/span> (cambio del año).","tex":["Q_t=V_{t+1}\\ \\ (Q_T=V_T),\\qquad TON_t=Q_t\\,g^{fr}\\,\\sigma_t,\\qquad \\hat P_t=\\tilde P_{t+1}\\ \\ (\\hat P_T=\\tilde P_T(1+\\pi_T))","VR_t=TON_t\\,\\hat P_t\\,(1-\\gamma),\\qquad \\Delta VR_t=VR_t-VR_{t-1}\\ \\ (\\Delta VR_1=0)"],"notes":[],"table":"","mermaid":"flowchart LR\n  V[\"Cosecha del año siguiente\"] --> TON[\"Toneladas en el árbol al 31 dic\"]\n  G[\"Grado de desarrollo\"] --> TON\n  S[\"Parte de la cosecha en el árbol\"] --> TON\n  P[\"Precio del año siguiente\"] --> VR[\"Valor razonable\"]\n  TON --> VR\n  CV[\"(1 − costos de venta)\"] --> VR\n  VR --> DVR[\"Cambio del año\"]\n  DVR --> UAI[\"Utilidad antes de impuestos\"]\n  DVR -.->|se resta| BG[\"Base gravable y flujo\"]","color":"#2f9a6a"},{"n":8,"title":"Otros activos fijos y depreciación","what":"El resto de los activos (plan de inversión y lista de activos fijos, \u003cb>sin\u003c/b> las plantas productoras) se deprecia en línea recta con la tasa de su clase en su año de compra, desde ese año y hasta agotar su costo. Una clase sin tasa genera un \u003ci>warning\u003c/i>.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"D^{AF}\">D^{AF}\u003c/span>, la inversión \u003cspan class=\"m\" data-tex=\"K^{AF}\">K^{AF}\u003c/span> y la depreciación total \u003cspan class=\"m\" data-tex=\"D\">D\u003c/span>.","tex":["D^{AF}_{i,t}=\\mathbf{1}[y_t\\ge y_i]\\min\\Big(A_i\\delta_i,\\ A_i-\\sum_{s\u003ct}D^{AF}_{i,s}\\Big),\\qquad D_t=\\sum_iD^{AF}_{i,t}+D^{pp}_t"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":9,"title":"Resumen de inversión (template)","what":"Lo que hay que invertir para arrancar: los activos del año 1 más un capital de trabajo de \u003cspan class=\"m\" data-tex=\"\\mu\">\\mu\u003c/span> meses de nómina, gastos mensuales e insumos del primer año completo (sin prorrateo). El préstamo financia un % de ese total más un monto fijo.","reads":"","out":"Inversión total, capital de trabajo y monto del préstamo \u003cspan class=\"m\" data-tex=\"PRE\">PRE\u003c/span>.","tex":["AF_1=\\sum_{y_i=y_1}A_i,\\qquad CT=\\frac{\\mu}{12}\\Big(\\underbrace{12\\sum_jc_jn_{j,1}}_{\\text{nómina}}+\\underbrace{12\\sum_{e\\,\\in\\,\\text{mensuales}}a_{e,1}}_{\\text{gastos}}+\\underbrace{c^{ins}ha_1}_{\\text{insumos}}\\Big)","INV^{tot}=AF_1+CT,\\qquad PRE=F+\\phi\\,INV^{tot}"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":10,"title":"Préstamo","what":"Se dispone completo en su año de disposición (o en el primer año). La tasa es fija: base del año 1 más el spread. Después de la gracia se paga un principal mensual igual; el interés mensual se calcula sobre el saldo más la disposición del mes.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"DR\">DR\u003c/span> (disposición), \u003cspan class=\"m\" data-tex=\"I^{fin}\">I^{fin}\u003c/span> (intereses), \u003cspan class=\"m\" data-tex=\"Pr\">Pr\u003c/span> (principal) y \u003cspan class=\"m\" data-tex=\"L\">L\u003c/span> (saldo).","tex":["p=\\frac{PRE}{M-g};\\quad Int_k=(Bal_{k-1}+DR_k)\\frac{i}{12};\\quad Prin_k=\\mathbf{1}[k>g]\\min(p,\\ Bal_{k-1}+DR_k)"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":11,"title":"ISR del régimen AGAPES","what":"El régimen de actividades agrícolas exenta un ingreso por socio (en UMAs) y reduce el impuesto sobre el ingreso que queda bajo un límite. El resultado es una \u003cb>tasa efectiva\u003c/b> que se aplica a la utilidad gravable.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"\\tau^{ef}\">\\tau^{ef}\u003c/span> (tasa efectiva de ISR) por año.","tex":["EX_t=u^{ex}\\,M\\,UMA_t,\\qquad LIM_t=\\min(u^{red}M,\\ \\bar u)\\,UMA_t","\\tau^{ef}_t=\\tau^{ISR}_t\\Big(1-\\rho^{red}\\frac{\\min(LIM_t,R_t)}{R_t}\\Big)\\frac{\\max(R_t-EX_t,0)}{R_t}\\qquad(\\tau^{ef}_t=0\\ \\text{si}\\ R_t\\le0)"],"notes":[],"table":"","mermaid":"flowchart LR\n  M[\"Socios\"] --> EX[\"Ingreso exento\u003cbr/>UMAs × socios × UMA\"]\n  M --> LIM[\"Límite con reducción\u003cbr/>min(UMAs × socios, tope) × UMA\"]\n  R[\"Ingreso R\"] --> SH1[\"Parte gravable\u003cbr/>(R − exento) ÷ R\"]\n  EX --> SH1\n  R --> SH2[\"Parte reducida\u003cbr/>min(límite, R) ÷ R\"]\n  LIM --> SH2\n  ISR[\"Tasa ISR\"] --> TEF[\"Tasa efectiva\"]\n  SH1 --> TEF\n  SH2 --> TEF\n  RED[\"Reducción del impuesto\"] --> TEF","color":"#2f9a6a"},{"n":12,"title":"Estado de resultados","what":"El costo de ventas son los insumos, la nómina de campo y el costo indirecto de campo (% del ingreso). El EBITDA descuenta además la nómina de administración y ventas, los gastos y el gasto de venta. El cambio en el valor razonable del fruto entra a la utilidad antes de impuestos, pero \u003cb>no\u003c/b> a la base gravable. La PTU y el ISR (a la tasa efectiva AGAPES) se calculan sobre la base gravable positiva.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"CV\">CV\u003c/span>, \u003cspan class=\"m\" data-tex=\"EBITDA\">EBITDA\u003c/span>, \u003cspan class=\"m\" data-tex=\"UAI\">UAI\u003c/span>, impuestos y \u003cspan class=\"m\" data-tex=\"NI\">NI\u003c/span> (utilidad neta).","tex":["CV_t=INS_t+DL_t+IL_t+EN_t+k^{ind}_tR_t,\\qquad EBITDA_t=R_t-CV_t-NAV_t-GO_t-k^{com}_tR_t","UAI_t=EBITDA_t-D_t+\\Delta VR_t-I^{fin}_t,\\qquad BG_t=\\max(UAI_t-\\Delta VR_t,0)","PTU_t=\\tau^{PTU}_tBG_t,\\qquad ISR_t=\\tau^{ef}_tBG_t,\\qquad NI_t=UAI_t-PTU_t-ISR_t"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":13,"title":"Capital de trabajo","what":"Las cuentas por cobrar son los días de cobro del ingreso; las cuentas por pagar, los días de pago de los insumos y los gastos de operación.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"CxC\">CxC\u003c/span>, \u003cspan class=\"m\" data-tex=\"CxP\">CxP\u003c/span> y sus cambios.","tex":["CxC_t=R_t\\frac{d^C_t}{365},\\qquad CxP_t=(INS_t+GO_t)\\frac{d^P_t}{365}"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":14,"title":"Flujo de efectivo","what":"Método indirecto: utilidad neta + depreciación − cambio en valor razonable (no es efectivo) ± capital de trabajo − inversión + préstamo − principal + aportaciones de capital. La inversión suma los otros activos, la plantación en desarrollo y las compras de plantas productoras dentro del horizonte (las compradas antes ya están en el balance inicial).","reads":"","out":"\u003cspan class=\"m\" data-tex=\"FN\">FN\u003c/span> (flujo neto) y \u003cspan class=\"m\" data-tex=\"C\">C\u003c/span> (efectivo final).","tex":["K_t=K^{AF}_t+K^{pp}_t+\\big(ADQ_t-ADQ_{t-1}\\big)\\qquad(ADQ_0=\\text{plantas compradas antes del horizonte})","FN_t=NI_t+D_t-\\Delta VR_t-\\Delta CxC_t+\\Delta CxP_t-K_t+DR_t-Pr_t+E_t,\\qquad C_t=C_{t-1}+FN_t"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":15,"title":"Balance general (calculado por TECBooks)","what":"El capital inicial es lo que el huerto ya tiene antes del año 1: efectivo inicial, activos comprados antes del horizonte, plantas productoras ya adquiridas y el fruto que ya está en el árbol. El activo suma efectivo, clientes, fruto a valor razonable, activo fijo neto, plantas productoras netas y plantación en desarrollo. El check debe dar 0.","reads":"","out":"Activo, pasivo, capital y el check.","tex":["CC^0=C_0+\\sum_{y_i\u003cy_1}A_i+ADQ_0+VR_1,\\qquad AT_t=C_t+CxC_t+VR_t+AFN_t+PPN_t+PD_t","PT_t=CxP_t+L_t,\\qquad CC_t=CC^0+\\sum_{s\\le t}E_s+\\sum_{s\\le t}NI_s,\\qquad \\text{Check}_t=AT_t-(PT_t+CC_t)=0"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":16,"title":"Evaluación: TREMA, VPN, TIR, recuperación y decisión","what":"El flujo libre del proyecto (sin deuda) es el EBITDA menos impuestos y menos inversión, ± capital de trabajo. No incluye el cambio en valor razonable ni el préstamo. La TREMA es el promedio de la tasa mínima de mercado más el promedio de la inflación más el promedio de la prima de riesgo. En el VPN el primer año no se descuenta. Se acepta si TIR ≥ TREMA.","reads":"","out":"VPN, TIR, recuperación y decisión.","tex":["FCF_t=EBITDA_t-PTU_t-ISR_t-K_t-\\Delta CxC_t+\\Delta CxP_t","TREMA=\\overline{r^{mkt}}+\\overline{\\pi}+\\overline{\\theta},\\qquad VPN=\\sum_{t=1}^{T}\\frac{FCF_t}{(1+TREMA)^{t-1}},\\qquad \\text{Aceptar}\\iff TIR\\ge TREMA"],"notes":[],"table":"","mermaid":"","color":"#c2453d"}],"nodes":[{"id":"GEN","label":"General","sub":"años, mes de inicio","group":"input","step":0},{"id":"PRE","label":"PREMISES","sub":"inflación, %, tasas","group":"input","step":0},{"id":"IND","label":"Industry","sub":"AGAPES, NIC 41, CT","group":"input","step":0},{"id":"DEM","label":"Demand","sub":"toneladas, precio","group":"input","step":0},{"id":"CAP","label":"Capacity","sub":"hectáreas","group":"input","step":0},{"id":"BOM","label":"BOM","sub":"insumos por ha","group":"input","step":0},{"id":"EMP","label":"Employees","sub":"puestos, plantilla","group":"input","step":0},{"id":"EXP","label":"Expenses","sub":"renglones, unidad","group":"input","step":0},{"id":"INVS","label":"Investment","sub":"capex, activos, bearer","group":"input","step":0},{"id":"FIN","label":"Financing","sub":"préstamo, aportes","group":"input","step":0},{"id":"F","label":"f, ρ","sub":"prorrateo año 1","group":"calendar","step":1},{"id":"IDX","label":"I, S","sub":"inflación / salario","group":"calendar","step":1},{"id":"R","label":"Ingresos","sub":"R, toneladas","group":"driver","step":2},{"id":"INS","label":"Insumos","sub":"paquete × ha","group":"driver","step":3},{"id":"N","label":"Nómina","sub":"campo / admin.","group":"driver","step":4},{"id":"G","label":"Gastos","sub":"GO","group":"driver","step":5},{"id":"PP","label":"Plantas (NIC 16)","sub":"costo, dep., desarrollo","group":"driver","step":6},{"id":"FR","label":"Fruto (NIC 41)","sub":"VR, ΔVR","group":"driver","step":7},{"id":"D","label":"Otros activos","sub":"D, K","group":"driver","step":8},{"id":"SUM","label":"Resumen inversión","sub":"CT, total, préstamo","group":"driver","step":9},{"id":"L","label":"Préstamo","sub":"DR, I, Pr, L","group":"driver","step":10},{"id":"AG","label":"ISR AGAPES","sub":"tasa efectiva","group":"driver","step":11},{"id":"IS","label":"Resultados","sub":"EBITDA, UAI, NI","group":"statement","step":12},{"id":"WC","label":"Capital trabajo","sub":"CxC, CxP","group":"statement","step":13},{"id":"CF","label":"Flujo efectivo","sub":"FN, C","group":"statement","step":14},{"id":"BS","label":"Balance","sub":"check = 0","group":"statement","step":15},{"id":"FCF","label":"Flujo libre","sub":"sin deuda","group":"evaluation","step":16},{"id":"TR","label":"TREMA","sub":"mercado + π + riesgo","group":"evaluation","step":16},{"id":"DEC","label":"VPN, TIR, PB","sub":"decisión","group":"evaluation","step":16}],"edges":[["GEN","F"],["DEM","F"],["PRE","IDX"],["DEM","R"],["F","R"],["IDX","R"],["BOM","INS"],["CAP","INS"],["IDX","INS"],["F","INS"],["EMP","N"],["IDX","N"],["F","N"],["EXP","G"],["R","G"],["N","G"],["IDX","G"],["F","G"],["INVS","PP"],["IND","PP"],["PRE","PP"],["DEM","FR"],["IND","FR"],["IDX","FR"],["INVS","D"],["PRE","D"],["INVS","SUM"],["N","SUM"],["EXP","SUM"],["INS","SUM"],["IND","SUM"],["FIN","SUM"],["SUM","L"],["FIN","L"],["PRE","L"],["IND","AG"],["R","AG"],["PRE","AG"],["R","IS"],["INS","IS"],["N","IS"],["G","IS"],["PRE","IS"],["D","IS"],["PP","IS"],["FR","IS"],["L","IS"],["AG","IS"],["R","WC"],["INS","WC"],["G","WC"],["PRE","WC"],["IS","CF"],["D","CF"],["PP","CF"],["FR","CF"],["WC","CF"],["L","CF"],["FIN","CF"],["GEN","CF"],["CF","BS"],["WC","BS"],["FR","BS"],["D","BS"],["PP","BS"],["L","BS"],["IS","BS"],["IS","FCF"],["WC","FCF"],["D","FCF"],["PP","FCF"],["PRE","TR"],["FCF","DEC"],["TR","DEC"]],"groups":{"input":{"label":"Entradas (hojas)","color":"#3b6fd8"},"calendar":{"label":"Calendario / selector","color":"#d98a1f"},"driver":{"label":"Drivers","color":"#2f9a6a"},"statement":{"label":"Estados financieros","color":"#1f8a9a"},"evaluation":{"label":"Evaluación","color":"#c2453d"}}}
+const { steps: STEPS, nodes: NODES, edges: EDGES, groups: GROUPS } = DATA
+const byId = Object.fromEntries(NODES.map((node) => [node.id, node]))
+const stepByN = Object.fromEntries(STEPS.map((step) => [step.n, step]))
+const parents = (id) => EDGES.filter(([, to]) => to === id).map(([from]) => from)
+const children = (id) => EDGES.filter(([from]) => from === id).map(([, to]) => to)
+const closure = (id, next) => {
+  const seen = new Set()
+  const walk = (current) => next(current).forEach((other) => { if (!seen.has(other)) { seen.add(other); walk(other) } })
+  walk(id)
+  return seen
+}
+function tex(target, source, display = true) {
+  if (window.katex) {
+    try { window.katex.render(source, target, { displayMode: display, throwOnError: false }); return } catch (_) { /* texto */ }
+  }
+  target.textContent = source
+}
+const renderInline = (root = document) => root.querySelectorAll('.m').forEach((span) => tex(span, span.dataset.tex, false))
+
+document.getElementById('legend').innerHTML = Object.values(GROUPS).map((g) => `<span style="--c:${g.color}">${g.label}</span>`).join('')
+
+// --- layout por capas ---
+const depth = {}
+const depthOf = (id) => (depth[id] ??= parents(id).length ? 1 + Math.max(...parents(id).map(depthOf)) : 0)
+NODES.forEach((node) => depthOf(node.id))
+const columns = []
+NODES.forEach((node) => (columns[depth[node.id]] ??= []).push(node))
+const W = 140, H = 44, GAP_X = 50, GAP_Y = 16, PAD = 18
+const position = {}
+const height = Math.max(...columns.map((column) => column.length)) * (H + GAP_Y) + PAD * 2
+const avgParentY = (id) => {
+  const ys = parents(id).map((p) => position[p]?.y).filter((y) => y !== undefined)
+  return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0
+}
+columns.forEach((column, c) => {
+  if (c > 0) column.sort((a, b) => avgParentY(a.id) - avgParentY(b.id))
+  const top = (height - column.length * (H + GAP_Y) + GAP_Y) / 2
+  column.forEach((node, r) => { position[node.id] = { x: PAD + c * (W + GAP_X), y: top + r * (H + GAP_Y) } })
+})
+const width = PAD * 2 + columns.length * (W + GAP_X) - GAP_X
+
+// --- dibujo ---
+const NS = 'http://www.w3.org/2000/svg'
+const svg = document.getElementById('graph')
+svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+const el = (name, attrs, parent) => {
+  const node = document.createElementNS(NS, name)
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v))
+  parent.appendChild(node)
+  return node
+}
+const marker = el('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, el('defs', {}, svg))
+el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#9aa4b2' }, marker)
+const edgeLayer = el('g', {}, svg)
+const nodeLayer = el('g', {}, svg)
+const edgeEls = EDGES.map(([from, to]) => {
+  const a = position[from], b = position[to]
+  const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 2, y2 = b.y + H / 2, mx = (x1 + x2) / 2
+  return { from, to, path: el('path', { class: 'edge', d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, 'marker-end': 'url(#arrow)' }, edgeLayer) }
+})
+const nodeEls = {}
+NODES.forEach((node) => {
+  const { x, y } = position[node.id]
+  const color = GROUPS[node.group].color
+  const g = el('g', { class: 'node', transform: `translate(${x},${y})`, tabindex: 0 }, nodeLayer)
+  el('rect', { width: W, height: H, fill: color + '1f', stroke: color }, g)
+  el('text', { x: 10, y: 18, 'font-weight': 600 }, g).textContent = node.label
+  el('text', { x: 10, y: 34, class: 'sub' }, g).textContent = node.sub ?? ''
+  g.addEventListener('click', () => select(node.id))
+  g.addEventListener('keydown', (event) => { if (event.key === 'Enter') select(node.id) })
+  nodeEls[node.id] = g
+})
+
+// --- selección ---
+const panel = document.getElementById('panel')
+const stepIndex = STEPS.map((step) => step.n)
+let current = -1
+function clear() {
+  svg.classList.remove('dim')
+  Object.values(nodeEls).forEach((g) => g.classList.remove('on', 'sel'))
+  edgeEls.forEach(({ path }) => path.classList.remove('on', 'up', 'down'))
+  document.querySelectorAll('.stepcard').forEach((card) => card.classList.remove('active'))
+}
+function highlight(ids, stepN) {
+  clear()
+  svg.classList.add('dim')
+  const up = new Set(), down = new Set()
+  ids.forEach((id) => { closure(id, parents).forEach((p) => up.add(p)); closure(id, children).forEach((c) => down.add(c)) })
+  new Set([...ids, ...up, ...down]).forEach((id) => nodeEls[id].classList.add('on'))
+  ids.forEach((id) => nodeEls[id].classList.add('sel'))
+  edgeEls.forEach(({ from, to, path }) => {
+    if ((up.has(from) || ids.includes(from)) && (ids.includes(to) || up.has(to)) && !down.has(to)) path.classList.add('on', 'up')
+    else if ((ids.includes(from) || down.has(from)) && down.has(to)) path.classList.add('on', 'down')
+  })
+  document.getElementById('step-' + stepN)?.classList.add('active')
+}
+const chips = (title, ids) => ids.length ? `<h3>${title}</h3><div class="chips">${ids.map((id) => `<span class="chip" data-id="${id}">${byId[id].label}</span>`).join('')}</div>` : ''
+function showStep(step, nodeId) {
+  panel.classList.add('open')
+  panel.innerHTML = `<button class="close" aria-label="Cerrar">×</button>
+    <h2>${nodeId ? byId[nodeId].label : step.title}</h2>
+    <div class="stepname">Paso ${step.n} · ${step.title}</div>
+    <p>${step.what}</p>
+    ${step.reads ? `<p><b>Lee:</b> ${step.reads}</p>` : ''}
+    <div id="panelTex"></div>
+    <p><b>Produce:</b> ${step.out}</p>
+    ${nodeId ? chips('Se calcula con', parents(nodeId)) + chips('Alimenta a', children(nodeId)) : ''}
+    <p style="margin-top:14px"><a href="#step-${step.n}">Ver el paso ${step.n} completo ↓</a></p>`
+  const box = panel.querySelector('#panelTex')
+  step.tex.forEach((source) => { const div = document.createElement('div'); div.className = 'formula'; box.appendChild(div); tex(div, source) })
+  renderInline(panel)
+  panel.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => select(chip.dataset.id)))
+  panel.querySelector('.close').addEventListener('click', reset)
+}
+function select(id) {
+  const node = byId[id]
+  current = stepIndex.indexOf(node.step)
+  highlight([id], node.step)
+  showStep(stepByN[node.step], id)
+  document.getElementById('stepLabel').textContent = `Nodo: ${node.label} (paso ${node.step})`
+}
+function goStep(index) {
+  current = Math.max(0, Math.min(STEPS.length - 1, index))
+  const step = STEPS[current]
+  const ids = NODES.filter((node) => node.step === step.n).map((node) => node.id)
+  if (ids.length) highlight(ids, step.n); else { clear(); document.getElementById('step-' + step.n)?.classList.add('active') }
+  showStep(step)
+  document.getElementById('stepLabel').textContent = `Paso ${step.n} de ${STEPS.at(-1).n}: ${step.title}`
+}
+function reset() {
+  clear()
+  current = -1
+  panel.classList.remove('open')
+  document.getElementById('stepLabel').textContent = 'Haz clic en un nodo o recorre los pasos.'
+}
+document.getElementById('next').addEventListener('click', () => goStep(current + 1))
+document.getElementById('prev').addEventListener('click', () => goStep(current <= 0 ? 0 : current - 1))
+document.getElementById('reset').addEventListener('click', reset)
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') reset() })
+
+// --- pasos ---
+const stepsBox = document.getElementById('steps')
+const block = (label, html) => `<div class="lbl">${label}</div>${html}`
+STEPS.forEach((step, index) => {
+  const card = document.createElement('div')
+  card.className = 'card stepcard'
+  card.id = 'step-' + step.n
+  card.style.setProperty('--c', step.color)
+  const nodeIds = NODES.filter((node) => node.step === step.n).map((node) => node.id)
+  card.innerHTML = [
+    `<div class="sh"><span class="n">${step.n}</span><h3>${step.title}</h3><button type="button">Ver en el grafo ↑</button></div>`,
+    block('Qué hace', `<p>${step.what}</p>`),
+    step.reads ? block('Lee', `<p>${step.reads}</p>`) : '',
+    step.mermaid ? block('Diagrama', '<pre class="mermaid"></pre>') : '',
+    step.tex.length ? block('Fórmulas', '<div class="formulas"></div>') : '',
+    step.notes.length ? block('Notas', `<ul class="notes">${step.notes.map((note) => `<li>${note}</li>`).join('')}</ul>`) : '',
+    step.table,
+    `<div class="callout out"><b>Produce →</b> ${step.out}</div>`,
+    nodeIds.length ? `<div class="chips nodes">${nodeIds.map((id) => `<span class="chip" data-id="${id}">${byId[id].label}</span>`).join('')}</div>` : '',
+  ].join('')
+  if (step.mermaid) card.querySelector('.mermaid').textContent = step.mermaid
+  const formulas = card.querySelector('.formulas')
+  step.tex.forEach((source) => { const div = document.createElement('div'); div.className = 'formula'; div.dataset.tex = source; formulas.appendChild(div) })
+  const toGraph = () => { goStep(index); document.querySelector('.graph').scrollIntoView({ behavior: 'smooth' }) }
+  card.querySelector('.sh button').addEventListener('click', toGraph)
+  card.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => { select(chip.dataset.id); document.querySelector('.graph').scrollIntoView({ behavior: 'smooth' }) }))
+  stepsBox.appendChild(card)
+})
+const renderAll = () => { document.querySelectorAll('[data-tex]:not(.m)').forEach((div) => tex(div, div.dataset.tex)); renderInline() }
+renderAll()
+window.addEventListener('load', renderAll)
+
+// --- índice: marca el paso visible ---
+const tocLinks = Object.fromEntries([...document.querySelectorAll('#toc a[data-step]')].map((a) => [a.dataset.step, a]))
+if ('IntersectionObserver' in window) {
+  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return
+    Object.values(tocLinks).forEach((a) => a.classList.remove('here'))
+    tocLinks[entry.target.id.slice(5)]?.classList.add('here')
+  }), { rootMargin: '-15% 0px -70% 0px' })
+  document.querySelectorAll('.stepcard[id^="step-"]').forEach((card) => seen.observe(card))
+}
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+mermaid.initialize({ startOnLoad: false, theme: 'neutral' })
+// Uno por uno y con id propio: en paralelo los diagramas se pisan entre sí.
+const boxes = [...document.querySelectorAll('pre.mermaid')]
+for (const [index, box] of boxes.entries()) {
+  try {
+    const { svg } = await mermaid.render('mmd-' + index, box.textContent)
+    box.innerHTML = svg
+    box.dataset.processed = 'true'
+  } catch (error) { box.dataset.error = String(error) }
+}
+document.body.dataset.ready = 'true'
+</script>
+</body>
+</html>
