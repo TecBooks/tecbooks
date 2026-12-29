@@ -17,10 +17,11 @@ const TEMPLATE_FILE_URL = '/official-input-template.xlsx'
 const TEMPLATE_FILE_URL_EN = '/official-input-template_EN.xlsx'
 
 // TECBooks Standard 1.0 templates of the families the upload accepts
-// (StandardReader CALCULATED_FAMILIES + MODELLED_FAMILIES). Human Capital,
-// Real Estate and Agribusiness come filled with an example case.
+// (StandardReader CALCULATED_FAMILIES + MODELLED_FAMILIES). All come filled with
+// an example case. Manufacturing = the official template's F1 data
+// (fixture f1_manufacturing.xlsx, which calculates exactly like the official template).
 const STANDARD_TEMPLATES = [
-  { label: 'Manufacturing (blank)', file: 'tecbooks-standard-manufacturing.xlsx' },
+  { label: 'Manufacturing (example)', file: 'tecbooks-standard-manufacturing.xlsx' },
   { label: 'Human Capital (example)', file: 'tecbooks-standard-human-capital.xlsx' },
   { label: 'Real Estate (example)', file: 'tecbooks-standard-real-estate.xlsx' },
   { label: 'Agribusiness (example)', file: 'tecbooks-standard-agribusiness.xlsx' },
