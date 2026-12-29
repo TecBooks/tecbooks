@@ -1,0 +1,16 @@
+@startuml RF16_Modificar_BOM
+title RF16 - Modificar BOM
+|Usuario|
+start
+:Seleccionar componente del BOM;
+:Modificar cantidad, costo o proveedor;
+|Sistema|
+:Validar componente y valores;
+if (¿Datos válidos?) then (sí)
+  :Actualizar BOM o decisión de equipo;
+  :Recalcular costo de materiales;
+else (no)
+  :Mostrar error;
+endif
+stop
+@enduml

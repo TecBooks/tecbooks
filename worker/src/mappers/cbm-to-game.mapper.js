@@ -1,8 +1,8 @@
+import { ENGINEERING_EXACT_NAMES } from '../../../src/utils/constants/projectFeasibility.js';
 const DEFAULT_START_YEAR = 2025;
 const DEFAULT_END_YEAR = 2035;
 const DEFAULT_PERIODS = 60;
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER'];
 
 
 function asNumber(value, fallback = null) {
@@ -179,6 +179,9 @@ function mapAssets(cbm, years) {
       name: machine.description ?? machine.code ?? 'Machine',
       category: 'machine',
       ...mapAssetSeries(machine.acquisitionByYear, years),
+      processSeconds: asNumber(machine.processSeconds),
+      cycleTime: asNumber(machine.cycleTime),
+      neededOperators: asNumber(machine.operators),
     });
   }
   return assets;

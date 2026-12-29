@@ -1,0 +1,20 @@
+@startuml RF46_Crear_Tabla_Ventas_Netas
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF46 - Ventas netas - Secuencia
+actor Usuario
+boundary "Income\nReact" as UI
+control "buildCostOfSales" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : Consulta ventas
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : leer ventas y premisas
+
+Model -> Calc ++ : netSales inputs
+
+Calc -> Calc : calcular ventas netas
+Calc -->> UI -- : ventas netas por año
+@enduml

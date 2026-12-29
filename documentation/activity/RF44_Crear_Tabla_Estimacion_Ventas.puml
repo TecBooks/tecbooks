@@ -1,0 +1,10 @@
+@startuml RF44_Crear_Tabla_Estimacion_Ventas
+title RF44 - Crear tabla estimación de ventas
+|Sistema|
+start
+:Leer órdenes de compra y crecimiento;
+:Aplicar tasa de demanda por año;
+:Estimar unidades vendidas;
+:Calcular ventas estimadas;
+stop
+@enduml

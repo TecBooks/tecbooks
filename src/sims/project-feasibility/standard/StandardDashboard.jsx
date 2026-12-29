@@ -61,11 +61,12 @@ export function StatementItem({ statement, item, rate, currency }) {
   return <EditableTable title={item.title} columns={table.columns} rows={rows} getValue={table.getValue} showTotal={false} currency={currency} />
 }
 
-/** An input table of the workbook, edited in place (double-click). */
-function InputItem({ item, tables, setEdit }) {
+/** An input table of the workbook, edited in place (double-click) when `canEdit(sheet)`. */
+function InputItem({ item, tables, setEdit, canEdit }) {
   const table = tables.edited.get(`${item.sheet}\u0000${item.tableIndex}`)
   const before = tables.original.get(`${item.sheet}\u0000${item.tableIndex}`)
   if (!table) return null
+  const editable = canEdit(item.sheet)
   return (
     <EditableTable
       title={table.title}
@@ -74,7 +75,7 @@ function InputItem({ item, tables, setEdit }) {
         key: row.key,
         label: row.label,
         tooltip: typeof row.cells.note === 'string' ? row.cells.note : undefined,
-        editable: true,
+        editable,
         // Rows whose unit is a percentage ("% per year", "% of revenue"...) read as %, edited as the decimal.
         formatValue: isPercentUnit(row.cells.unit) ? formatInputPct : formatInput,
       }))}
@@ -124,16 +125,17 @@ function targetProfitCell(sheets) {
   for (const [sheetName, sheet] of Object.entries(sheets ?? {})) {
     for (const [tableIndex, table] of (sheet.tables ?? []).entries()) {
       const rowIndex = table.rows.findIndex((row) => row.key === 'breakeven_target_profit')
-      if (rowIndex >= 0) return { key: editKey(sheetName, tableIndex, rowIndex, 'c:value'), value: table.rows[rowIndex].cells.value }
+      if (rowIndex >= 0) return { sheet: sheetName, key: editKey(sheetName, tableIndex, rowIndex, 'c:value'), value: table.rows[rowIndex].cells.value }
     }
   }
   return null
 }
 
-function BreakEvenItem({ breakEven, sheets, setEdit, rate, currency }) {
+function BreakEvenItem({ breakEven, sheets, setEdit, canEdit, rate, currency }) {
   const money = (value) => (value === null || value === undefined ? 'N/A' : formatCurrency(value * rate, currency, 2))
   const units = (value) => (value === null || value === undefined ? 'N/A' : FORMATTERS.number(value))
-  const target = targetProfitCell(sheets)
+  const cell = targetProfitCell(sheets)
+  const target = cell && canEdit(cell.sheet) ? cell : null
   const [draft, setDraft] = React.useState(target?.value ?? '')
   React.useEffect(() => setDraft(target?.value ?? ''), [target?.value])
   const commit = () => {
@@ -214,16 +216,18 @@ function KpiChartItem({ tab, statements }) {
   return <RatiosChart years={years} valuesByKey={valuesByKey} series={series} />
 }
 
-function SectionItem({ item, tab, statements, tables, sheets, setEdit, rate, currency }) {
+function SectionItem({ item, tab, statements, tables, sheets, setEdit, canEdit, rate, currency }) {
   switch (item.type) {
     case 'statement':
       return <StatementItem statement={statements[item.statementKey]} item={item} rate={rate} currency={currency} />
     case 'inputs':
-      return <InputItem item={item} tables={tables} setEdit={setEdit} />
+      return <InputItem item={item} tables={tables} setEdit={setEdit} canEdit={canEdit} />
     case 'evaluation':
       return <EvaluationItem evaluation={statements.evaluation} rate={rate} currency={currency} />
     case 'breakEven':
-      return <BreakEvenItem breakEven={statements.evaluation.breakEven} sheets={sheets} setEdit={setEdit} rate={rate} currency={currency} />
+      return (
+        <BreakEvenItem breakEven={statements.evaluation.breakEven} sheets={sheets} setEdit={setEdit} canEdit={canEdit} rate={rate} currency={currency} />
+      )
     case 'investmentSummary':
       return <InvestmentSummaryItem summary={statements.investmentSummary} rate={rate} currency={currency} />
     case 'netFlow': {
@@ -241,15 +245,41 @@ function SectionItem({ item, tab, statements, tables, sheets, setEdit, rate, cur
 const tablesByKey = (sheets) =>
   new Map(inputTables(sheets).flatMap((sheet) => sheet.tables.map((table) => [`${sheet.name}\u0000${table.tableIndex}`, table])))
 
+const EVERY_SHEET = () => true
+
+/** Calculator: the user's own input edits, saved per project (useStandardEdits). */
+function CalculatorStandardDashboard({ project, ...props }) {
+  const { edits, setEdit, resetEdits } = useStandardEdits(project.gameId)
+  return <StandardDashboardView {...props} edits={edits} setEdit={setEdit} resetEdits={resetEdits} canEdit={EVERY_SHEET} />
+}
+
 /**
  * Dashboard of a Standard family project, laid out like the official
  * template's (standardLayout.js): statements recalculated from the uploaded
- * inputs + the user's input edits (saved per project), inputs edited inside
- * the tab that uses them.
+ * inputs + the input edits, inputs edited inside the tab that uses them.
+ *
+ * Calculator: the user's edits, saved per project. Game (`game` prop, the
+ * room's edits over the websocket): `{ baseEdits, edits, setEdit, resetEdits,
+ * canEdit(sheet) }` - `baseEdits` are applied but not this viewer's to undo
+ * (the teacher's PREMISES for a team), `edits` are this viewer's own.
  */
-function StandardDashboard({ tab, project, cbm, currency }) {
-  const { edits, setEdit, resetEdits } = useStandardEdits(project.gameId)
-  const editedCbm = React.useMemo(() => cbmWithEdits(cbm, edits), [cbm, edits])
+function StandardDashboard({ game, ...props }) {
+  if (!game) return <CalculatorStandardDashboard {...props} />
+  return (
+    <StandardDashboardView
+      {...props}
+      baseEdits={game.baseEdits}
+      edits={game.edits ?? {}}
+      setEdit={game.setEdit}
+      resetEdits={game.resetEdits}
+      canEdit={game.canEdit ?? (() => false)}
+    />
+  )
+}
+
+function StandardDashboardView({ tab, cbm, currency, baseEdits, edits, setEdit, resetEdits, canEdit }) {
+  const allEdits = React.useMemo(() => ({ ...(baseEdits ?? {}), ...edits }), [baseEdits, edits])
+  const editedCbm = React.useMemo(() => cbmWithEdits(cbm, allEdits), [cbm, allEdits])
   const result = React.useMemo(() => {
     try {
       const model = feasibilityModelFor(editedCbm)
@@ -263,8 +293,11 @@ function StandardDashboard({ tab, project, cbm, currency }) {
     }
   }, [editedCbm])
   const tables = React.useMemo(
-    () => ({ edited: tablesByKey(editedCbm.standard.sheets), original: tablesByKey(cbm.standard.sheets) }),
-    [editedCbm, cbm],
+    () => ({
+      edited: tablesByKey(editedCbm.standard.sheets),
+      original: tablesByKey(cbmWithEdits(cbm, baseEdits ?? {}).standard.sheets),
+    }),
+    [editedCbm, cbm, baseEdits],
   )
   const { data: rate = 1, isError: rateError } = useQuery({
     queryKey: ['currency-rate', BASE_CURRENCY, currency],
@@ -282,7 +315,7 @@ function StandardDashboard({ tab, project, cbm, currency }) {
 
   const { statements, layout } = result
   const activeTab = layout.find((candidate) => candidate.id === tab.id) ?? layout[0]
-  const editCount = Object.keys(edits).length
+  const editCount = resetEdits ? Object.keys(edits).length : 0
   const hasInputs = activeTab.sections.some((section) => section.items.some((item) => item.type === 'inputs'))
 
   return (
@@ -332,6 +365,7 @@ function StandardDashboard({ tab, project, cbm, currency }) {
                 tables={tables}
                 sheets={editedCbm.standard.sheets}
                 setEdit={setEdit}
+                canEdit={canEdit}
                 rate={rate}
                 currency={currency}
               />

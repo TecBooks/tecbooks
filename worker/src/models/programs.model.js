@@ -59,8 +59,14 @@ export async function findOwnedFeasibilityProject(database, { programId, project
     .first();
 }
 
+// game_project.project_id references feasibility_projects(id) (migration 0017):
+// a deleted project is unlinked from its game rooms first (the room stays,
+// with no project) or the foreign key blocks the delete.
 export async function deleteFeasibilityProjectById(database, projectId) {
-  await database.prepare('DELETE FROM feasibility_projects WHERE id = ?').bind(projectId).run();
+  await database.batch([
+    database.prepare('DELETE FROM game_project WHERE project_id = ?').bind(projectId),
+    database.prepare('DELETE FROM feasibility_projects WHERE id = ?').bind(projectId),
+  ]);
 }
 
 export async function countFeasibilityProjectsByProgramId(database, programId) {
@@ -72,6 +78,11 @@ export async function countFeasibilityProjectsByProgramId(database, programId) {
 }
 
 export async function deleteFeasibilityProgram(database, programId) {
-  await database.prepare('DELETE FROM feasibility_projects WHERE program_id = ?').bind(programId).run();
-  await database.prepare('DELETE FROM feasibility_programs WHERE id = ?').bind(programId).run();
+  await database.batch([
+    database
+      .prepare('DELETE FROM game_project WHERE project_id IN (SELECT id FROM feasibility_projects WHERE program_id = ?)')
+      .bind(programId),
+    database.prepare('DELETE FROM feasibility_projects WHERE program_id = ?').bind(programId),
+    database.prepare('DELETE FROM feasibility_programs WHERE id = ?').bind(programId),
+  ]);
 }

@@ -9,12 +9,10 @@ import { useStaging } from '../staging/StagingContext.jsx'
 import ProjectDropzone from './ProjectDropzone.jsx'
 import BackButton from '@/components/global/BackButton'
 import TemplateGuideModal from './TemplateGuideModal.jsx'
-import { MAX_PROJECTION_YEARS, MIN_PROJECTION_YEARS } from '../constants.js'
+import { MAX_PROJECTION_YEARS, MIN_PROJECTION_YEARS, TEMPLATE_FILE_URL, TEMPLATE_FILE_URL_EN } from '../../../utils/constants/projectFeasibility.js'
 import ExportButton from '@/components/global/ExportButton.jsx'
 import { buildWorkbook, downloadWorkbook } from '@/utils/sims/excelExport.js'
 
-const TEMPLATE_FILE_URL = '/official-input-template.xlsx'
-const TEMPLATE_FILE_URL_EN = '/official-input-template_EN.xlsx'
 
 // TECBooks Standard 1.0 templates of the families the upload accepts
 // (StandardReader CALCULATED_FAMILIES + MODELLED_FAMILIES). All come filled with

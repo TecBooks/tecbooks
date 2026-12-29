@@ -1,0 +1,10 @@
+@startuml RF69_Crear_Tabla_Balance_General
+title RF69 - Crear tabla de Balance General
+|Sistema|
+start
+:Calcular activos;
+:Calcular pasivos;
+:Calcular capital;
+:Construir Balance General por año;
+stop
+@enduml

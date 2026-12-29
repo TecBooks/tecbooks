@@ -1,0 +1,10 @@
+@startuml RF46_Crear_Tabla_Ventas_Netas
+title RF46 - Crear tabla ventas netas
+|Sistema|
+start
+:Leer ventas estimadas;
+:Aplicar descuentos o devoluciones;
+:Calcular ventas netas por año;
+:Mostrar tabla;
+stop
+@enduml

@@ -1,0 +1,10 @@
+@startuml RF59_Calcular_Utilidad_Periodo
+title RF59 - Calcular utilidad del periodo
+|Sistema|
+start
+:Leer utilidad antes de impuestos;
+:Leer ISR y PTU;
+:Restar impuestos;
+:Obtener utilidad del periodo;
+stop
+@enduml

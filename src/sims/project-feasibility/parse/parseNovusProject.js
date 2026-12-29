@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx'
-import { DEFAULT_YEAR_ZERO, REQUIRED_SHEETS, SHEET_ALIASES, clampProjectionYears, horizonYears } from '../constants.js'
+import { DEFAULT_YEAR_ZERO, REQUIRED_SHEETS, SHEET_ALIASES } from '../../../utils/constants/projectFeasibility.js'
+import { clampProjectionYears, horizonYears } from '../timeline.js'
 import { createYearReport } from './yearReport.js'
 import { detectYearZero } from './yearZero.js'
 import { checkProjectCoherence, formatCoherenceIssue } from '../validation/coherenceChecks.js'

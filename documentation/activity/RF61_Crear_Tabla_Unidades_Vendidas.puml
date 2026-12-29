@@ -1,0 +1,10 @@
+@startuml RF61_Crear_Tabla_Unidades_Vendidas
+title RF61 - Crear tabla de unidades vendidas
+|Sistema|
+start
+:Leer punto de equilibrio;
+:Generar rango de unidades;
+:Calcular costos y ventas por punto;
+:Construir serie;
+stop
+@enduml

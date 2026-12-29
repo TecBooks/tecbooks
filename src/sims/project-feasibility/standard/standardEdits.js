@@ -95,6 +95,27 @@ export function applyEdits(sheets, edits) {
   return result
 }
 
+/**
+ * Is `key` a cell applyEdits would change in these sheets? (a year of a
+ * yearly row, or a numeric / blank cell - never text, never the results sheet).
+ */
+export function inputValueExists(sheets, key) {
+  let parts
+  try {
+    parts = JSON.parse(key)
+  } catch {
+    return false
+  }
+  if (!Array.isArray(parts) || parts.length !== 4) return false
+  const [sheet, tableIndex, rowIndex, column] = parts
+  if (typeof sheet !== 'string' || RESULT_SHEETS.has(normalizeLabel(sheet))) return false
+  const row = sheets?.[sheet]?.tables?.[tableIndex]?.rows?.[rowIndex]
+  if (!row || typeof column !== 'string') return false
+  if (isYearColumn(column)) return column in (row.byYear ?? {})
+  const id = column.startsWith('c:') ? column.slice(2) : column
+  return row.cells[id] === undefined || typeof row.cells[id] === 'number'
+}
+
 /** The CBM with the edits applied to its Standard sheets. */
 export function cbmWithEdits(cbm, edits) {
   if (!cbm?.standard?.sheets || !Object.keys(edits ?? {}).length) return cbm

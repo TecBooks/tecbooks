@@ -1,6 +1,6 @@
 import { sign, verify } from "hono/jwt";
+import { SESSION_TTL_SECONDS } from "./constants/auth.js";
 
-const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 export async function createGameSessionToken(
   secret,

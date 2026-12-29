@@ -1,0 +1,28 @@
+@startuml RF79_Iniciar_Partida
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF79 - Iniciar partida - Secuencia
+actor Profesor
+boundary "TeacherLobby" as UI
+control "useGameSocket" as Hook
+control "GameRoom\nDurable Object" as DO
+control "game-room.service" as Service
+database "D1" as DB
+Profesor -> UI ++ : Iniciar partida
+UI -->> Profesor -- : resultado
+
+UI --> Hook : send start_game
+Hook --> DO : start_game
+DO -> DO : validar estado lobby
+DO -> Service ++ : getCurrentGameForTeacher
+Service -> DB ++ : leer configuración
+DB -->> Service -- : rondas/tiempo
+Service -->> DO -- : configuración de rondas
+DO -> DO : state running, round 1
+DO -> DO : setAlarm(endsAt)
+DO -> DO : broadcast round_started
+DO --> Hook : round_started
+Hook -->> UI -- : temporizador y tablero
+@enduml

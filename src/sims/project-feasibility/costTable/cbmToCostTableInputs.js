@@ -1,4 +1,4 @@
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
 import { feasibilityModelFor, Project } from '../domain/model.js'
 import { YearSeries } from '../domain/YearSeries.js'
 

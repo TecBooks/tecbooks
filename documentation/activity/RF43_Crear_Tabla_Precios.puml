@@ -1,0 +1,10 @@
+@startuml RF43_Crear_Tabla_Precios
+title RF43 - Crear tabla de precios
+|Sistema|
+start
+:Leer BOM y premisas;
+:Obtener precio de venta;
+:Calcular precio por unidad y año;
+:Construir tabla de precios;
+stop
+@enduml

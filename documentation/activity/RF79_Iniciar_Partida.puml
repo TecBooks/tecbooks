@@ -1,0 +1,15 @@
+@startuml RF79_Iniciar_Partida
+title RF79 - Iniciar partida
+|Profesor|
+start
+:Presionar iniciar partida;
+|Durable Object|
+:Validar estado lobby;
+:Cerrar cambios de equipo;
+:Crear estado running y ronda 1;
+:Programar alarma;
+:Transmitir round_started;
+|Sistema|
+:Mostrar tablero y temporizador;
+stop
+@enduml

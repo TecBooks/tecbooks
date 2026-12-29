@@ -1,10 +1,10 @@
 import bcrypt from 'bcryptjs';
+import { PASSWORD_SALT_ROUNDS } from '../utils/constants/auth.js';
 
-const SALT_ROUNDS = 10;
 
 export async function hashPassword(plainTextPassword) {
   try {
-    return await bcrypt.hash(plainTextPassword, SALT_ROUNDS);
+    return await bcrypt.hash(plainTextPassword, PASSWORD_SALT_ROUNDS);
   } catch (error) {
     console.error('[password.service] hashPassword failed:', error);
     throw error;

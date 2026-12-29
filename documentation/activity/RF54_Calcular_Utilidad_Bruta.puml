@@ -1,0 +1,10 @@
+@startuml RF54_Calcular_Utilidad_Bruta
+title RF54 - Calcular utilidad bruta
+|Sistema|
+start
+:Leer ventas netas;
+:Leer costo de ventas;
+:Restar costo de ventas a ventas netas;
+:Mostrar utilidad bruta por año;
+stop
+@enduml

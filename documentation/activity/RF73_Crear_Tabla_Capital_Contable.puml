@@ -1,0 +1,9 @@
+@startuml RF73_Crear_Tabla_Capital_Contable
+title RF73 - Crear tabla de capital contable
+|Sistema|
+start
+:Leer aportaciones;
+:Acumular utilidades del periodo;
+:Calcular capital contable;
+stop
+@enduml

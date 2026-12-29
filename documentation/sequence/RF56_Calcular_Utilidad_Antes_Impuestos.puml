@@ -1,0 +1,17 @@
+@startuml RF56_Calcular_Utilidad_Antes_Impuestos
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF56 - Utilidad antes de impuestos - Secuencia
+actor Usuario
+boundary "ProfitSummary" as UI
+control "financial calculations" as Calc
+Usuario -> UI ++ : consulta utilidad antes de impuestos
+UI -->> Usuario -- : resultado
+
+UI -> Calc ++ : utilidad operativa + intereses/gastos
+
+Calc -> Calc : calcular resultado antes de impuestos
+Calc -->> UI -- : utilidad por año
+@enduml

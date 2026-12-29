@@ -1,5 +1,6 @@
 import { Logger } from '../utils/logger.js'
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
+import { ENGINEERING_EXACT_NAMES } from '../../../utils/constants/projectFeasibility.js'
 
 const logger = new Logger('ApplyDerivedBase')
 
@@ -9,6 +10,26 @@ function asNumber(value) {
 
 function pct(value) {
   return asNumber(value)
+}
+
+/**
+ * Employer cost of one position per month. ISR is withheld from the employee,
+ * not added to employer cost - excluded to match the template's own
+ * "Salario Integrado" column. Shared with the game payroll table so the
+ * number shown is the one the statements use.
+ */
+export function integratedSalary(employee) {
+  const salary = asNumber(employee.percepcion)
+  const benefitsTotal =
+    salary *
+      (pct(employee.imss) +
+        pct(employee.infonavit) +
+        pct(employee.valesDespensa) +
+        pct(employee.primaVacacional) +
+        pct(employee.fondoAhorro) +
+        pct(employee.comedor)) +
+    (salary / 30) * pct(employee.aguinaldo)
+  return { benefitsTotal, salarioIntegrado: salary + benefitsTotal }
 }
 
 const LINE_FIELDS = [
@@ -48,7 +69,6 @@ function normalizeCapacityLine(line, years) {
   return normalized
 }
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER']
 
 /**
  * Mirrors src/adapters/excel/employee-table/Employee.js's category getter -
@@ -123,18 +143,7 @@ export function applyDerivedBase(project) {
   const yearZeroOrdersSum = project.demand.yearZeroOrders.reduce((acc, n) => acc + asNumber(n), 0)
 
   const employees = project.employees.map((employee) => {
-    // ISR is withheld from the employee, not added to employer cost - excluded here
-    // to match the template's own "Salario Integrado" column.
-    const benefitsTotal =
-      asNumber(employee.percepcion) *
-      (pct(employee.imss) +
-        pct(employee.infonavit) +
-        pct(employee.valesDespensa) +
-        pct(employee.primaVacacional) +
-        pct(employee.fondoAhorro) +
-        pct(employee.comedor))
-        + asNumber(employee.percepcion) / 30 * pct(employee.aguinaldo)
-        
+    const { benefitsTotal } = integratedSalary(employee)
     // Standard files (and DB reloads of them) carry the class explicitly;
     // Novus encodes it in the name prefix (DL/IL/ME...).
     const category = employee.category ?? classifyEmployeeCategory(employee.name, employee.type)

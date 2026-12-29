@@ -1,0 +1,11 @@
+@startuml RF52_Eliminar_Costo
+title RF52 - Eliminar costo
+|Usuario|
+start
+:Seleccionar fila de costo;
+:Confirmar eliminación;
+|Sistema|
+:Eliminar fila;
+:Recalcular costos y utilidades;
+stop
+@enduml

@@ -11,7 +11,7 @@ SELECT 'admin'
 WHERE NOT EXISTS (SELECT 1 FROM roles WHERE role = 'admin');
 
 -- email: test.login@tecbooks.dev / password: TecBooks!Test2026
-INSERT INTO users (school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id, created_at)
+INSERT INTO users (school_id, email, first_name, last_name, role_id, hashed_password, status, created_at)
 SELECT
   (SELECT id FROM schools WHERE slug = 'tecbooks-test'),
   'test.login@tecbooks.dev',
@@ -20,6 +20,5 @@ SELECT
   (SELECT id FROM roles WHERE role = 'admin'),
   '$2a$10$RbUBNu5sJ6hn86MZ5ONTseEQ5JE2WwIbtc2rGq0v/56fsYI8Xk0rO',
   'active',
-  'user_3IQvSJSMm0vGgQJ3dCmC9yiq0sY',
   datetime('now')
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'test.login@tecbooks.dev');

@@ -1,0 +1,9 @@
+@startuml RF56_Calcular_Utilidad_Antes_Impuestos
+title RF56 - Calcular utilidad antes de impuestos
+|Sistema|
+start
+:Leer utilidad de operación;
+:Sumar/restar gastos e intereses;
+:Calcular resultado antes de impuestos;
+stop
+@enduml

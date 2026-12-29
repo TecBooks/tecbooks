@@ -1,0 +1,10 @@
+@startuml RF55_Calcular_Utilidad_Operacion
+title RF55 - Calcular utilidad de operación
+|Sistema|
+start
+:Leer utilidad bruta;
+:Leer gastos de operación;
+:Restar gastos de operación;
+:Mostrar utilidad de operación;
+stop
+@enduml

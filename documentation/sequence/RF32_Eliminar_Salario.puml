@@ -1,0 +1,23 @@
+@startuml RF32_Eliminar_Salario
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF32 - Eliminar salario - Secuencia
+actor Usuario
+boundary "EmployeesEditor" as UI
+control "useGameSocket" as Hook
+control "GameRoom\nDurable Object" as DO
+control "team-employees.service" as Service
+Usuario -> UI ++ : Solicita eliminar
+UI -->> Usuario -- : resultado
+
+UI --> Hook : send employee_delete
+Hook --> DO : employee_delete
+DO -> Service ++ : deleteEmployee(teamId, employeeId)
+
+Service -> Service : retirar empleado
+Service --> DO : team_employees actualizado
+DO -> DO : broadcast team_employees
+DO -->> UI -- : nómina sin empleado
+@enduml

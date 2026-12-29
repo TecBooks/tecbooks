@@ -9,6 +9,19 @@ export async function getOwnedGame(database, gameId, userId) {
     .first();
 }
 
+// No owner check: only for callers that already authorized access another way
+// (a game room's session token, see game-room-model.service.js).
+export async function getGameById(database, gameId) {
+  return database
+    .prepare(
+      `SELECT id, name, start_date, end_date, created_by
+       FROM games
+       WHERE id = ?`
+    )
+    .bind(gameId)
+    .first();
+}
+
 export async function getGameTeamId(database, gameId) {
   const row = await database
     .prepare('SELECT id FROM game_teams WHERE game_id = ?')
@@ -103,6 +116,9 @@ export async function listTeamAssets(database, teamId) {
          a.name,
          a.category,
          a.maintenance_cost,
+         a.process_seconds,
+         a.cycle_time,
+         a.needed_operators,
          gta.unit_price
        FROM game_team_assets gta
        JOIN assets a ON a.id = gta.asset_id

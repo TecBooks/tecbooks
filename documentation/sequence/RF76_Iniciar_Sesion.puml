@@ -1,0 +1,44 @@
+@startuml RF76_Iniciar_Sesion
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF76 - Iniciar sesión - Secuencia
+actor Usuario
+boundary "Auth UI" as UI
+boundary "auth.api" as API
+control "auth.route" as Route
+control "auth.controller" as Ctrl
+control "auth.usecase" as UC
+control "auth.service" as Service
+entity "users.model" as Model
+database "D1" as DB
+Usuario -> UI ++ : correo y contraseña
+UI -->> Usuario -- : resultado
+
+UI --> API : POST /api/auth/login
+API -> Route ++ : login
+Route -> Ctrl ++ : loginController
+Ctrl -> UC ++ : loginUseCase
+UC -> Service ++ : autenticar
+Service -> Model ++ : findUserByEmail
+Model -> DB ++ : SELECT user
+DB -->> Model -- : usuario
+Model -->> Service -- : usuario
+Service -> Service : verificar password y estado
+alt credenciales válidas
+  Service -> DB ++ : crear sesión opaca
+  DB -->> Service -- : session_id
+  Service -->> UC -- : safeUser
+  UC -->> Ctrl -- : sesión creada
+  Ctrl -->> Route -- : Set-Cookie httpOnly
+  Route -->> API -- : 200 sesión iniciada
+  API --> UI : sesión iniciada
+else inválidas
+  Service -->> UC -- : 401 contraseña incorrecta
+  UC -->> Ctrl -- : error de autenticación
+  Ctrl -->> Route -- : 401
+  Route -->> API -- : error
+  API --> UI : credenciales inválidas
+end
+@enduml

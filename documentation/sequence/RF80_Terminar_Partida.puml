@@ -1,0 +1,30 @@
+@startuml RF80_Terminar_Partida
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF80 - Terminar partida - Secuencia
+control "GameRoom\nDurable Object" as DO
+control "round-close.service" as Calc
+entity "teamDecisions" as Model
+control "game-room.service" as Service
+database "D1" as DB
+DO -> DO : alarma vence ronda
+DO -> Calc ++ : closeRoundYear(room, round)
+
+Calc -> Model ++ : applyTeamDecisions
+Model -->> Calc -- : net cash flow por equipo
+Calc -> DO ++ : resultados y saldos
+DO -->> Calc -- : resultados registrados
+DO -> DO : broadcast round_closed
+alt última ronda
+  DO -> DO : state game_over
+  DO -> Service ++ : closeGameRoom(gameId)
+  Service -> DB ++ : desactivar sala
+  DB -->> Service -- : sala desactivada
+  Service -->> DO -- : cierre persistido
+  DO -> DO : broadcast game_over
+else ronda siguiente
+  DO -> DO : incrementar ronda y alarmar
+end
+@enduml

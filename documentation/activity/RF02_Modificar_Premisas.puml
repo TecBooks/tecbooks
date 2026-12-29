@@ -1,0 +1,18 @@
+@startuml RF02_Modificar_Premisas
+title RF02 - Modificar premisas
+|Usuario|
+start
+:Seleccionar premisa a modificar;
+:Ingresar nuevo valor;
+|Sistema|
+:Validar valor y año;
+if (¿Es válido?) then (sí)
+  :Actualizar premisa en el proyecto;
+  :Recalcular tablas dependientes;
+  |Usuario|
+  :Visualizar valor actualizado;
+else (no)
+  :Mostrar error de validación;
+endif
+stop
+@enduml

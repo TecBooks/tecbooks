@@ -119,6 +119,39 @@ function acquisitionSeries(years, costsByYear, fallback) {
   });
 }
 
+/** Employee rows + their compensation rows → CBM employees (Empleados_2 shape). */
+export function mapEmployeeRows(employees, compensation) {
+  const compensationByEmployee = new Map();
+  for (const item of compensation ?? []) {
+    const list = compensationByEmployee.get(item.employee_id) ?? [];
+    list.push(item);
+    compensationByEmployee.set(item.employee_id, list);
+  }
+
+  return (employees ?? []).map((employee) => {
+    const row = {
+      name: employee.name,
+      type: typeFromJobTitle(employee.job_title),
+      category: categoryFromJobTitle(employee.job_title),
+      percepcion: asNumber(employee.base_salary),
+      cantidad: Math.max(1, Math.round(asNumber(employee.quantity, 1))),
+      imss: undefined,
+      infonavit: undefined,
+      valesDespensa: undefined,
+      primaVacacional: undefined,
+      aguinaldo: undefined,
+      fondoAhorro: undefined,
+      comedor: undefined,
+      isr: undefined,
+    };
+    for (const item of compensationByEmployee.get(employee.id) ?? []) {
+      const field = COMPENSATION_FIELDS[normalizeCompensationName(item.item_name)];
+      if (field) row[field] = asNumber(item.percentage);
+    }
+    return row;
+  });
+}
+
 export function mapGameRowsToCbm({
   game,
   premises,
@@ -142,35 +175,7 @@ export function mapGameRowsToCbm({
   demandYearlyTotals,
 }) {
   const years = yearsFromGame(game);
-  const compensationByEmployee = new Map();
-  for (const item of compensation ?? []) {
-    const list = compensationByEmployee.get(item.employee_id) ?? [];
-    list.push(item);
-    compensationByEmployee.set(item.employee_id, list);
-  }
-
-  const mappedEmployees = (employees ?? []).map((employee) => {
-    const row = {
-      name: employee.name,
-      type: typeFromJobTitle(employee.job_title),
-      category: categoryFromJobTitle(employee.job_title),
-      percepcion: asNumber(employee.base_salary),
-      cantidad: Math.max(1, Math.round(asNumber(employee.quantity, 1))),
-      imss: undefined,
-      infonavit: undefined,
-      valesDespensa: undefined,
-      primaVacacional: undefined,
-      aguinaldo: undefined,
-      fondoAhorro: undefined,
-      comedor: undefined,
-      isr: undefined,
-    };
-    for (const item of compensationByEmployee.get(employee.id) ?? []) {
-      const field = COMPENSATION_FIELDS[normalizeCompensationName(item.item_name)];
-      if (field) row[field] = asNumber(item.percentage);
-    }
-    return row;
-  });
+  const mappedEmployees = mapEmployeeRows(employees, compensation);
 
   const costsByAsset = new Map();
   for (const cost of assetCosts ?? []) {
@@ -193,7 +198,14 @@ export function mapGameRowsToCbm({
       ),
     };
     if (asset.category === 'machine') {
-      machines.push({ ...item, description: asset.name, operators: 0 });
+      machines.push({
+        ...item,
+        description: asset.name,
+        operators: asNumber(asset.needed_operators, 0),
+        processSeconds: asNumber(asset.process_seconds),
+        cycleTime: asNumber(asset.cycle_time),
+        unitPrice: asNumber(asset.unit_price, 0),
+      });
       continue;
     }
     // byCategory keeps every category as-saved (whatever readInversion found,
@@ -371,6 +383,8 @@ export function mapGameRowsToCbm({
       salePrice: asNumber(bom?.sale_price),
       parts: (bomParts ?? []).map((part) => ({
         id: part.material_code,
+        // required_materials.id: game supplier prices are keyed by it.
+        requiredMaterialId: part.id,
         description: part.material,
         quantity: asNumber(part.amount, 0),
         cost: asNumber(part.price, 0),

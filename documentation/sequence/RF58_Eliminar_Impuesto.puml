@@ -1,0 +1,16 @@
+@startuml RF58_Eliminar_Impuesto
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF58 - Eliminar impuesto - Secuencia
+actor Usuario
+boundary "Taxes table" as UI
+control "taxesEditsSlice" as Redux
+Usuario -> UI ++ : confirma eliminación
+UI -->> Usuario -- : resultado
+
+UI -> Redux ++ : eliminar impuesto
+Redux -->> UI -- : estado actualizado
+UI -> UI : recalcular
+@enduml

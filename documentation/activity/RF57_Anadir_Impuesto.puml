@@ -1,0 +1,16 @@
+@startuml RF57_Anadir_Impuesto
+title RF57 - Añadir impuesto
+|Usuario|
+start
+:Seleccionar impuesto;
+:Capturar tasa o monto;
+|Sistema|
+:Validar valor;
+if (¿Es válido?) then (sí)
+  :Añadir impuesto;
+  :Recalcular utilidad y flujo;
+else (no)
+  :Mostrar error;
+endif
+stop
+@enduml

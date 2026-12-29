@@ -1,4 +1,5 @@
-import { projectYears } from '../constants.js'
+import { projectYears } from '../timeline.js'
+import { MACHINERY_CATEGORY_PATTERN } from '../../../utils/constants/projectFeasibility.js'
 import { YearSeries } from './YearSeries.js'
 
 /**
@@ -22,7 +23,6 @@ export const LaborClass = Object.freeze({
   ADMINISTRATIVE: 'administrative',
 })
 
-const MACHINERY_CATEGORY_PATTERN = /maquinaria|machinery/
 const MACHINERY_FALLBACK_LABEL = 'Machinery and Equipment'
 
 /** The four asset classes every Novus Inversion sheet has (anything else is "extra"). */

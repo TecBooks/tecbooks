@@ -1,0 +1,17 @@
+@startuml RF78_Conectarse_Lobby
+title RF78 - Conectarse al Lobby
+|Estudiante|
+start
+:Ingresar código y nombre;
+|Sistema|
+:Buscar sala activa;
+if (¿Sala existe?) then (sí)
+  :Crear o recuperar token de sesión;
+  :Guardar token en sessionStorage;
+  :Abrir WebSocket;
+  :Agregar presencia al lobby;
+else (no)
+  :Informar sala inexistente o cerrada;
+endif
+stop
+@enduml

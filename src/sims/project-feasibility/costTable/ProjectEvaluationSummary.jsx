@@ -28,13 +28,14 @@ function formatPct(value) {
 
 // Stores the rate as a decimal fraction (0.10 = 10%) but lets the user edit
 // in whole-percent terms (10 = 10%) with a % suffix - no decimal confusion.
-function PercentField({ label, value, onChange, helperText }) {
+function PercentField({ label, value, onChange, helperText, disabled = false }) {
   return (
     <TextField
       label={label}
       type="number"
       size="small"
       fullWidth
+      disabled={disabled}
       value={Number.isFinite(value) ? Number((value * 100).toFixed(2)) : 0}
       onChange={(event) => onChange(Number(event.target.value) / 100 || 0)}
       helperText={helperText}
@@ -68,8 +69,12 @@ const Stat = StatCard;
  * is built from) - reads both edits slices directly so it stays live
  * against overrides made in either table, same as Profit Summary does.
  */
-function ProjectEvaluationSummary({ project, currency }) {
-  const [riskPremium, setRiskPremium] = React.useState(0.1);
+// gameRiskPremium: in a game the teacher sets the risk premium for the whole
+// room; it replaces the manual field (shown locked). Undefined outside games.
+function ProjectEvaluationSummary({ project, currency, readOnly = false, gameRiskPremium }) {
+  const [manualRiskPremium, setRiskPremium] = React.useState(0.1);
+  const setByGame = Number.isFinite(gameRiskPremium);
+  const riskPremium = setByGame ? gameRiskPremium : manualRiskPremium;
   const [marketRate, setMarketRate] = React.useState(0);
   const [inflation, setInflation] = React.useState(0);
   const rootRef = React.useRef(null);
@@ -130,6 +135,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Best Market Interest Rate"
               value={marketRate}
               onChange={setMarketRate}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -139,6 +145,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Inflation"
               value={inflation}
               onChange={setInflation}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -175,7 +182,12 @@ function ProjectEvaluationSummary({ project, currency }) {
           label="Risk Premium"
           value={riskPremium}
           onChange={setRiskPremium}
-          helperText="No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          disabled={readOnly || setByGame}
+          helperText={
+            setByGame
+              ? "Set by the teacher for this game"
+              : "No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          }
         />
       </Box>
 

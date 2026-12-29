@@ -29,7 +29,16 @@ Projects uploaded before the year-zero picker were parsed with year zero fixed a
 
 `DELETE /api/programs/:programId/projects/:projectId` (`program.service.js` `deleteProject`) now removes the project's workbook from R2 along with its D1 game graph. Workbooks of anything deleted before that endpoint existed are still orphaned in R2 (`tecbooks-testing`, shared by production and develop) - no cleanup job yet.
 
-When `develop-gamming` merges: `game_project.project_id` references `feasibility_projects(id)` (migration 0017 there). `deleteProject` must then delete (or block on) `game_project` rows for that project before deleting it, or the D1 foreign key will fail.
+`game_project.project_id` references `feasibility_projects(id)` (migration 0017). Deleting a project (or its whole program) first deletes its `game_project` rows (`programs.model.js`, same D1 batch): the game room survives **without a project** - nothing yet tells the room's teacher, and a room left with no project cannot start.
+
+## Game: known limits of the multi-family game (worker/src/game, domain/game)
+
+- **Transformative suppliers ↔ BOM rows by position**: `TeamScenario` writes supplier costs to the Standard Bill of Materials rows in order (part i of `cbm.bom.parts` = BOM row i, as `novusFields.bomOf` maps them). If the reader ever skips or reorders BOM rows, the costs land on the wrong rows. The supplier's cost per good unit goes into `unit cost`, and the BOM row's own yield still divides it (scrap counted twice for that row).
+- **Standard rooms: no teacher notices for PREMISES edits**: `useGameNotifications` diffs only Novus premises; a teacher edit of the Standard PREMISES sheet just recalculates the team's numbers (no modal). Add it in `game/gameNotifications.js` with its test.
+- **Standard edits by cell position**: same as the dashboard edits (`standardEdits` keys = sheet / table / row / column positions of the uploaded workbook); a room keeps working because its project is fixed, but keys are not portable to another upload.
+- **Round close CPU vs Workers Free (10 ms per call)**: the close runs each team's model in one alarm call (measured in Node: 1 ms per team Manufacturing, 3-8 ms per team Standard / Transformative). A Standard room with more than ~2 teams can exceed the Free limit; the Paid plan (30 s) has no issue. If the app must stay on Free, close the teams in several alarm calls (one batch per call) instead of one.
+- **Room project cache = project at first load**: `STORAGE_KEYS.roomProject` is never refreshed; a project edited or re-uploaded while its room is open isn't seen by that room (by design: every team plays the same numbers).
+- **Rooms of a non-playable family (ENERGY)**: `GameRules.forFamily` throws when the room loads its project; nothing blocks creating that room yet (`POST /api/games/create` does not check the family).
 
 ## Calculation quirks kept on purpose by the OOP refactor
 
@@ -86,3 +95,7 @@ Fix = a model that reads `standardModelOf(cbm)` directly (step 2 of the Standard
 - Employee labor category is inferred from the **name/title** in three places (`applyDerivedBase`, `Employee.js`, `cbm-to-game.mapper.js`). `employees` has `job_title` but no category column; upload even stores type/category into `job_title`. Inflows Costs per Unit now buckets titles itself (`sumAnnualSalariesByTitle`: MOD → direct, MOID → indirect, IM / Ingeniero / Gerente de Operaciones → engineering, everyone else → administrative) then divides annual `12 × monthly × headcount` by purchase orders. Cost Table still uses the older name parse (`operacion` leftovers → indirect, unknown → dropped). Add an employee category field and stop parsing titles.
 - `computeWorkforceAnualSalaries` still divides by customer orders despite the name. Outflows still uses it via `computeProductionCost`. Do not change that shared function until Outflows is reviewed.
 - `computeAdminExpenses` sums `services[].monthlyAmount` and inflates it, but never ×12, so the series is monthly. Callers: `computeProductionCost` (Outflows Financial Expenses via `total`) and `computeInvestment` (Working Capital, loan principal → Outflows amortization, Balance long-term passives, Net Flow Graph). Outflows `calculateAdminExpenses` is the same monthly-sum bug with different inflation. Inflows Unit Costs now ×12 locally in `toCostPerWorkOrder` only. When Outflows/Investment are reviewed, annualize in the shared helper and remove that local ×12.
+
+## Resolved: Third-party authentication sessions
+
+The login flow previously used Clerk sign-in tickets and JWT-only sessions. Authentication now verifies passwords against D1 and persists opaque, hashed sessions in D1; logout and password resets revoke those records. Clerk identity synchronization and the user-table Clerk ID are removed.
