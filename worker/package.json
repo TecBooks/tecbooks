@@ -16,6 +16,8 @@
     "db:migrate:develop": "wrangler d1 migrations apply tecbooks-db-develop --env develop --remote",
     "types": "wrangler types",
     "bots": "node scripts/lobby-bots.mjs",
+    "erd": "node scripts/generate-erd.mjs",
+    "erd:check": "node scripts/generate-erd.mjs --check",
     "tail:main": "wrangler tail",
     "tail:develop": "wrangler tail --env develop"
   },

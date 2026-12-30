@@ -113,6 +113,7 @@ Open `http://localhost:5173` (redirects to `/home`). Signing up should create a 
 | `pnpm run db:migrate:main` | Apply pending migrations to the **remote production** D1 |
 | `pnpm run db:migrate:develop` | Apply pending migrations to the **remote develop** D1 |
 | `pnpm run types` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
+| `pnpm run erd` / `erd:check` | Regenerate the MER (`documentation/diagrams/MER.md` + README core block) from `migrations/` / fail if out of date |
 | `pnpm run tail:main` / `tail:develop` | Stream live logs from the deployed Worker |
 
 ## Cloudflare architecture
@@ -125,6 +126,8 @@ TecBooks runs entirely on Cloudflare's edge platform — there's no separate ser
 | API | **Workers** (Hono framework) | `worker/wrangler.jsonc`, `worker/src/index.js` |
 | Database | **D1** (SQLite at the edge) | `worker/wrangler.jsonc` bindings; schema in `worker/migrations/` |
 | File storage | **R2** | bucket `tecbooks-testing`, binding `R2` |
+| Multiplayer game rooms | **Durable Objects** (`GameRoom`, SQLite-backed, hibernatable WebSockets) | binding `GAME_ROOM`, `worker/src/durable-objects/GameRoom.js`, `worker/src/game/` |
+| Stale room cleanup | **Cron Trigger** `0 9 * * *` (09:00 UTC) | `triggers.crons` in `worker/wrangler.jsonc`, `scheduled` in `worker/src/index.js` |
 
 Two environments run end to end:
 
@@ -133,7 +136,278 @@ Two environments run end to end:
 
 Locally, `wrangler dev` emulates Workers, D1 and R2 with [Miniflare](https://developers.cloudflare.com/workers/testing/miniflare/) — state lives under `worker/.wrangler/state/` (gitignored) as real SQLite files, so nothing touches your actual Cloudflare account until you deploy or pass `--remote`. The local **main** and **develop** D1 databases are separate files too — migrating one does not migrate the other (see step 4 of [Onboarding](#onboarding)).
 
-`.github/workflows/deploy-dev.yml` only pings a webhook on push to `develop`; it doesn't build or deploy anything itself — actual deploys are the `deploy:*` pnpm scripts above.
+CI/CD (`.github/workflows/`):
+
+| Workflow | Trigger | What it does |
+|----------|---------|--------------|
+| `deploy-prod.yml` | PR / push to `main` | PR: lint + tests + build + `wrangler deploy --dry-run`. Push: deploys Pages `tecbooks-frontend` and Worker `tecbooks-worker` (`deploy:main`) |
+| `deploy-develop2.yml` | PR / push to `develop2` | Same checks; push deploys the **develop** environment (`deploy:develop`) |
+| `deploy-dev.yml` | push to `develop` | Only pings a webhook; it doesn't build or deploy anything itself |
+
+D1 migrations are **not** applied by CI: run `pnpm run db:migrate:*` in `worker/` (see [Commands reference](#commands-reference)).
+
+### Deployment diagram
+
+```mermaid
+flowchart LR
+  subgraph client["Browser (teacher / students)"]
+    spa["React SPA"]
+  end
+
+  subgraph gh["GitHub"]
+    repo["Repository"]
+    actions["GitHub Actions<br/>deploy-prod.yml (main)<br/>deploy-develop2.yml (develop2)"]
+  end
+
+  subgraph cf["Cloudflare (one set per environment: production / develop)"]
+    pages["Pages<br/>tecbooks-frontend(-develop)<br/>static build of src/"]
+    subgraph wk["Worker tecbooks-worker(-develop)"]
+      hono["Hono API<br/>routes → controllers → usecases → services → models"]
+      cron["scheduled()<br/>cron 0 9 * * *"]
+    end
+    subgraph dobj["Durable Object GameRoom<br/>(one per game: games-&lt;gameId&gt;)"]
+      session["GameSession<br/>WebSockets with hibernation<br/>ping/pong auto-response"]
+      alarms["Alarms<br/>round timer → RoundCloser"]
+      dostore[("DO storage<br/>teams, rounds, decisions,<br/>cached room project")]
+    end
+    d1[("D1<br/>tecbooks-db(-develop)")]
+    r2[("R2<br/>tecbooks-testing")]
+  end
+
+  repo -- "push / PR" --> actions
+  actions -- "vite build + wrangler pages deploy" --> pages
+  actions -- "wrangler deploy" --> wk
+  spa -- "HTTPS (static assets)" --> pages
+  spa -- "HTTPS /api (session cookie)" --> hono
+  spa <-- "WebSocket /ws (game)" --> session
+  hono -- "SQL" --> d1
+  hono -- "objects (workbooks)" --> r2
+  hono -- "stub.fetch (upgrade, /model, /broadcast)" --> session
+  cron -- "close stale rooms" --> d1
+  session --- dostore
+  alarms --- dostore
+  session -- "room / project (first load only)" --> d1
+```
+
+### Package diagram
+
+The worker has no copy of the financial model: `worker/src/game/` imports the frontend's domain (`TeamScenario`, `GameRules`, `standardEdits`, `productionLines`) and services / middleware import the shared constants (`src/utils/constants/`) with relative `../../../src/...` paths; the `@` → `../src` alias in `worker/wrangler.jsonc` resolves the `@/...` imports inside those modules. A round close and the student's dashboard run the same code.
+
+```mermaid
+flowchart TB
+  subgraph front["src/ (frontend, React + Vite)"]
+    direction TB
+    fpages["pages/ · components/ · hooks/<br/>contexts/ · store/ · tours/"]
+    fapi["api/ · adapters/ · models/"]
+    futils["utils/ (constants shared with the worker)"]
+    subgraph pf["sims/project-feasibility/"]
+      direction TB
+      pfui["pages/ · components/ · hooks/ · staging/ · validation/"]
+      pfapi["api/ (HTTP + game socket)"]
+      pfstd["standard/ (Standard dashboard, edits)"]
+      pfgame["game/ (production lines, game UI helpers)"]
+      pfcalc["balance/ · income/ · flow/ · costTable/<br/>demand/ · expenses/ · model/ · parse/"]
+      subgraph dom["domain/"]
+        direction TB
+        dproj["Project · YearSeries · model"]
+        dmodels["models/ (Manufacturing, Transformative,<br/>Education, RealEstate, Agribusiness)"]
+        dreaders["readers/ (Novus, Standard)"]
+        dstat["statements/"]
+        dgame["game/ (GameRules, TeamScenario)"]
+      end
+    end
+    mxrep["MxRep/ (isolated module)"]
+  end
+
+  subgraph back["worker/src/ (Cloudflare Worker, Hono)"]
+    direction TB
+    widx["index.js (fetch + scheduled)"]
+    wroutes["routes/"]
+    wmw["middleware/ (session, require-teacher,<br/>logger, error handler)"]
+    wctrl["controllers/"]
+    wuc["usecases/"]
+    wsvc["services/"]
+    wmodels["models/ (D1 queries) · requests/"]
+    wdo["durable-objects/ (GameRoom)"]
+    wgame["game/ (GameSession, commands/, RoundCloser, RoundClock,<br/>ProjectSource, RoomStore, Team* books)"]
+    wutils["utils/ · config/ · mappers/"]
+  end
+
+  db[("worker/migrations/ → D1")]
+
+  fpages --> fapi
+  pfui --> pfapi
+  pfui --> pfstd
+  pfui --> dom
+  pfstd --> dom
+  pfgame --> dom
+  dom --> pfcalc
+  pfapi -. "HTTPS / WebSocket" .-> wroutes
+
+  widx --> wroutes
+  wroutes --> wmw
+  wroutes --> wctrl
+  wctrl --> wuc
+  wuc --> wsvc
+  wsvc --> wmodels
+  wmodels --> db
+  widx --> wdo
+  wdo --> wgame
+  wsvc -- "stub.fetch" --> wdo
+  wgame --> wmodels
+  wgame == "imports" ==> dgame
+  wgame == "imports" ==> pfstd
+  wgame == "imports" ==> pfgame
+  wsvc == "imports" ==> pfgame
+  wsvc == "imports constants" ==> futils
+  wmw == "imports constants" ==> futils
+```
+
+### Database (MER)
+
+Core tables (accounts, Project Feasibility, Standard workbooks, game rooms), keys only. Full schema with every column, the Novus project tables and the legacy MxRep tables: [`documentation/diagrams/MER.md`](documentation/diagrams/MER.md).
+
+Both diagrams are **generated** from `worker/migrations/` — after adding a migration run `node scripts/generate-erd.mjs` in `worker/` (`--check` fails if they are out of date). Don't edit the block below by hand.
+
+<!-- erd:core:start -->
+```mermaid
+erDiagram
+  classes {
+    INTEGER id PK
+    INTEGER school_id FK
+    INTEGER teacher_id FK
+  }
+  feasibility_programs {
+    INTEGER id PK
+    INTEGER created_by FK
+  }
+  feasibility_projects {
+    INTEGER id PK
+    INTEGER program_id FK
+    INTEGER game_id FK
+  }
+  game_part_supplier_initial {
+    INTEGER game_team_id PK, FK
+    INTEGER required_material_id PK, FK
+    INTEGER supplier_id FK
+  }
+  game_project {
+    INTEGER game_id PK, FK
+    INTEGER project_id PK, FK
+  }
+  game_result_rankings {
+    INTEGER id PK
+    INTEGER game_id FK
+    INTEGER team_id FK
+  }
+  game_results {
+    INTEGER game_id PK
+    INTEGER winner_team_id FK
+  }
+  game_rooms {
+    INTEGER game_id PK
+  }
+  games {
+    INTEGER id PK
+    INTEGER class_id FK
+    INTEGER created_by FK
+  }
+  permissions {
+    INTEGER id PK
+  }
+  player_part_supplier {
+    INTEGER user_id PK, FK
+    INTEGER game_team_id PK, FK
+    INTEGER required_material_id PK, FK
+    INTEGER supplier_id FK
+  }
+  role_permission {
+    INTEGER role_id PK, FK
+    INTEGER permission_id PK, FK
+  }
+  roles {
+    INTEGER id PK
+  }
+  row_table {
+    INTEGER id PK
+    INTEGER game_id FK
+  }
+  schools {
+    INTEGER id PK
+  }
+  sessions {
+    TEXT token_hash PK
+    INTEGER user_id FK
+  }
+  standard_cells {
+    INTEGER row_id PK, FK
+    TEXT column_id PK
+  }
+  standard_columns {
+    INTEGER id PK
+    INTEGER table_id FK
+  }
+  standard_row_years {
+    INTEGER row_id PK, FK
+    INTEGER year PK
+  }
+  standard_rows {
+    INTEGER id PK
+    INTEGER table_id FK
+  }
+  standard_sheets {
+    INTEGER id PK
+    INTEGER game_id FK
+  }
+  standard_tables {
+    INTEGER id PK
+    INTEGER sheet_id FK
+  }
+  standard_workbooks {
+    INTEGER game_id PK, FK
+  }
+  suppliers {
+    INTEGER id PK
+  }
+  users {
+    INTEGER id PK
+    INTEGER school_id FK
+    INTEGER role_id FK
+  }
+  users ||--o{ classes : "teacher_id"
+  schools ||--o{ classes : "school_id"
+  users ||--o{ feasibility_programs : "created_by"
+  games ||--o{ feasibility_projects : "game_id"
+  feasibility_programs ||--o{ feasibility_projects : "program_id"
+  suppliers ||--o{ game_part_supplier_initial : "supplier_id"
+  required_materials ||--o{ game_part_supplier_initial : "required_material_id"
+  game_teams ||--o{ game_part_supplier_initial : "game_team_id"
+  feasibility_projects ||--o{ game_project : "project_id"
+  game_rooms ||--o{ game_project : "game_id"
+  game_teams ||--o{ game_result_rankings : "team_id"
+  game_results ||--o{ game_result_rankings : "game_id"
+  game_teams ||--o{ game_results : "winner_team_id"
+  users ||--o{ games : "created_by"
+  classes ||--o{ games : "class_id"
+  suppliers ||--o{ player_part_supplier : "supplier_id"
+  required_materials ||--o{ player_part_supplier : "required_material_id"
+  game_teams ||--o{ player_part_supplier : "game_team_id"
+  users ||--o{ player_part_supplier : "user_id"
+  permissions ||--o{ role_permission : "permission_id"
+  roles ||--o{ role_permission : "role_id"
+  games ||--o{ row_table : "game_id"
+  users ||--o{ sessions : "user_id"
+  standard_rows ||--o{ standard_cells : "row_id"
+  standard_tables ||--o{ standard_columns : "table_id"
+  standard_rows ||--o{ standard_row_years : "row_id"
+  standard_tables ||--o{ standard_rows : "table_id"
+  standard_workbooks ||--o{ standard_sheets : "game_id"
+  standard_sheets ||--o{ standard_tables : "sheet_id"
+  games ||--o{ standard_workbooks : "game_id"
+  roles ||--o{ users : "role_id"
+  schools ||--o{ users : "school_id"
+```
+<!-- erd:core:end -->
 
 ## Technologies
 
@@ -215,6 +489,8 @@ Requirement docs (as-built, kept current with the code): [`documentation/require
 
 - Structure & conventions — [`documentation/app_architecture/NEW_PROJECT_STRUCTURE.md`](documentation/app_architecture/NEW_PROJECT_STRUCTURE.md)
 - CBM data flow — [`documentation/diagrams/CBM_WORKFLOW.md`](documentation/diagrams/CBM_WORKFLOW.md)
+- Database MER (generated, all 69 tables) — [`documentation/diagrams/MER.md`](documentation/diagrams/MER.md); deployment and package diagrams in [Cloudflare architecture](#cloudflare-architecture)
+- Game OOP design (classes, commands, round close) — [`docs/juego/diagrama-poo-juego.md`](docs/juego/diagrama-poo-juego.md)
 - Project Feasibility Simulation (architecture, financial model, how to extend it) — [`documentation/business_logic/PROJECT_FEASIBILITY.md`](documentation/business_logic/PROJECT_FEASIBILITY.md)
 - Evaluador de Proyectos / cost table requirements (up to date) — [`documentation/requirements/50CreateTableOfCosts/`](documentation/requirements/50CreateTableOfCosts/)
 - Broader docs tree — [`documentation/`](documentation/)
