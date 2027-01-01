@@ -1,0 +1,20 @@
+@startuml RF70_Crear_Tabla_Activo_Diferido
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF70 - Activo diferido - Secuencia
+actor Usuario
+boundary "Balance" as UI
+control "computeDeferedActives" as Calc
+entity "CBM" as Model
+Usuario -> UI ++ : abre activo diferido
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : inversiones diferidas
+
+Model -> Calc ++ : assets/amortization
+
+Calc -> Calc : series por año
+Calc -->> UI -- : total activo diferido
+@enduml

@@ -1,0 +1,17 @@
+@startuml RF30_Crear_Salario
+title RF30 - Crear salario
+|Usuario|
+start
+:Abrir nómina;
+:Capturar puesto, cantidad y salario;
+|Sistema|
+:Validar salario y empleado;
+if (¿Datos válidos?) then (sí)
+  :Crear empleado en la copia del equipo;
+  :Calcular salario integrado;
+  :Recalcular costos;
+else (no)
+  :Mostrar validación;
+endif
+stop
+@enduml

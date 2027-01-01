@@ -1,0 +1,315 @@
+classDiagram
+  direction LR
+
+  class YearSeries {
+    +Map~int,number~ values
+    +at(year) number
+    +map(fn) YearSeries
+  }
+
+  class Project {
+    +General general
+    +Premises premises
+    +Product[] products
+    +Capacity capacity
+    +BomItem[] bom
+    +FixedAsset[] fixedAssets
+    +CapexPlan capex
+    +Position[] positions
+    +Expense[] expenses
+    +Loan[] loans
+    +YearSeries capitalContributions
+    +IndustryParams industry
+    +fromCbm(json)$ Project
+    +toCbm() json
+  }
+
+  class General {
+    +String companyName
+    +BusinessFamily family
+    +String country
+    +String currency
+    +int firstProjectionYear
+    +int horizon
+    +int firstOperatingYear
+    +int operationsStartMonth
+    +number initialCash
+  }
+
+  class BusinessFamily {
+    <<enumeration>>
+    MANUFACTURING
+    TRANSFORMATIVE
+    AGRIBUSINESS
+    REAL_ESTATE
+    HUMAN_CAPITAL
+    ENERGY
+  }
+
+  class Premises {
+    +YearSeries exchangeRate
+    +YearSeries policyRate
+    +YearSeries costOfFunds
+    +YearSeries cetes
+    +YearSeries usdReferenceRate
+    +YearSeries inflationMx
+    +YearSeries inflationAbroad
+    +YearSeries isr
+    +YearSeries ptu
+    +YearSeries payrollTax
+    +YearSeries riskPremium
+    +YearSeries receivablesPct
+    +YearSeries payablesPct
+    +YearSeries inventoryPct
+    +YearSeries demandGrowth
+    +Map~AssetClass,YearSeries~ depreciationRate
+    +trema(year) number
+  }
+
+  class Product {
+    +String key
+    +String name
+    +String salesUnit
+    +YearSeries volume
+    +YearSeries price
+    +number[12] seasonality
+    +Map~int,number~ history
+    +revenue(year) number
+  }
+
+  class Capacity {
+    +Map~String,YearSeries~ installed
+    +Process[] processes
+    +Map~String,YearSeries~ annualByProcess
+    +annualCapacity(year) number
+  }
+
+  class Process {
+    +String key
+    +String description
+    +number processSeconds
+    +number operators
+    +number cycleSeconds
+    +String capacityUnit
+  }
+
+  class BomItem {
+    +String key
+    +String productKey
+    +String component
+    +number quantityPerUnit
+    +String unit
+    +number unitCost
+    +number yield
+    +String category
+    +costPerUnit() number
+  }
+
+  class FixedAsset {
+    +String key
+    +String description
+    +AssetClass assetClass
+    +int purchaseYear
+    +number quantity
+    +number unitCost
+    +number usefulLife
+    +number residualValue
+    +total() number
+  }
+
+  class AssetClass {
+    <<enumeration>>
+    LAND
+    BUILDINGS
+    MACHINERY
+    VEHICLES
+    COMPUTER
+    FURNITURE
+    SOFTWARE
+    LAB_EQUIPMENT
+    BIOLOGICAL
+    BEARER_PLANTS
+  }
+
+  class CapexPlan {
+    +Map~AssetClass,YearSeries~ byClass
+    +total(year) number
+  }
+
+  class Position {
+    +String key
+    +String title
+    +String area
+    +LaborClass classification
+    +number monthlySalary
+    +number imssRate
+    +number infonavitRate
+    +number payrollTaxRate
+    +number vouchersRate
+    +number savingsRate
+    +number cafeteriaRate
+    +number christmasBonusDays
+    +number vacationDays
+    +number vacationPremium
+    +YearSeries headcount
+    +monthlyCost() number
+  }
+
+  class LaborClass {
+    <<enumeration>>
+    DIRECT
+    INDIRECT
+    ENGINEERING
+    ADMINISTRATIVE
+    SALES
+    ACADEMIC
+  }
+
+  class Expense {
+    +String key
+    +String item
+    +ExpenseCategory category
+    +ExpenseUnit unit
+    +YearSeries amount
+    +annual(year, ctx) number
+  }
+
+  class ExpenseUnit {
+    <<enumeration>>
+    PER_MONTH
+    PER_YEAR
+    PER_UNIT_SOLD
+    PER_EMPLOYEE
+    PCT_OF_REVENUE
+  }
+
+  class Loan {
+    +String key
+    +RepaymentMethod method
+    +int drawdownYear
+    +number fixedAmount
+    +number pctOfInvestment
+    +String baseRate
+    +number spread
+    +int termMonths
+    +int graceMonths
+    +schedule(premises) Amortization
+  }
+
+  class IndustryParams {
+    <<abstract>>
+  }
+
+  class ManufacturingParams {
+    +YearSeries rawMaterialDays
+    +YearSeries wipDays
+    +YearSeries finishedGoodsDays
+    +number wipCompletion
+    +String valuationMethod
+    +number normalCapacityUnits
+    +number machineryInstallationRate
+    +Map~AssetClass,number~ factoryShare
+  }
+
+  class TransformativeParams {
+    +YearSeries civilWorksAndInstallation
+    +Map~String,YearSeries~ overheadByYear
+    +Map~String,String~ allocationBases
+    +Map~String,String[]~ routingByProduct
+  }
+
+  class AgribusinessParams {
+    +number matureHectares
+    +number newPlantingHectares
+    +int newPlantingYear
+    +number landValuePerHa
+    +number bearerPlantValuePerHa
+    +YearSeries potentialYield
+    +YearSeries alternateBearing
+    +YearSeries marketableShare
+    +YearSeries establishmentCostPerHa
+    +AgapesRegime agapes
+  }
+
+  class AgapesRegime {
+    +number taxReduction
+    +int members
+    +number exemptUmaPerMember
+    +number reducedUmaPerMember
+    +number reducedUmaCap
+    +effectiveRate(revenue) number
+  }
+
+  class RealEstateParams {
+    +RealEstateModelType businessModel
+    +int operationStartYear
+    +int salesCloseYear
+    +number exitCapRate
+    +number minimumCash
+    +YearSeries occupancyRent
+    +YearSeries absorptionSale
+    +YearSeries occupancyHospitality
+    +Map~String,number~ constructionBudget
+    +Map~String,YearSeries~ disbursementSchedule
+  }
+
+  class RealEstateModelType {
+    <<enumeration>>
+    RENT
+    SALE
+    HOSPITALITY
+  }
+
+  class EducationParams {
+    +String[] programs
+    +Map~String,YearSeries~ newStudents
+    +number computerCostPerEmployee
+    +number existingFixedAssets
+    +YearSeries existingDepreciation
+  }
+
+  class EnergyParams {
+    +String technology
+    +number capacityMWac
+    +number dcAcRatio
+    +number plantFactorP50
+    +number degradation
+    +number availability
+    +number hoursPerYear
+    +int codYear
+    +number ppaPrice
+    +number ppaIndexation
+    +number spotPrice
+    +YearSeries ppaContractedMWh
+    +number debtPct
+    +number workingCapitalMonths
+  }
+
+  Project "1" *-- "1" General
+  Project "1" *-- "1" Premises
+  Project "1" *-- "1..*" Product
+  Project "1" *-- "1" Capacity
+  Project "1" *-- "0..*" BomItem
+  Project "1" *-- "0..*" FixedAsset
+  Project "1" *-- "1" CapexPlan
+  Project "1" *-- "1..*" Position
+  Project "1" *-- "0..*" Expense
+  Project "1" *-- "0..*" Loan
+  Project "1" *-- "1" IndustryParams
+  General --> BusinessFamily
+  Capacity "1" *-- "0..*" Process
+  BomItem "0..*" --> "1" Product : productKey
+  FixedAsset --> AssetClass
+  CapexPlan --> AssetClass
+  Position --> LaborClass
+  Expense --> ExpenseUnit
+
+  IndustryParams <|-- ManufacturingParams
+  IndustryParams <|-- TransformativeParams
+  IndustryParams <|-- AgribusinessParams
+  IndustryParams <|-- RealEstateParams
+  IndustryParams <|-- EducationParams
+  IndustryParams <|-- EnergyParams
+  AgribusinessParams *-- AgapesRegime
+  RealEstateParams --> RealEstateModelType
+  note for EnergyParams "Hoja Industry del futuro Standard 1.0 de Energía"

@@ -1,0 +1,26 @@
+@startuml RF11_Eliminar_Datos_Planta
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF11 - Eliminar datos de Planta - Secuencia
+actor Usuario
+boundary "UI Planta" as UI
+control "Worker Feasibility" as Worker
+database "D1" as DB
+Usuario -> UI ++ : Solicita eliminar línea
+UI -->> Usuario -- : resultado
+
+UI --> Worker : DELETE línea
+Worker -> DB ++ : verificar referencias
+DB -->> Worker -- : resultado
+
+alt sin dependencias
+  Worker -> DB ++ : DELETE
+  DB -->> Worker -- : eliminado
+  Worker -->> UI -- : confirmación
+else con dependencias
+  DB -->> Worker -- : dependencia existente
+  Worker -->> UI -- : bloqueo
+end
+@enduml

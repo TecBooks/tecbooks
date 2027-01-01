@@ -1,0 +1,9 @@
+@startuml RF72_Crear_Tabla_Pasivo_Largo_Plazo
+title RF72 - Crear tabla de pasivo a largo plazo
+|Sistema|
+start
+:Leer préstamos y financiamiento;
+:Calcular capital y amortización;
+:Obtener pasivo a largo plazo;
+stop
+@enduml

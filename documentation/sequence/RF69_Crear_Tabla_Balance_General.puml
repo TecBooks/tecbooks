@@ -1,0 +1,27 @@
+@startuml RF69_Crear_Tabla_Balance_General
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF69 - Balance General - Secuencia
+actor Usuario
+boundary "Balance\nReact" as UI
+control "computeActives" as Act
+control "computePassives" as Pas
+control "computeEquity" as Eq
+Usuario -> UI ++ : abre Balance
+UI -->> Usuario -- : resultado
+
+UI -> Act ++ : calcular activos
+Act -->> UI -- : resultado
+
+UI -> Pas ++ : calcular pasivos
+Pas -->> UI -- : resultado
+
+UI -> Eq ++ : calcular capital
+Eq -->> UI -- : resultado
+
+Act -->> UI -- : activos por año
+Pas -->> UI -- : pasivos por año
+Eq -->> UI -- : capital por año
+@enduml

@@ -1,4 +1,4 @@
-import { HORIZON_LENGTH, HORIZON_YEARS, MAX_SHEET_YEAR, MIN_SHEET_YEAR } from '../constants.js'
+import { HORIZON_LENGTH, HORIZON_YEARS, MAX_SHEET_YEAR, MIN_SHEET_YEAR } from '../../../utils/constants/projectFeasibility.js'
 
 export function emptyYearSeries(length = HORIZON_LENGTH) {
   return Array.from({ length }, () => undefined)

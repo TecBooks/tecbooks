@@ -1,4 +1,4 @@
-const D1_BATCH_SIZE = 25;
+import { D1_BATCH_SIZE } from '../utils/constants/database.js';
 
 async function runBatch(database, statements) {
   if (!statements.length) return;

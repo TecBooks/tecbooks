@@ -1,0 +1,16 @@
+@startuml RF62_Crear_Grafica_Punto_Equilibrio
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF62 - Gráfica punto de equilibrio - Secuencia
+actor Usuario
+boundary "BreakEvenChart" as UI
+entity "break-even series" as Series
+Usuario -> UI ++ : visualiza gráfica
+UI -->> Usuario -- : resultado
+
+UI -> Series ++ : obtener Cost/Sales
+Series -->> UI -- : puntos por unidades
+UI -> UI : renderizar dos curvas
+@enduml

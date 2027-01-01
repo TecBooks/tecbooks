@@ -1,3 +1,4 @@
+import { MEXICO_DATA_CACHE_MS } from "../../../utils/constants/network.js";
 /**
  * Mexico Data Fetcher
  * 
@@ -188,7 +189,6 @@ export async function fetchMexicoFinancialData() {
 /**
  * Cache configuration
  */
-const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 let cachedData = null;
 let cacheTimestamp = null;
 
@@ -200,7 +200,7 @@ export async function fetchMexicoFinancialDataCached() {
   const now = Date.now();
   
   // Return cached data if still valid
-  if (cachedData && cacheTimestamp && (now - cacheTimestamp) < CACHE_DURATION) {
+  if (cachedData && cacheTimestamp && (now - cacheTimestamp) < MEXICO_DATA_CACHE_MS) {
     console.log('[MexicoDataFetcher] Returning cached data');
     return cachedData;
   }

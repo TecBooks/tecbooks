@@ -1,0 +1,20 @@
+@startuml RF57_Anadir_Impuesto
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF57 - Añadir impuesto - Secuencia
+actor Usuario
+boundary "Taxes table/Redux" as UI
+control "taxesEditsSlice" as Redux
+Usuario -> UI ++ : captura impuesto
+UI -->> Usuario -- : resultado
+
+UI -> UI : validar tasa/monto
+alt válido
+  UI -> Redux ++ : dispatch impuesto
+  Redux -->> UI -- : estado actualizado
+  UI -> UI : recalcular utilidad neta
+else inválido
+end
+@enduml

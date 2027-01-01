@@ -1,0 +1,16 @@
+@startuml RF76_Iniciar_Sesion
+title RF76 - Iniciar sesión
+|Usuario|
+start
+:Capturar correo y contraseña;
+|Sistema|
+:Validar campos;
+if (¿Usuario existe y contraseña correcta?) then (sí)
+  :Crear sesión opaca;
+  :Guardar cookie httpOnly;
+  :Mostrar inicio del simulador;
+else (no)
+  :Mostrar error de autenticación;
+endif
+stop
+@enduml

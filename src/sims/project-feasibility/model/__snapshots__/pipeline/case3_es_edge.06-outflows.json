@@ -1,0 +1,684 @@
+{
+ "capexByYear": {
+  "2025": {
+   "machinery": 10800000,
+   "buildings": 13500000,
+   "compute": 930000,
+   "transport": 1940000,
+   "extra": {}
+  },
+  "2026": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2027": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2028": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2029": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2030": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2031": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2032": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2033": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2034": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  },
+  "2035": {
+   "machinery": 0,
+   "buildings": 0,
+   "compute": 0,
+   "transport": 0,
+   "extra": {}
+  }
+ },
+ "rows": [
+  {
+   "key": "rawMaterial",
+   "label": "Raw Materials"
+  },
+  {
+   "key": "directLabour",
+   "label": "Direct Labor"
+  },
+  {
+   "key": "indirectManufacturing",
+   "label": "Indirect Manufacturing Salaries"
+  },
+  {
+   "key": "engineeringSalaries",
+   "label": "Engineering Salaries"
+  },
+  {
+   "key": "indirectMaterials",
+   "label": "Indirect Materials"
+  },
+  {
+   "key": "administrativeSalary",
+   "label": "Administrative Salaries"
+  },
+  {
+   "key": "administrativeGeneral",
+   "label": "General Administrative Expenses"
+  },
+  {
+   "key": "salesExpenses",
+   "label": "Sales Expenses"
+  },
+  {
+   "key": "buildingPurchase",
+   "label": "Building Construction/Purchase"
+  },
+  {
+   "key": "civilWorks",
+   "label": "Civil Works (Machinery Installation)"
+  },
+  {
+   "key": "computerEquipment",
+   "label": "Computer Equipment Purchase"
+  },
+  {
+   "key": "transportEquipment",
+   "label": "Transport Equipment Purchase"
+  },
+  {
+   "key": "machineryPurchase",
+   "label": "Machinery Purchase"
+  },
+  {
+   "key": "creditPayment",
+   "label": "Credit Payment"
+  },
+  {
+   "key": "creditInterest",
+   "label": "Credit Interest"
+  },
+  {
+   "key": "taxes",
+   "label": "Taxes"
+  },
+  {
+   "key": "insurance",
+   "label": "Insurance"
+  },
+  {
+   "key": "otherExpenses",
+   "label": "Other Expenses"
+  }
+ ],
+ "outflowValues": {
+  "rawMaterial": {
+   "2025": 122348543.48,
+   "2026": 353914131.91,
+   "2027": 385336608.9,
+   "2028": 425929889.19,
+   "2029": 477236856.58,
+   "2030": 527427614.12,
+   "2031": 525453119.95,
+   "2032": 576474617.9,
+   "2033": 632450303.3,
+   "2034": 693861227.75,
+   "2035": 761235152.96
+  },
+  "directLabour": {
+   "2025": 5143525.41,
+   "2026": 5328692.33,
+   "2027": 5509873.01,
+   "2028": 5702718.57,
+   "2029": 5902313.72,
+   "2030": 6108894.7,
+   "2031": 6322706.01,
+   "2032": 6544000.72,
+   "2033": 6773040.75,
+   "2034": 7010097.17,
+   "2035": 7255450.57
+  },
+  "indirectManufacturing": {
+   "2025": 1740750.95,
+   "2026": 1803417.98,
+   "2027": 1864735.93,
+   "2028": 1930001.69,
+   "2029": 1997551.75,
+   "2030": 2067466.06,
+   "2031": 2139827.37,
+   "2032": 2214721.33,
+   "2033": 2292236.58,
+   "2034": 2372464.86,
+   "2035": 2455501.13
+  },
+  "engineeringSalaries": {
+   "2025": 2003175.71,
+   "2026": 2075290.04,
+   "2027": 2145851.9,
+   "2028": 2220956.72,
+   "2029": 2298690.21,
+   "2030": 2379144.36,
+   "2031": 2462414.42,
+   "2032": 2548598.92,
+   "2033": 2637799.88,
+   "2034": 2730122.88,
+   "2035": 2825677.18
+  },
+  "indirectMaterials": {
+   "2025": 7316442.9,
+   "2026": 21624153.46,
+   "2027": 23794535.6,
+   "2028": 26578025.09,
+   "2029": 29779579.85,
+   "2030": 32911483.12,
+   "2031": 32788274.69,
+   "2032": 35972016.16,
+   "2033": 39464898.93,
+   "2034": 43296940.61,
+   "2035": 47501073.54
+  },
+  "administrativeSalary": {
+   "2025": 7785268.06,
+   "2026": 8065537.71,
+   "2027": 8339773.78,
+   "2028": 8631665.86,
+   "2029": 8933774.16,
+   "2030": 9246456.26,
+   "2031": 9570082.23,
+   "2032": 9905035.11,
+   "2033": 10251711.33,
+   "2034": 10610521.23,
+   "2035": 10981889.47
+  },
+  "administrativeGeneral": {
+   "2025": 3756000,
+   "2026": 3891216,
+   "2027": 4027408.56,
+   "2028": 4168367.86,
+   "2029": 4314260.73,
+   "2030": 4465259.86,
+   "2031": 4621543.96,
+   "2032": 4783297.99,
+   "2033": 4950713.42,
+   "2034": 5123988.39,
+   "2035": 5303327.99
+  },
+  "salesExpenses": {
+   "2025": 0,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "buildingPurchase": {
+   "2025": 13500000,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "civilWorks": {
+   "2025": 3780000,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "computerEquipment": {
+   "2025": 930000,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "transportEquipment": {
+   "2025": 1940000,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "machineryPurchase": {
+   "2025": 10800000,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "creditPayment": {
+   "2025": 17126240.04,
+   "2026": 17126240.04,
+   "2027": 17126240.04,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "creditInterest": {
+   "2025": 3047043.54,
+   "2026": 1848206.74,
+   "2027": 649369.94,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "taxes": {
+   "2025": 0,
+   "2026": 6286360.51,
+   "2027": 10814018.3,
+   "2028": 23707145.76,
+   "2029": 27548210.8,
+   "2030": 31285911.33,
+   "2031": 30750951.03,
+   "2032": 34530775.4,
+   "2033": 38701640.7,
+   "2034": 43302357.71,
+   "2035": 48375535.14
+  },
+  "insurance": {
+   "2025": 0,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "otherExpenses": {
+   "2025": 0,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  }
+ },
+ "inflowValues": {
+  "ventas": {
+   "2025": 146328858,
+   "2026": 432483069.2,
+   "2027": 475890711.99,
+   "2028": 531560501.71,
+   "2029": 595591597.01,
+   "2030": 658229662.42,
+   "2031": 655765493.7,
+   "2032": 719440323.14,
+   "2033": 789297978.52,
+   "2034": 865938812.23,
+   "2035": 950021470.9
+  },
+  "prestamoLargoPlazo": {
+   "2025": 51378720.13,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "prestamoCortoPlazo": {
+   "2025": 0,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  },
+  "otrosIngresos": {
+   "2025": 0,
+   "2026": 0,
+   "2027": 0,
+   "2028": 0,
+   "2029": 0,
+   "2030": 0,
+   "2031": 0,
+   "2032": 0,
+   "2033": 0,
+   "2034": 0,
+   "2035": 0
+  }
+ },
+ "annualCashOutflowsTotal": {
+  "2025": 197436990.1,
+  "2026": 449133246.73,
+  "2027": 486778415.96,
+  "2028": 526038770.74,
+  "2029": 585181237.8,
+  "2030": 643062229.82,
+  "2031": 641278919.66,
+  "2032": 700143063.54,
+  "2033": 764692344.89,
+  "2034": 835477720.6,
+  "2035": 913103607.99
+ },
+ "useOutflows": {
+  "adminExpenses": {
+   "2025": 3756000,
+   "2026": 3891216,
+   "2027": 4027408.56,
+   "2028": 4168367.86,
+   "2029": 4314260.73,
+   "2030": 4465259.86,
+   "2031": 4621543.96,
+   "2032": 4783297.99,
+   "2033": 4950713.42,
+   "2034": 5123988.39,
+   "2035": 5303327.99
+  },
+  "investment": [
+   {
+    "concept": "Building",
+    "amount": 13500000
+   },
+   {
+    "concept": "Transportation",
+    "amount": 1940000
+   },
+   {
+    "concept": "Computer Equipment",
+    "amount": 930000
+   },
+   {
+    "concept": "Machinery and Equipment",
+    "amount": 10800000
+   },
+   {
+    "concept": "Working Capital",
+    "amount": 20428720.13
+   },
+   {
+    "concept": "Civil Work",
+    "amount": 3780000
+   }
+  ],
+  "services": [
+   {
+    "category": "Servicios Básicos",
+    "subcategory": "Electricity",
+    "description": "Power consumption for offices, equipment, air conditioning and lighting.",
+    "monthlyRange": 95000,
+    "notes": "Strongly depends on the size of the space, equipment use (servers, machinery) and the CFE rate (e.g., PDBT, GDMTO). Companies with their own substation may have different rates."
+   },
+   {
+    "category": "Servicios Básicos",
+    "subcategory": "Water",
+    "description": "Water consumption for restrooms, kitchen and cleaning.",
+    "monthlyRange": 8000,
+    "notes": "Rates vary by municipality and type of use (commercial/industrial). Consumption volume is key."
+   },
+   {
+    "category": "Servicios Básicos",
+    "subcategory": "Landline Telephone",
+    "description": "Phone lines for internal and external communication.",
+    "monthlyRange": 5000,
+    "notes": "Multi-line packages with unlimited calls are usually cheaper per line."
+   },
+   {
+    "category": "Servicios Básicos",
+    "subcategory": "Internet",
+    "description": "Company-wide broadband connection (fiber optic recommended).",
+    "monthlyRange": 8000,
+    "notes": "Will vary by speed (Mbps), provider and whether extra services are included (e.g., VPN, static IP). 50-100 employees require a fast, stable service."
+   },
+   {
+    "category": "Otros Servicios",
+    "subcategory": "Cleaning",
+    "description": "Cleaning staff or outsourced cleaning company.",
+    "monthlyRange": 30000,
+    "notes": "Can be in-house staff or an external service billed by the hour/day. Depends on facility size and frequency."
+   },
+   {
+    "category": "Otros Servicios",
+    "subcategory": "Security",
+    "description": "Alarm systems, cameras and/or security staff.",
+    "monthlyRange": 25000,
+    "notes": "Varies by desired security level and whether it is a monitoring service or on-site staff."
+   },
+   {
+    "category": "Otros Servicios",
+    "subcategory": "Maintenance",
+    "description": "Facility maintenance (air conditioning, plumbing, electrical, etc.).",
+    "monthlyRange": 15000,
+    "notes": "Can be preventive or corrective. Some months will be higher than others."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Office/Space Rent",
+    "description": "Rent for the sales and liaison office in Mexico City (the plant is owned).",
+    "monthlyRange": 35000,
+    "notes": "Highly dependent on location (area, city), size of the space and amenities."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Office Supplies",
+    "description": "Stationery, toner, pens, desk supplies, etc.",
+    "monthlyRange": 8000,
+    "notes": "Varies with usage volume and whether processes are digitized."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Software and Licenses",
+    "description": "Accounting software, CRM, ERP, office suite, specialized software.",
+    "monthlyRange": 15000,
+    "notes": "Many software products are paid per license or per user. An ERP for 50-100 employees can be a significant investment."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Accounting/Tax Services",
+    "description": "External accounting firm for tax and accounting management.",
+    "monthlyRange": 20000,
+    "notes": "Depends on the complexity of the operation and transaction volume."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Legal Advisory",
+    "description": "Legal consulting for contracts, labor matters and compliance.",
+    "monthlyRange": 15000,
+    "notes": "Can be a recurring retainer or per-project fee. Varies according to need."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Insurance",
+    "description": "General liability, office and equipment insurance.",
+    "monthlyRange": 5000,
+    "notes": "Annual payments prorated monthly."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Training and Development",
+    "description": "Courses, workshops and seminars for administrative staff.",
+    "monthlyRange": 10000,
+    "notes": "Investment in team growth and skills. May vary."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Travel and Entertainment Expenses",
+    "description": "Per diem, business meals, transportation to meetings.",
+    "monthlyRange": 10000,
+    "notes": "Depends on the nature of the business and travel frequency."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Advertising and Marketing (Internal)",
+    "description": "Internal communication materials, employee events.",
+    "monthlyRange": 5000,
+    "notes": "If there is an in-house marketing department, its expenses would be recorded here."
+   },
+   {
+    "category": "Gastos Administrativos",
+    "subcategory": "Other (Kitchen Supplies, Coffee, etc.)",
+    "description": "Coffee, bottled water, snacks for employees and visitors.",
+    "monthlyRange": 4000,
+    "notes": "Small touches that contribute to the work environment."
+   }
+  ],
+  "amortizationInterests": {
+   "amortization": 1427186.67,
+   "interest": [
+    299709.2,
+    291383.95,
+    283058.69,
+    274733.43,
+    266408.18,
+    258082.92,
+    249757.67,
+    241432.41,
+    233107.16,
+    224781.9,
+    216456.65,
+    208131.39,
+    192670.2,
+    184642.28,
+    176614.35,
+    168586.43,
+    160558.5,
+    152530.58,
+    144502.65,
+    136474.73,
+    128446.8,
+    120418.88,
+    112390.95,
+    104363.03,
+    92767.13,
+    85036.54,
+    77305.94,
+    69575.35,
+    61844.76,
+    54114.16,
+    46383.57,
+    38652.97,
+    30922.38,
+    23191.78,
+    15461.19,
+    7730.59
+   ],
+   "yearAmortization": [
+    17126240.04,
+    17126240.04,
+    17126240.04
+   ],
+   "yearInterest": [
+    3047043.54,
+    1782199.35,
+    602986.37
+   ]
+  },
+  "totalFinancialExpenses": [
+   3047043.54,
+   1782199.35,
+   602986.37,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

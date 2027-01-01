@@ -1,0 +1,30 @@
+@startuml RF09_Crear_Datos_Planta
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF09 - Crear datos de Planta - Secuencia
+actor Usuario
+boundary "ProductionLinesPanel\nReact" as UI
+control "production-line\nvalidación" as Validator
+boundary "Feasibility API" as API
+control "ProductionLines\nWorker" as Worker
+database "D1" as DB
+Usuario -> UI ++ : Captura datos de línea
+UI -->> Usuario -- : resultado
+
+UI -> Validator ++ : validateProductionLineUpdate()
+Validator -->> UI -- : resultado
+
+alt datos válidos
+  UI --> API : PUT/crear datos de producción
+  API -> Worker ++ : controlador + servicio
+
+  Worker -> DB ++ : INSERT production_line / yearly
+  DB -->> Worker -- : línea creada
+  Worker -->> UI -- : datos persistidos
+  UI -> UI : calcularAnnualCapacity()
+else datos inválidos
+  Validator -->> UI -- : errores
+end
+@enduml

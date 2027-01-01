@@ -23,6 +23,8 @@ import {
   insertPremises,
 } from '../models/project-write.model.js';
 import { mapCbmToGamePlan } from '../mappers/cbm-to-game.mapper.js';
+import { toStandardWorkbookPlan } from '../mappers/standard-workbook.mapper.js';
+import { insertStandardWorkbook } from '../models/standard-workbook.model.js';
 import { toProgramResponse } from '../mappers/program.mapper.js';
 import { deleteProjectWorkbook, projectObjectKey, putProjectWorkbook } from './r2.service.js';
 
@@ -179,7 +181,7 @@ function logCbmToGamePlan(plan, { projectName, fileName }) {
   });
 }
 
-async function persistGameFromPlan(database, plan, { classId, createdBy }) {
+async function persistGameFromPlan(database, plan, standardPlan, { classId, createdBy }) {
   await ensureFullTimeSchedule(database);
 
   const game = await insertGame(database, {
@@ -197,6 +199,9 @@ async function persistGameFromPlan(database, plan, { classId, createdBy }) {
   await insertEmployeesForTeam(database, team.id, plan.employees);
   await insertBomGraph(database, team.id, plan.bom, plan.capacity);
   await insertDemand(database, game.id, plan.demand);
+  // Standard 1.0 upload: every sheet table, lossless (the family models
+  // calculate from them). Null for a Novus file.
+  await insertStandardWorkbook(database, game.id, standardPlan);
 
   return game.id;
 }
@@ -227,7 +232,10 @@ export async function createProgram(env, { name, projects, files, createdBy }) {
         projectName: project.name,
         fileName: file?.name,
       });
-      const gameId = await persistGameFromPlan(env.DB, plan, { classId, createdBy });
+      const gameId = await persistGameFromPlan(env.DB, plan, toStandardWorkbookPlan(project.cbm), {
+        classId,
+        createdBy,
+      });
       createdGameIds.push(gameId);
 
       const r2Key = projectObjectKey({
@@ -280,8 +288,9 @@ export async function listPrograms(database, createdBy) {
 }
 
 /**
- * Deletes one project the user owns: its catalog row, its whole Novus game
- * graph in D1 (deleteGameGraph) and its workbook in R2. A program left with
+ * Deletes one project the user owns: its catalog row, its whole game graph in
+ * D1 (deleteGameGraph: Novus tables + Standard workbook tables) and its
+ * workbook in R2. A program left with
  * no projects is deleted too - an empty program has nothing to open.
  *
  * Order matters for the D1 foreign keys: feasibility_projects.game_id →

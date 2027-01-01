@@ -1,0 +1,37 @@
+@startuml RF00_Subir_Programa_Proyectos
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF00 - Subir Programa de proyectos - Secuencia
+actor Usuario
+boundary "NewProgram\nStagingContext" as UI
+control "parseNovusProject" as Parser
+control "coherenceChecks" as Validate
+boundary "programs.api" as API
+control "programs.controller" as Ctrl
+control "program.service" as Service
+database "D1" as DB
+collections "R2" as R2
+Usuario -> UI ++ : Selecciona Excel y año cero
+UI -->> Usuario -- : resultado
+
+UI -> Parser ++ : XLSX + parseNovusProject
+
+Parser -> Validate ++ : checkProjectCoherence
+Validate -->> Parser -- : errores/advertencias
+alt válido
+  UI --> API : POST multipart /api/programs
+  API -> Ctrl ++ : createProgramController
+
+  Ctrl -> Service ++ : crear programa/proyectos
+
+  Service -> R2 ++ : guardar workbook
+  R2 -->> Service -- : r2_key
+  Service -> DB ++ : INSERT programa, juego y tablas Novus
+  DB -->> Service -- : proyecto creado
+  Service -->> API -- : programa
+else inválido
+  Parser -->> UI -- : mantener staging
+end
+@enduml

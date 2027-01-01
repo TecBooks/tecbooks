@@ -1,0 +1,555 @@
+% Modelo matemático y causal - Transformative Processes (procesos de transformación) (TECBooks)
+% GENERADO por docs/modelos/_generador/build.mjs desde modelo.data.mjs: no editar a mano.
+% Compilar con pdflatex o xelatex (dos pasadas, para el índice y las páginas).
+\documentclass[11pt,a4paper]{article}
+
+%==========================================================================
+% PAQUETES
+%==========================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{graphicx,adjustbox}
+\usepackage{enumitem}
+\usepackage{pdflscape}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,babel}
+\usepackage{hyperref}
+
+%==========================================================================
+% ESTILO: colores, títulos, encabezado y cajas
+%==========================================================================
+\definecolor{tbink}{HTML}{1D2430}
+\definecolor{tbmuted}{HTML}{5B6575}
+\definecolor{tbline}{HTML}{D8DDE5}
+\definecolor{tbformula}{HTML}{F3F5F9}
+\definecolor{tbrow}{HTML}{F6F7F9}
+\definecolor{tbhead}{HTML}{E8ECF2}
+\colorlet{grpinput}{blue!60!black}
+\colorlet{grpcalendar}{orange!70!black}
+\colorlet{grpdriver}{green!45!black}
+\colorlet{grpstatement}{cyan!45!black}
+\colorlet{grpevaluation}{red!60!black}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Modelo matemático y causal: Transformative Processes (procesos de transformación)}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setcounter{secnumdepth}{0}
+
+\titleformat{\section}{\LARGE\sffamily\bfseries\color{tbink}}{}{0em}{}[\vspace{-0.6em}{\color{tbline}\rule{\linewidth}{0.8pt}}]
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{tbmuted}TECBooks \textbar\ Transformative Processes (procesos de transformación)}
+\fancyhead[R]{\small\sffamily\color{tbmuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Caja de un paso: {color}{número}{título}
+\newtcolorbox{paso}[3]{enhanced,breakable,colback=white,colframe=#1,colbacktitle=#1,
+  coltitle=white,fonttitle=\large\sffamily\bfseries,arc=2mm,boxrule=0.7pt,
+  left=4mm,right=4mm,top=2mm,bottom=3mm,before skip=5mm,after skip=5mm,
+  title={Paso #2\hspace{0.7em}{\normalfont\textbar}\hspace{0.7em}#3}}
+% Caja gris de fórmulas
+\newtcolorbox{formula}{enhanced,colback=tbformula,colframe=tbformula,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=1mm,after skip=2mm,halign=center}
+% Aviso con barra lateral: {color base}
+\newtcolorbox{aviso}[1]{enhanced,breakable,colback=#1!5,colframe=#1!60!black,boxrule=0pt,
+  leftrule=2.5pt,sharp corners,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=3mm,after skip=3mm}
+% Etiqueta de bloque dentro de un paso
+\newcommand{\etiqueta}[1]{\par\smallskip{\sffamily\footnotesize\bfseries\color{tbmuted}\MakeUppercase{#1}}\par\nobreak\vspace{0.2em}}
+
+\begin{document}
+
+%==========================================================================
+% PORTADA E ÍNDICE
+%==========================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\sffamily\color{tbmuted}TECBooks -- Project Feasibility}\\[0.8em]
+{\Huge\sffamily\bfseries\color{tbink}Modelo matemático y causal}\\[0.6em]
+{\LARGE\sffamily Transformative Processes (procesos de transformación)}\\[0.5em]
+{\sffamily\color{tbmuted}Motor Standard 1.0 sobre el motor Novus \textbar\ 14 pasos \textbar\ 23 nodos causales}
+\vspace{1.5cm}
+\end{center}
+\tableofcontents
+\newpage
+
+%==========================================================================
+% INTRODUCCIÓN
+%==========================================================================
+\section{Qué es este documento}
+
+Qué calcula TECBooks con un Excel de \textbf{Transformative Processes} (una planta que transforma materiales en uno o varios productos, con una ruta de procesos): paso por paso y en el orden del código, desde que lee las hojas hasta la decisión \textbf{Aceptar / Rechazar}.
+
+\texttt{TransformativeModel} \textbf{hereda} de \texttt{ManufacturingModel}: usa los mismos estados financieros y la misma evaluación del motor Novus, y cambia solo tres \emph{hooks} leyendo las tablas Standard del archivo (producción, \% de obra civil y materiales indirectos). Además agrega sus operaciones propias, que se ven en la pestaña \emph{Production Operations}: ruta de producción, gastos indirectos de fabricación y costo unitario. Los pasos heredados se resumen aquí; el detalle está en el documento de Manufacturing.
+
+Código: \texttt{TransformativeModel.js}, \texttt{processRouting.js}, \texttt{StandardInputs} y lo heredado de \texttt{ManufacturingModel.js}.
+
+\begin{aviso}{blue}\textsf{\textbf{Cómo se comprueba.}}\ La hoja \emph{Operaciones} del template trae las fórmulas, pero no resultados guardados. \texttt{transformativeModel.test.js} comprueba el modelo contra los datos de ejemplo que el propio template declara (notas de Investment, Expenses y BOM) y contra las fórmulas de Operaciones resueltas a mano.\end{aviso}
+
+\begin{aviso}{orange}\textsf{\textbf{Regla de lectura dinámica.}}\ Ninguna fórmula usa una celda fija. Productos, componentes de la BOM, procesos, renglones del calendario de planta y partidas de gastos indirectos se leen por key o etiqueta, y las sumas recorren \textbf{todos} los que tenga la tabla. Lo que no se puede usar (calendario vacío, proceso sin tiempos, producto sin componentes, base de asignación desconocida, ruta por producto) se reporta como \emph{warning}.\end{aviso}
+
+\section{Mapa rápido}
+
+Los pasos van en el orden del código. Cada caja de paso tiene el color de su grupo en el grafo causal.
+
+\rowcolors{2}{tbrow}{white}
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{8.4cm} r}
+\toprule
+\rowcolor{tbhead} \textbf{Paso} & \textbf{Qué calcula} & \textbf{Produce} & \textbf{Pág.} \\
+\midrule
+\endhead
+\hyperref[paso:0]{\textbf{0}} & Lectura del Excel & El CBM Novus más las tablas Standard (Demand, BOM, Capacity, Industry). & \pageref{paso:0} \\
+\hyperref[paso:1]{\textbf{1}} & Inflación & $I_t$. & \pageref{paso:1} \\
+\hyperref[paso:2]{\textbf{2}} & Producción (hook): unidades, precio, costo de material y rendimiento & $CO$, $P$, $c$ y $q$, que reemplazan a los de Manufacturing. & \pageref{paso:2} \\
+\hyperref[paso:3]{\textbf{3}} & Ventas netas y materia prima (heredado) & $VN$, $OT$ y $MP$. & \pageref{paso:3} \\
+\hyperref[paso:4]{\textbf{4}} & Ruta de producción (op\_02 a op\_06, op\_09, op\_10) & Cuello de botella, capacidad anual $CAP$, utilización $u$, horas máquina $HM$ y horas de mano de obra directa $HMO$. & \pageref{paso:4} \\
+\hyperref[paso:5]{\textbf{5}} & Gastos indirectos de fabricación (op\_11, op\_12) & $GIFA$ (gastos indirectos absorbidos) y la tasa por partida. & \pageref{paso:5} \\
+\hyperref[paso:6]{\textbf{6}} & Materiales indirectos (hook) & $MI$. & \pageref{paso:6} \\
+\hyperref[paso:7]{\textbf{7}} & Nómina y costo de ventas (heredado) & $CV$ y $UB$. & \pageref{paso:7} \\
+\hyperref[paso:8]{\textbf{8}} & Costo unitario de producción (op\_18) & $CU$. & \pageref{paso:8} \\
+\hyperref[paso:9]{\textbf{9}} & Servicios, depreciación y utilidad de operación (heredado) & $GOP$ y $UO$. & \pageref{paso:9} \\
+\hyperref[paso:10]{\textbf{10}} & Financiamiento (hook en la obra civil) & $A$, $Int$ y $Pr$. & \pageref{paso:10} \\
+\hyperref[paso:11]{\textbf{11}} & Impuestos y utilidad neta (heredado) & $UAI$, impuestos y $UN$. & \pageref{paso:11} \\
+\hyperref[paso:12]{\textbf{12}} & Flujo de efectivo y balance (heredado) & $C_t$ (saldo final de efectivo). & \pageref{paso:12} \\
+\hyperref[paso:13]{\textbf{13}} & Evaluación (heredado) & TREMA, VPN, TIR y decisión. & \pageref{paso:13} \\
+\bottomrule
+\end{longtable}
+
+\section{Notación}
+
+\rowcolors{2}{tbrow}{white}
+\begin{longtable}{>{$}p{3.2cm}<{$} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{5.8cm}}
+\toprule
+\rowcolor{tbhead} \textbf{Símbolo} & \textbf{Significado} & \textbf{Origen (hoja $\triangleright$ key)} \\
+\midrule
+\endhead
+t,\ y_t & Índice del año (0 = primer año) y su año calendario & General \\
+\pi_t,\ I_t & Inflación e índice de inflación acumulado ($I_0=1$) & PREMISES $\triangleright$ \texttt{inflation\_mexico} \\
+V_{p,t},\ P_{p,t} & Volumen y precio del producto $p$ & Demand \\
+q^{bom}_{p,k},\ c_{p,k},\ \eta_{p,k} & Cantidad por unidad, costo unitario y rendimiento del componente $k$ & Bill of Materials \\
+q_t & Rendimiento de calidad & Capacity $\triangleright$ \texttt{quality\_yield} \\
+h,\ s,\ \ell,\ dw,\ wm,\ my & Horas por turno, turnos por día, líneas, días por semana, semanas por mes, meses por año & Capacity $\triangleright$ Installed capacity \\
+\tau_r,\ o_r,\ e_{r,t} & Tiempo del proceso $r$ (segundos), operadores y eficiencia & Capacity $\triangleright$ Processes, Annual data by process \\
+GIF_{o,t} & Monto de la partida $o$ de gastos indirectos de fabricación & Industry $\triangleright$ Manufacturing overhead \\
+\text{base}_o & Base de asignación: horas máquina, horas de mano de obra o unidades & Industry $\triangleright$ Overhead allocation bases \\
+\omega & Obra civil e instalación como \% de la maquinaria & Industry $\triangleright$ \texttt{civil\_works\_and\_installation} \\
+TC & Tipo de cambio de los montos Standard & General $\triangleright$ currency rate \\
+\bottomrule
+\end{longtable}
+
+$\mathbf{1}[\cdot]$ vale 1 si la condición se cumple y 0 si no.
+
+%==========================================================================
+% PASOS DEL CÁLCULO
+%==========================================================================
+\section{Pasos del cálculo}
+
+%==========================================================================
+% PASO 0: Lectura del Excel
+%==========================================================================
+\phantomsection\label{paso:0}
+\addcontentsline{toc}{subsection}{Paso 0 -- Lectura del Excel}
+\begin{paso}{grpinput}{0}{Lectura del Excel}
+\etiqueta{Qué hace}
+\texttt{StandardReader} guarda todas las tablas del archivo en \texttt{cbm.standard.sheets} y \texttt{novusFields.js} llena con ellas los campos Novus (empleados, servicios, activos, premisas), así que los estados heredados de Manufacturing funcionan sin cambios. Los \emph{hooks} de esta familia leen directamente las tablas Standard. Todos los montos Standard se multiplican por el tipo de cambio $TC$.
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ El CBM Novus más las tablas Standard (Demand, BOM, Capacity, Industry).\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 1: Inflación
+%==========================================================================
+\phantomsection\label{paso:1}
+\addcontentsline{toc}{subsection}{Paso 1 -- Inflación}
+\begin{paso}{grpcalendar}{1}{Inflación}
+\etiqueta{Qué hace}
+Los \emph{hooks} usan el índice de inflación acumulado de las tablas Standard. Los pasos heredados usan la inflación del motor Novus (encadenada para servicios y $(1+\pi_t)^t$ para la nómina).
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle I_0=1,\qquad I_t=I_{t-1}(1+\pi_t)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $I_t$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 2: Producción (hook): unidades, precio, costo de material y rendimiento
+%==========================================================================
+\phantomsection\label{paso:2}
+\addcontentsline{toc}{subsection}{Paso 2 -- Producción (hook): unidades, precio, costo de material y rendimiento}
+\begin{paso}{grpdriver}{2}{Producción (hook): unidades, precio, costo de material y rendimiento}
+\etiqueta{Qué hace}
+Las unidades del año son la suma de los volúmenes de Demand; si un año no tiene volumen capturado, se usa la proyección Novus. Con varios productos, el precio y el costo de material son el \textbf{promedio ponderado} por la participación de cada producto en las unidades. El costo de material por unidad de cada producto (op\_07) suma sus componentes de la BOM entre su rendimiento, y se actualiza con el índice de inflación (op\_08). El rendimiento de calidad sale de Capacity.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle CO_t=\sum_pV_{p,t},\qquad w_{p,t}=\frac{V_{p,t}}{CO_t},\qquad m_p=\sum_k\frac{q^{bom}_{p,k}\,c_{p,k}}{\eta_{p,k}}\ \ (\eta\ \text{en blanco}=1)$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle P_t=TC\sum_pw_{p,t}\tilde P_{p,t},\qquad c_t=TC\,I_t\sum_pw_{p,t}\,m_p,\qquad q_t=\text{Capacity}_t$}
+\end{formula}
+
+\etiqueta{Notas}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]\small
+  \item Un producto sin componentes en la BOM tiene costo de material 0 y genera un \emph{warning}. Con un solo producto, los componentes sin nombre de producto son suyos.
+\end{itemize}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $CO$, $P$, $c$ y $q$, que reemplazan a los de Manufacturing.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 3: Ventas netas y materia prima (heredado)
+%==========================================================================
+\phantomsection\label{paso:3}
+\addcontentsline{toc}{subsection}{Paso 3 -- Ventas netas y materia prima (heredado)}
+\begin{paso}{grpdriver}{3}{Ventas netas y materia prima (heredado)}
+\etiqueta{Qué hace}
+Igual que en Manufacturing: ventas = unidades $\times$ precio; materia prima = órdenes de trabajo $\times$ costo de material.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle VN_t=CO_t\,P_t,\qquad OT_t=\frac{CO_t}{q_t},\qquad MP_t=OT_t\,c_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $VN$, $OT$ y $MP$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 4: Ruta de producción (op_02 a op_06, op_09, op_10)
+%==========================================================================
+\phantomsection\label{paso:4}
+\addcontentsline{toc}{subsection}{Paso 4 -- Ruta de producción (op\_02 a op\_06, op\_09, op\_10)}
+\begin{paso}{grpdriver}{4}{Ruta de producción (op\_02 a op\_06, op\_09, op\_10)}
+\etiqueta{Qué hace}
+Calcula la capacidad de la planta con su cuello de botella. Para cada proceso: el ciclo es el tiempo entre los operadores, y el tiempo efectivo es el ciclo entre la eficiencia del año. El proceso más lento es el \textbf{cuello de botella} y define cuántas unidades por hora salen. Las horas de planta son el producto de los 6 renglones del calendario. También se calculan la utilización y las horas máquina y de mano de obra, que son bases de asignación del paso 5.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle HP_t=h\cdot s\cdot\ell\cdot dw\cdot wm\cdot my,\qquad \text{ciclo}_r=\frac{\tau_r}{o_r},\qquad \text{ef}_{r,t}=\frac{\text{ciclo}_r}{e_{r,t}},\qquad \text{lab}_{r,t}=\frac{\tau_r}{e_{r,t}}$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle CB_t=\max_r\text{ef}_{r,t},\qquad CAP_t=\frac{3600}{CB_t}HP_t,\qquad u_t=\frac{OT_t}{CAP_t}$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle HM_t=\frac{OT_t\sum_r\text{ef}_{r,t}}{3600},\qquad HMO_t=\frac{OT_t\sum_r\text{lab}_{r,t}}{3600}$}
+\end{formula}
+
+\etiqueta{Notas}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]\small
+  \item Si falta un renglón del calendario, la capacidad no se calcula y se genera un \emph{warning}. Una eficiencia en blanco vale 1. Todos los productos comparten la misma ruta; la ruta por producto de Industry se reporta como \emph{warning} (aún no se calcula).
+\end{itemize}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ Cuello de botella, capacidad anual $CAP$, utilización $u$, horas máquina $HM$ y horas de mano de obra directa $HMO$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 5: Gastos indirectos de fabricación (op_11, op_12)
+%==========================================================================
+\phantomsection\label{paso:5}
+\addcontentsline{toc}{subsection}{Paso 5 -- Gastos indirectos de fabricación (op\_11, op\_12)}
+\begin{paso}{grpdriver}{5}{Gastos indirectos de fabricación (op\_11, op\_12)}
+\etiqueta{Qué hace}
+Cada partida de Industry $\triangleright$ Manufacturing overhead (electricidad, mantenimiento, seguros\dots{}) tiene una base de asignación. La tasa es el monto entre el total de la base del año. Como toda la producción comparte la ruta, el absorbido total es el monto completo (cuando la base es mayor que 0). Una base desconocida usa unidades producidas y genera un \emph{warning}.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle \text{tasa}_{o,t}=\frac{TC\,GIF_{o,t}}{\text{base}_{o,t}},\qquad \text{base}\in\{HM_t,\ HMO_t,\ OT_t\}$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle GIFA_t=\sum_o TC\,GIF_{o,t}\,\mathbf{1}[\text{base}_{o,t}>0]$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $GIFA$ (gastos indirectos absorbidos) y la tasa por partida.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 6: Materiales indirectos (hook)
+%==========================================================================
+\phantomsection\label{paso:6}
+\addcontentsline{toc}{subsection}{Paso 6 -- Materiales indirectos (hook)}
+\begin{paso}{grpdriver}{6}{Materiales indirectos (hook)}
+\etiqueta{Qué hace}
+Si el usuario capturó montos de gastos indirectos de fabricación, el renglón de materiales indirectos del costo de ventas es el absorbido del paso 5. Si no, se usa la regla Novus: \% de las ventas.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle MI_t=\begin{cases}GIFA_t & \text{si hay montos capturados}\\ k^{ind}_t\,VN_t & \text{si no}\end{cases}$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $MI$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 7: Nómina y costo de ventas (heredado)
+%==========================================================================
+\phantomsection\label{paso:7}
+\addcontentsline{toc}{subsection}{Paso 7 -- Nómina y costo de ventas (heredado)}
+\begin{paso}{grpdriver}{7}{Nómina y costo de ventas (heredado)}
+\etiqueta{Qué hace}
+La nómina por clase laboral (MOD, MOI, ingeniería, administrativa) y el costo de ventas son los de Manufacturing. La nómina administrativa va a gastos de operación.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle CV_t=MP_t+N^{MOD}_t+N^{MOI}_t+N^{ING}_t+MI_t,\qquad UB_t=VN_t-CV_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $CV$ y $UB$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 8: Costo unitario de producción (op_18)
+%==========================================================================
+\phantomsection\label{paso:8}
+\addcontentsline{toc}{subsection}{Paso 8 -- Costo unitario de producción (op\_18)}
+\begin{paso}{grpstatement}{8}{Costo unitario de producción (op\_18)}
+\etiqueta{Qué hace}
+El costo de ventas del año entre las órdenes de trabajo fabricadas. El desglose (material, mano de obra directa e indirecta, ingeniería, indirectos) sale en la pestaña \emph{Production Operations}.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle CU_t=\frac{CV_t}{OT_t}\qquad(OT_t=0\Rightarrow CU_t=0)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $CU$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 9: Servicios, depreciación y utilidad de operación (heredado)
+%==========================================================================
+\phantomsection\label{paso:9}
+\addcontentsline{toc}{subsection}{Paso 9 -- Servicios, depreciación y utilidad de operación (heredado)}
+\begin{paso}{grpdriver}{9}{Servicios, depreciación y utilidad de operación (heredado)}
+\etiqueta{Qué hace}
+Servicios (suma mensual $\times$ 12, encadenada con la inflación), depreciación por activo (valor del año $\times$ tasa) y gastos de operación = servicios + nómina administrativa + depreciación.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle GOP_t=GA_t+N^{ADM}_t+D_t,\qquad UO_t=UB_t-GOP_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $GOP$ y $UO$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 10: Financiamiento (hook en la obra civil)
+%==========================================================================
+\phantomsection\label{paso:10}
+\addcontentsline{toc}{subsection}{Paso 10 -- Financiamiento (hook en la obra civil)}
+\begin{paso}{grpdriver}{10}{Financiamiento (hook en la obra civil)}
+\etiqueta{Qué hace}
+El mismo préstamo de Manufacturing: activos del año cero + obra civil + un año de sueldos y servicios, amortizado en línea recta a la tasa líder del año cero. Solo cambia la obra civil: su \% sale de Industry $\triangleright$ \texttt{civil\_works\_and\_installation} del primer año (si no está, 35 \%).
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle A=MAQ_0+V^{otros}_0+\omega\,MAQ_0+\textstyle\sum_cN^c_0+GA_0,\qquad p=\frac{A}{M},\qquad Int_k=\frac{i_0}{12}\big(A-(k-1)p\big)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $A$, $Int$ y $Pr$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 11: Impuestos y utilidad neta (heredado)
+%==========================================================================
+\phantomsection\label{paso:11}
+\addcontentsline{toc}{subsection}{Paso 11 -- Impuestos y utilidad neta (heredado)}
+\begin{paso}{grpstatement}{11}{Impuestos y utilidad neta (heredado)}
+\etiqueta{Qué hace}
+Como en el template Novus, se restan interés y principal antes de impuestos. ISR y PTU se calculan sobre la misma UAI y valen 0 en un año con pérdida.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle UAI_t=UO_t-Int_t-Pr_t,\qquad UN_t=UAI_t-(\tau^{ISR}_t+\tau^{PTU}_t)\max(UAI_t,0)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $UAI$, impuestos y $UN$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 12: Flujo de efectivo y balance (heredado)
+%==========================================================================
+\phantomsection\label{paso:12}
+\addcontentsline{toc}{subsection}{Paso 12 -- Flujo de efectivo y balance (heredado)}
+\begin{paso}{grpstatement}{12}{Flujo de efectivo y balance (heredado)}
+\etiqueta{Qué hace}
+Entradas: saldo inicial, ventas y préstamo; salidas: costos, nóminas, servicios, compras de activos (en su año de adquisición), maquinaria y obra civil, principal, intereses e impuestos. El saldo final se encadena. El balance es el de Manufacturing.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle C_t=C_{t-1}+VN_t+\mathbf{1}[t=0]A-S_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $C_t$ (saldo final de efectivo).\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 13: Evaluación (heredado)
+%==========================================================================
+\phantomsection\label{paso:13}
+\addcontentsline{toc}{subsection}{Paso 13 -- Evaluación (heredado)}
+\begin{paso}{grpevaluation}{13}{Evaluación (heredado)}
+\etiqueta{Qué hace}
+La metodología Novus, que es fija: TIR y VPN sobre el saldo final de efectivo de cada año. TREMA = tasa líder del año cero + inflación del año cero + prima de riesgo (la captura el profesor). Se acepta si VPN > 0 y TIR > TREMA.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle VPN=\sum_{t=0}^{T-1}\frac{C_t}{(1+TREMA)^{t+1}},\qquad \text{Aceptar}\iff VPN>0\ \wedge\ TIR>TREMA$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ TREMA, VPN, TIR y decisión.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% MODELO CAUSAL (página horizontal)
+%==========================================================================
+\begin{landscape}
+\section{Modelo causal}
+
+Cada flecha $X\to Y$ significa ``$Y$ se calcula con $X$''. Las columnas van en el
+orden del cálculo; no hay ciclos, así que el modelo se calcula de una sola pasada.
+
+\begin{center}
+\adjustbox{max width=\linewidth,max totalheight=0.78\textheight}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]},
+  input/.style={draw=blue!60!black,rounded corners,fill=blue!8,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  calendar/.style={draw=orange!70!black,rounded corners,fill=orange!14,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  driver/.style={draw=green!45!black,rounded corners,fill=green!12,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  statement/.style={draw=cyan!45!black,rounded corners,fill=cyan!10,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  evaluation/.style={draw=red!60!black,rounded corners,fill=red!10,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  e/.style={->,draw=black!40}
+]
+\node[input] (PRE) at (0.00,0.00) {\textbf{PREMISES}\\inflación, \%, tasas};
+\node[input] (DEM) at (0.00,-1.15) {\textbf{Demand}\\volumen, precio};
+\node[input] (BOM) at (0.00,-2.30) {\textbf{BOM}\\componentes};
+\node[input] (CAP) at (0.00,-3.45) {\textbf{Capacity}\\calendario, procesos};
+\node[input] (IND) at (0.00,-4.60) {\textbf{Industry}\\GIF, bases, obra civil};
+\node[input] (NOV) at (0.00,-5.75) {\textbf{Campos Novus}\\empleados, activos\dots{}};
+\node[input] (PROF) at (0.00,-6.90) {\textbf{Profesor}\\prima de riesgo};
+\node[calendar] (INF) at (3.10,-1.72) {\textbf{Inflación}\\índice I};
+\node[driver] (PROD) at (6.20,-2.88) {\textbf{Producción}\\CO, P, c, q};
+\node[driver] (VN) at (9.30,-2.88) {\textbf{Ventas, MP}\\VN, OT, MP};
+\node[driver] (RUT) at (9.30,-4.02) {\textbf{Ruta}\\cuello, CAP, horas};
+\node[driver] (GIF) at (12.40,-3.45) {\textbf{Indirectos fab.}\\tasa, absorbido};
+\node[driver] (MI) at (15.50,-3.45) {\textbf{Mat. indirectos}\\GIF o \% ventas};
+\node[driver] (N) at (3.10,-2.88) {\textbf{Nómina}\\por clase};
+\node[driver] (OPX) at (3.10,-4.02) {\textbf{Servicios, dep.}\\GA, D};
+\node[driver] (FIN) at (6.20,-4.02) {\textbf{Préstamo}\\A, Int, Pr};
+\node[statement] (CV) at (18.60,-3.45) {\textbf{Costo de ventas}\\CV, UB};
+\node[statement] (CU) at (21.70,-4.02) {\textbf{Costo unitario}\\CV $\div$ OT};
+\node[statement] (UO) at (21.70,-2.88) {\textbf{Utilidad operación}\\GOP, UO};
+\node[statement] (TX) at (24.80,-3.45) {\textbf{Impuestos}\\UAI, UN};
+\node[statement] (CF) at (27.90,-3.45) {\textbf{Flujo y balance}\\saldo final C};
+\node[evaluation] (TR) at (3.10,-5.17) {\textbf{TREMA}\\tasa líder + $\pi$ + $\theta$};
+\node[evaluation] (DEC) at (31.00,-3.45) {\textbf{VPN, TIR}\\decisión};
+\draw[e] (PRE.east) to[out=0,in=180] (INF.west);
+\draw[e] (DEM.east) to[out=0,in=180] (PROD.west);
+\draw[e] (BOM.east) to[out=0,in=180] (PROD.west);
+\draw[e] (CAP.east) to[out=0,in=180] (PROD.west);
+\draw[e] (INF.east) to[out=0,in=180] (PROD.west);
+\draw[e] (NOV.east) to[out=0,in=180] (PROD.west);
+\draw[e] (PROD.east) to[out=0,in=180] (VN.west);
+\draw[e] (CAP.east) to[out=0,in=180] (RUT.west);
+\draw[e] (PROD.east) to[out=0,in=180] (RUT.west);
+\draw[e] (IND.east) to[out=0,in=180] (GIF.west);
+\draw[e] (RUT.east) to[out=0,in=180] (GIF.west);
+\draw[e] (GIF.east) to[out=0,in=180] (MI.west);
+\draw[e] (VN.east) to[out=0,in=180] (MI.west);
+\draw[e] (PRE.east) to[out=0,in=180] (MI.west);
+\draw[e] (NOV.east) to[out=0,in=180] (N.west);
+\draw[e] (PRE.east) to[out=0,in=180] (N.west);
+\draw[e] (VN.east) to[out=0,in=180] (CV.west);
+\draw[e] (N.east) to[out=0,in=180] (CV.west);
+\draw[e] (MI.east) to[out=0,in=180] (CV.west);
+\draw[e] (CV.east) to[out=0,in=180] (CU.west);
+\draw[e] (RUT.east) to[out=0,in=180] (CU.west);
+\draw[e] (NOV.east) to[out=0,in=180] (OPX.west);
+\draw[e] (PRE.east) to[out=0,in=180] (OPX.west);
+\draw[e] (CV.east) to[out=0,in=180] (UO.west);
+\draw[e] (N.east) to[out=0,in=180] (UO.west);
+\draw[e] (OPX.east) to[out=0,in=180] (UO.west);
+\draw[e] (NOV.east) to[out=0,in=180] (FIN.west);
+\draw[e] (IND.east) to[out=0,in=180] (FIN.west);
+\draw[e] (N.east) to[out=0,in=180] (FIN.west);
+\draw[e] (OPX.east) to[out=0,in=180] (FIN.west);
+\draw[e] (PRE.east) to[out=0,in=180] (FIN.west);
+\draw[e] (UO.east) to[out=0,in=180] (TX.west);
+\draw[e] (FIN.east) to[out=0,in=180] (TX.west);
+\draw[e] (PRE.east) to[out=0,in=180] (TX.west);
+\draw[e] (CV.east) to[out=0,in=180] (CF.west);
+\draw[e] (N.east) to[out=0,in=180] (CF.west);
+\draw[e] (OPX.east) to[out=0,in=180] (CF.west);
+\draw[e] (FIN.east) to[out=0,in=180] (CF.west);
+\draw[e] (TX.east) to[out=0,in=180] (CF.west);
+\draw[e] (NOV.east) to[out=0,in=180] (CF.west);
+\draw[e] (PRE.east) to[out=0,in=180] (TR.west);
+\draw[e] (PROF.east) to[out=0,in=180] (TR.west);
+\draw[e] (CF.east) to[out=0,in=180] (DEC.west);
+\draw[e] (TR.east) to[out=0,in=180] (DEC.west);
+\end{tikzpicture}}
+
+\vspace{0.6em}
+{\small\sffamily
+\tikz[baseline=-0.6ex]\draw[draw=blue!60!black,fill=blue!8,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Entradas (hojas)\qquad
+\tikz[baseline=-0.6ex]\draw[draw=orange!70!black,fill=orange!14,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Calendario / selector\qquad
+\tikz[baseline=-0.6ex]\draw[draw=green!45!black,fill=green!12,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Drivers\qquad
+\tikz[baseline=-0.6ex]\draw[draw=cyan!45!black,fill=cyan!10,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Estados financieros\qquad
+\tikz[baseline=-0.6ex]\draw[draw=red!60!black,fill=red!10,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Evaluación}
+\end{center}
+\end{landscape}
+
+\section{Efectos causales clave}
+
+\begin{itemize}[itemsep=4pt]
+  \item \textbf{Cuello de botella $\rightarrow$ capacidad.} El proceso más lento fija la capacidad anual. Mejorar otro proceso no cambia la capacidad; bajar el tiempo efectivo del cuello de botella (más operadores o más eficiencia) sí.
+  \item \textbf{Rendimiento de calidad $\rightarrow$ órdenes de trabajo $\rightarrow$ material, capacidad e indirectos.} Un rendimiento bajo obliga a fabricar más órdenes: sube la materia prima, la utilización y las horas que absorben los gastos indirectos.
+  \item \textbf{Gastos indirectos capturados $\rightarrow$ costo de ventas.} Cuando el usuario captura los montos de Manufacturing overhead, estos reemplazan al \% de ventas de materiales indirectos. Así el costo deja de moverse con el precio y pasa a moverse con las horas y las unidades.
+  \item \textbf{Mezcla de productos $\rightarrow$ precio y costo.} Con varios productos, el precio y el costo de material son promedios ponderados por volumen: cambiar la mezcla mueve el margen aunque los precios no cambien.
+\end{itemize}
+
+%==========================================================================
+% EJEMPLO RESUELTO
+%==========================================================================
+\section{Ejemplo resuelto: template Transformative}
+
+Archivo \texttt{transformative.xlsx}: horizonte 2025--2035. El cuello de botella es el proceso \emph{Assembly 15}. No trae montos de gastos indirectos, así que los materiales indirectos usan el \% de ventas. Prima de riesgo 0.
+
+\begin{center}\small
+\rowcolors{2}{tbrow}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{5.6cm}}
+\toprule
+\rowcolor{tbhead} \textbf{Concepto} & \textbf{Valor} \\
+\midrule
+Unidades 2025 / 2026 / 2035 & 16,000 / 84,881 / 149,634 \\
+Rendimiento de calidad 2025 / 2026 / 2027 en adelante & 0.80 / 0.85 / 0.90 \\
+Precio por unidad 2025 $\rightarrow$ 2035 & 7,700 $\rightarrow$ 10,757 \\
+Costo de material por unidad 2025 (nota de la BOM) $\rightarrow$ 2035 & 6,121 $\rightarrow$ 8,551 \\
+Órdenes de trabajo 2025 / 2026 & 20,000 / 99,860 \\
+Capacidad anual 2026 (cuello Assembly 15) & 162,000 \\
+Utilización 2026 & 61.64 \% \\
+Ventas netas 2025 / 2026 & 123,200,000 / 675,805,546 \\
+Utilidad bruta 2025 / 2026 / 2027 & -14,488,600 / 569,175 / 40,159,534 \\
+Costo unitario 2025 / 2026 (CV $\div$ OT) & 6,884 / 6,762 \\
+Obra civil (35 \% de 8,060,000) & 2,821,000 \\
+Monto financiado (60 meses al 16 \%) & 40,809,696 \\
+Saldo final de efectivo 2025 / 2030 / 2035 & -18,473,548 / 16,064,935 / 192,494,338 \\
+TREMA (16 \% + inflación 2025 + 0) & 20.30 \% \\
+TIR / VPN & 24.97 \% / 23,332,856 \\
+\midrule
+\rowcolor{green!45!black!12} \textbf{Decisión} & \textbf{Aceptar (VPN > 0 y 24.97 \% > 20.30 \%)} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{aviso}{blue}\textsf{\textbf{Lectura.}}\ El margen por unidad es estrecho (el material cuesta 80 \% del precio), así que la planta necesita volumen: en 2025 pierde, en 2026 apenas cubre su costo de ventas y desde 2027 deja utilidad. La utilización va de 36 \% a 87 \%, así que hay holgura para crecer sin invertir en otra línea. La TIR pasa la TREMA por menos de 5 puntos, así que el proyecto es sensible al precio y al rendimiento.\end{aviso}
+
+\end{document}

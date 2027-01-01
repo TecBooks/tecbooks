@@ -1,0 +1,11 @@
+@startuml RF63_Crear_Tabla_Flujo_Efectivo
+title RF63 - Crear tabla de flujo de efectivo
+|Sistema|
+start
+:Leer entradas y salidas;
+:Calcular saldo inicial;
+:Sumar ingresos;
+:Restar egresos;
+:Construir flujo neto por año;
+stop
+@enduml

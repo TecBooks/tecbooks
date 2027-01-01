@@ -1,0 +1,23 @@
+@startuml RF53_Modificar_Costo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF53 - Modificar costo - Secuencia
+actor Usuario
+boundary "Cost Table" as UI
+control "costTable.store" as Redux
+control "overrides sync" as Sync
+database "D1" as DB
+Usuario -> UI ++ : cambia valor
+UI -->> Usuario -- : resultado
+
+UI -> Redux ++ : guardar edición local
+Redux -->> UI -- : resultado
+
+UI -> Sync ++ : useOverridesSync
+
+Sync --> DB : PUT /api/feasibility/:gameId/rows
+DB -->> Sync -- : persistido
+Sync -->> UI -- : estado actualizado
+@enduml

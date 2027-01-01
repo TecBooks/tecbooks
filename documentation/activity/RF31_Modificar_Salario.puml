@@ -1,0 +1,16 @@
+@startuml RF31_Modificar_Salario
+title RF31 - Modificar salario
+|Usuario|
+start
+:Seleccionar empleado;
+:Modificar percepción o prestaciones;
+|Sistema|
+:Validar nuevos valores;
+if (¿Son válidos?) then (sí)
+  :Actualizar nómina del equipo;
+  :Recalcular salario integrado y utilidades;
+else (no)
+  :Solicitar corrección;
+endif
+stop
+@enduml

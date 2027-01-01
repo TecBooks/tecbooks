@@ -1,0 +1,17 @@
+@startuml RF80_Terminar_Partida
+title RF80 - Terminar partida
+|Durable Object|
+start
+:Cerrar ronda vencida;
+:Calcular flujo neto y saldo por equipo;
+:Guardar resultados;
+:Transmitir round_closed;
+if (¿Última ronda?) then (sí)
+  :Cambiar estado a game_over;
+  :Cerrar sala en D1;
+  :Transmitir game_over;
+else (no)
+  :Iniciar siguiente ronda;
+endif
+stop
+@enduml

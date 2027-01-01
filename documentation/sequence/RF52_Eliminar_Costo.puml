@@ -1,0 +1,16 @@
+@startuml RF52_Eliminar_Costo
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF52 - Eliminar costo - Secuencia
+actor Usuario
+boundary "Cost Table" as UI
+control "costTable.store" as Redux
+Usuario -> UI ++ : confirma eliminación
+UI -->> Usuario -- : resultado
+
+UI -> Redux ++ : eliminar edición/fila
+Redux -->> UI -- : nuevo estado
+UI -> UI : recalcular
+@enduml

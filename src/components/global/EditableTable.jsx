@@ -5,6 +5,7 @@ import AddIcon from '@mui/icons-material/Add'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import formatCurrency from '@/utils/sims/program/formatCurrency.util'
+import InfoTooltip from '@/components/global/InfoTooltip'
 
 // Same Tailwind look as components/global/TableContainer.jsx (the shared
 // card+table shell for financial data) - kept as its own component here
@@ -159,13 +160,28 @@ function EditableLabelCell({ label, onCommit }) {
  *   Read-only derived rows rendered after the Total row (e.g. Gross Profit) -
  *   not editable, not counted into the Total sum, recomputed live from the
  *   already override-aware column total so they stay in sync with edits.
+ * @param {boolean} [showTotal=true] false for a statement whose rows are not
+ *   summed (an income statement already has its own subtotal rows).
+ * @param {(rowKey: string, columnKey: string|number, value: number) => void} [onEditCell]
+ *   Without a `slice`: an `editable` cell's edit goes here (the caller owns
+ *   the value and recalculates), not to a Redux override.
+ *
+ * A row may also carry `formatValue` (its own format, e.g. %),
+ * `emphasis: true` (a subtotal: bold, top border) and `tooltip` (ⓘ next to
+ * its label).
  */
+const NO_OVERRIDES = {}
+const NO_CUSTOM_ROWS = []
+const selectNoOverrides = () => NO_OVERRIDES
+const selectNoCustomRows = () => NO_CUSTOM_ROWS
+
 function EditableTable({
   title, slice, columns, rows, getValue, totalLabel = 'Total', formatValue = defaultFormat, summaryRows = [], currency,
+  showTotal = true, onEditCell,
 }) {
   const dispatch = useDispatch()
-  const overrides = useSelector(slice.selectOverrides)
-  const customRows = useSelector(slice.selectCustomRows)
+  const overrides = useSelector(slice ? slice.selectOverrides : selectNoOverrides)
+  const customRows = useSelector(slice ? slice.selectCustomRows : selectNoCustomRows)
   const [totalExpanded, setTotalExpanded] = React.useState(false)
 
   const effectiveValue = (rowKey, columnKey, computedValue) => {
@@ -173,9 +189,14 @@ function EditableTable({
     return key in overrides ? overrides[key] : computedValue
   }
 
-  const totalsByColumn = columns.map(({ key: columnKey }) => (
-    slice.effectiveTotal({ overrides, customRows }, rows, getValue, columnKey)
-  ))
+  const commitCell = (rowKey, columnKey, value) =>
+    slice ? dispatch(slice.actions.setOverride({ rowKey, columnKey, value })) : onEditCell?.(rowKey, columnKey, value)
+
+  const totalsByColumn = columns.map(({ key: columnKey }) => {
+    if (!showTotal) return 0
+    if (!slice) return rows.reduce((sum, row) => sum + (Number(getValue(row.key, columnKey)) || 0), 0)
+    return slice.effectiveTotal({ overrides, customRows }, rows, getValue, columnKey)
+  })
 
   const totalFormula = [...rows.map((row) => row.label), ...customRows.map((row) => row.label)].join(' + ')
 
@@ -211,9 +232,10 @@ function EditableTable({
               <TableRow
                 key={row.key}
                 className={`group transition-colors hover:bg-slate-50/60 ${rowIndex % 2 === 1 ? 'bg-slate-50/30' : ''}`}
+                sx={row.emphasis ? { '& > td': { fontWeight: 700, borderTop: '1px solid #cbd5e1' } } : undefined}
               >
                 <TableCell align="right" className={CELL_PAD}>
-                  {ROWS_EDITABLE && (
+                  {ROWS_EDITABLE && slice && (
                     <IconButton
                       size="small"
                       aria-label="add row"
@@ -224,15 +246,20 @@ function EditableTable({
                     </IconButton>
                   )}
                 </TableCell>
-                <TableCell className={`${CELL_PAD} whitespace-nowrap text-slate-700`}>{row.label}</TableCell>
+                <TableCell className={`${CELL_PAD} whitespace-nowrap ${row.emphasis ? 'text-slate-900' : 'text-slate-700'}`}>
+                  <span className="inline-flex items-center">
+                    {row.label}
+                    <InfoTooltip title={row.tooltip} />
+                  </span>
+                </TableCell>
                 {columns.map(({ key: columnKey }) => (
                   <EditableValueCell
                     key={columnKey}
                     value={effectiveValue(row.key, columnKey, getValue(row.key, columnKey))}
-                    onCommit={(value) => dispatch(slice.actions.setOverride({ rowKey: row.key, columnKey, value }))}
-                    formatValue={formatValue}
+                    onCommit={(value) => commitCell(row.key, columnKey, value)}
+                    formatValue={row.formatValue ?? formatValue}
                     currency={currency}
-                    editable={ROWS_EDITABLE || Boolean(row.editable)}
+                    editable={(ROWS_EDITABLE && Boolean(slice)) || Boolean(row.editable)}
                   />
                 ))}
               </TableRow>
@@ -299,7 +326,7 @@ function EditableTable({
               </TableRow>
             )}
 
-            <TableRow className="bg-slate-50/80">
+            {showTotal && <TableRow className="bg-slate-50/80">
               <TableCell className="border-t border-slate-300" />
               <TableCell className={`${CELL_PAD} whitespace-nowrap border-t border-slate-300 font-semibold text-slate-900`}>
                 <span className="inline-flex items-center gap-1">
@@ -326,9 +353,9 @@ function EditableTable({
                   {formatValue(totalsByColumn[index], currency)}
                 </TableCell>
               ))}
-            </TableRow>
+            </TableRow>}
 
-            {totalExpanded && (
+            {showTotal && totalExpanded && (
               <TableRow className="bg-slate-50/50">
                 <TableCell colSpan={columns.length + 2} className="whitespace-nowrap py-1.5 pl-9 pr-2 italic text-slate-500">
                   = {totalFormula}

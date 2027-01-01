@@ -27,6 +27,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    include: ['src/**/*.test.{js,jsx}'],
+    // worker/src/game: the game room classes (vitest, for the "@" alias the
+    // shared model needs). Other worker tests use node:test (node --test).
+    include: ['src/**/*.test.{js,jsx}', 'worker/src/game/**/*.test.js'],
   },
 })

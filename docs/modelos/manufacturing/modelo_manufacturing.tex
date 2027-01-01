@@ -1,0 +1,626 @@
+% Modelo matemático y causal - Manufacturing (template Novus) (TECBooks)
+% GENERADO por docs/modelos/_generador/build.mjs desde modelo.data.mjs: no editar a mano.
+% Compilar con pdflatex o xelatex (dos pasadas, para el índice y las páginas).
+\documentclass[11pt,a4paper]{article}
+
+%==========================================================================
+% PAQUETES
+%==========================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{graphicx,adjustbox}
+\usepackage{enumitem}
+\usepackage{pdflscape}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,babel}
+\usepackage{hyperref}
+
+%==========================================================================
+% ESTILO: colores, títulos, encabezado y cajas
+%==========================================================================
+\definecolor{tbink}{HTML}{1D2430}
+\definecolor{tbmuted}{HTML}{5B6575}
+\definecolor{tbline}{HTML}{D8DDE5}
+\definecolor{tbformula}{HTML}{F3F5F9}
+\definecolor{tbrow}{HTML}{F6F7F9}
+\definecolor{tbhead}{HTML}{E8ECF2}
+\colorlet{grpinput}{blue!60!black}
+\colorlet{grpcalendar}{orange!70!black}
+\colorlet{grpdriver}{green!45!black}
+\colorlet{grpstatement}{cyan!45!black}
+\colorlet{grpevaluation}{red!60!black}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Modelo matemático y causal: Manufacturing (template Novus)}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setcounter{secnumdepth}{0}
+
+\titleformat{\section}{\LARGE\sffamily\bfseries\color{tbink}}{}{0em}{}[\vspace{-0.6em}{\color{tbline}\rule{\linewidth}{0.8pt}}]
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{tbmuted}TECBooks \textbar\ Manufacturing (template Novus)}
+\fancyhead[R]{\small\sffamily\color{tbmuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Caja de un paso: {color}{número}{título}
+\newtcolorbox{paso}[3]{enhanced,breakable,colback=white,colframe=#1,colbacktitle=#1,
+  coltitle=white,fonttitle=\large\sffamily\bfseries,arc=2mm,boxrule=0.7pt,
+  left=4mm,right=4mm,top=2mm,bottom=3mm,before skip=5mm,after skip=5mm,
+  title={Paso #2\hspace{0.7em}{\normalfont\textbar}\hspace{0.7em}#3}}
+% Caja gris de fórmulas
+\newtcolorbox{formula}{enhanced,colback=tbformula,colframe=tbformula,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=1mm,after skip=2mm,halign=center}
+% Aviso con barra lateral: {color base}
+\newtcolorbox{aviso}[1]{enhanced,breakable,colback=#1!5,colframe=#1!60!black,boxrule=0pt,
+  leftrule=2.5pt,sharp corners,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=3mm,after skip=3mm}
+% Etiqueta de bloque dentro de un paso
+\newcommand{\etiqueta}[1]{\par\smallskip{\sffamily\footnotesize\bfseries\color{tbmuted}\MakeUppercase{#1}}\par\nobreak\vspace{0.2em}}
+
+\begin{document}
+
+%==========================================================================
+% PORTADA E ÍNDICE
+%==========================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\sffamily\color{tbmuted}TECBooks -- Project Feasibility}\\[0.8em]
+{\Huge\sffamily\bfseries\color{tbink}Modelo matemático y causal}\\[0.6em]
+{\LARGE\sffamily Manufacturing (template Novus)}\\[0.5em]
+{\sffamily\color{tbmuted}Motor Novus \textbar\ 17 pasos \textbar\ 26 nodos causales}
+\vspace{1.5cm}
+\end{center}
+\tableofcontents
+\newpage
+
+%==========================================================================
+% INTRODUCCIÓN
+%==========================================================================
+\section{Qué es este documento}
+
+Qué calcula TECBooks con un Excel de \textbf{Manufacturing} (template Novus: un producto que se vende por órdenes de compra, se fabrica con una lista de materiales y tiene un rendimiento de calidad): paso por paso y en el orden del código, desde que lee las hojas hasta la decisión \textbf{Aceptar / Rechazar}.
+
+Código: \texttt{ManufacturingModel.js} y sus componentes \texttt{Payroll}, \texttt{DepreciationSchedule}, \texttt{Amortization} y \texttt{Evaluation}, más las funciones de \texttt{utils/dashboard/costCalculations.js} y \texttt{cashFlowRows.js}. \textbf{Transformative Processes} hereda este modelo y solo cambia algunos pasos (ver su documento).
+
+Algunas reglas de este motor son distintas a las de los templates Standard (por ejemplo, la evaluación se hace sobre el saldo de efectivo y el principal del préstamo se resta antes de impuestos). Se documentan tal como están: son la metodología del template Novus y no se cambian.
+
+\begin{aviso}{blue}\textsf{\textbf{Cómo se comprueba.}}\ Los estados se comparan con los resultados del template Novus en \texttt{cbmGolden.test.js} (3 libros de prueba con su oráculo) y en \texttt{bilingualAndDynamic.test.js} (template en español e inglés; por ejemplo, la TIR de referencia de 119.8 \% del template en español).\end{aviso}
+
+\begin{aviso}{orange}\textsf{\textbf{Regla de lectura dinámica.}}\ Ninguna fórmula usa una celda fija: los renglones se leen por etiqueta (en español o inglés), y las sumas recorren \textbf{todos} los puestos, servicios y activos, también las categorías de inversión nuevas (cada una con su renglón de compra en el flujo). Los puestos sin clase laboral no entran a la nómina, pero se listan como aviso (\emph{unclassified}).\end{aviso}
+
+\section{Mapa rápido}
+
+Los pasos van en el orden del código. Cada caja de paso tiene el color de su grupo en el grafo causal.
+
+\rowcolors{2}{tbrow}{white}
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{8.4cm} r}
+\toprule
+\rowcolor{tbhead} \textbf{Paso} & \textbf{Qué calcula} & \textbf{Produce} & \textbf{Pág.} \\
+\midrule
+\endhead
+\hyperref[paso:0]{\textbf{0}} & Lectura del Excel & El CBM: horizonte de años, año cero y todas las tablas de entrada. & \pageref{paso:0} \\
+\hyperref[paso:1]{\textbf{1}} & Inflación & Los dos factores de inflación. & \pageref{paso:1} \\
+\hyperref[paso:2]{\textbf{2}} & Demanda: órdenes de compra & $CO_t$ (unidades vendidas por año). & \pageref{paso:2} \\
+\hyperref[paso:3]{\textbf{3}} & Precio, costo de material y rendimiento & $P_t$, $c_t$ y $q_t$. & \pageref{paso:3} \\
+\hyperref[paso:4]{\textbf{4}} & Ventas netas y materia prima & $VN$ (ventas netas), $OT$ y $MP$ (materia prima). & \pageref{paso:4} \\
+\hyperref[paso:5]{\textbf{5}} & Nómina por clase & $N^{MOD}$, $N^{MOI}$, $N^{ING}$ y $N^{ADM}$. & \pageref{paso:5} \\
+\hyperref[paso:6]{\textbf{6}} & Materiales indirectos & $MI$. & \pageref{paso:6} \\
+\hyperref[paso:7]{\textbf{7}} & Costo de ventas y utilidad bruta & $CV$ y $UB$. & \pageref{paso:7} \\
+\hyperref[paso:8]{\textbf{8}} & Servicios (gastos generales de administración) & $GA$. & \pageref{paso:8} \\
+\hyperref[paso:9]{\textbf{9}} & Depreciación & $D$ y el activo fijo bruto, acumulado y neto. & \pageref{paso:9} \\
+\hyperref[paso:10]{\textbf{10}} & Gastos de operación y utilidad de operación & $GOP$ y $UO$. & \pageref{paso:10} \\
+\hyperref[paso:11]{\textbf{11}} & Financiamiento & $A$ (monto financiado), $Int$ (intereses), $Pr$ (principal) y el principal pendiente. & \pageref{paso:11} \\
+\hyperref[paso:12]{\textbf{12}} & Utilidad antes de impuestos, impuestos y utilidad neta & $UAI$, $ISR$, $PTU$ y $UN$. & \pageref{paso:12} \\
+\hyperref[paso:13]{\textbf{13}} & Inversión (capex) & Compras por categoría y año. & \pageref{paso:13} \\
+\hyperref[paso:14]{\textbf{14}} & Flujo de efectivo & $C_t$ (saldo final de efectivo), que es el flujo que evalúa el paso 16. & \pageref{paso:14} \\
+\hyperref[paso:15]{\textbf{15}} & Balance general & Activo circulante, activo fijo y pasivo. & \pageref{paso:15} \\
+\hyperref[paso:16]{\textbf{16}} & Evaluación: TREMA, VPN, TIR y decisión & TREMA, VPN, TIR y decisión. & \pageref{paso:16} \\
+\bottomrule
+\end{longtable}
+
+\section{Notación}
+
+\rowcolors{2}{tbrow}{white}
+\begin{longtable}{>{$}p{3.2cm}<{$} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{5.8cm}}
+\toprule
+\rowcolor{tbhead} \textbf{Símbolo} & \textbf{Significado} & \textbf{Origen (hoja $\triangleright$ key)} \\
+\midrule
+\endhead
+t=0..T-1,\ y_t & Índice del año (0 = año cero) y su año calendario & Premisas / COs \\
+\pi_t & Inflación nacional del año $t$ & Premisas $\triangleright$ inflación nacional \\
+g & Crecimiento anual de la demanda & Premisas $\triangleright$ demanda anual \\
+CO_t & Órdenes de compra (unidades vendidas) & COs \\
+P_0,\ c_0 & Precio de venta y costo de material por unidad del año cero & BOM \\
+q_t & Rendimiento de calidad & Capacidad \\
+k^{ind}_t & Costo indirecto de producto como \% de ventas & Premisas \\
+n_j,\ w_j & Plantilla y costo mensual integrado del puesto $j$ & Empleados \\
+m_s & Monto mensual del servicio $s$ & Servicios \\
+V_{a,t},\ \delta_{a,t} & Valor del activo $a$ en el año y su tasa de depreciación & Inversión / Premisas \\
+i_0,\ M & Tasa líder del año cero y plazo del préstamo en meses & Premisas / Financiamiento \\
+\tau^{ISR}_t,\ \tau^{PTU}_t & Tasas de ISR y PTU & Premisas \\
+C^{ini} & Dinero inicial & Premisas \\
+\theta & Prima de riesgo & la captura el profesor en la evaluación \\
+\bottomrule
+\end{longtable}
+
+$\mathbf{1}[\cdot]$ vale 1 si la condición se cumple y 0 si no.
+
+%==========================================================================
+% PASOS DEL CÁLCULO
+%==========================================================================
+\section{Pasos del cálculo}
+
+%==========================================================================
+% PASO 0: Lectura del Excel
+%==========================================================================
+\phantomsection\label{paso:0}
+\addcontentsline{toc}{subsection}{Paso 0 -- Lectura del Excel}
+\begin{paso}{grpinput}{0}{Lectura del Excel}
+\etiqueta{Qué hace}
+\texttt{parseNovusProject} lee el template Novus (Premisas, COs, BOM, Capacidad, Empleados, Servicios, Inversión y Financiamiento, en español o inglés) y arma el CBM. Un Excel Standard de Manufacturing llena esos mismos campos con \texttt{novusFields.js}. \texttt{Project} es la vista tipada que leen los cálculos.
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ El CBM: horizonte de años, año cero y todas las tablas de entrada.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 1: Inflación
+%==========================================================================
+\phantomsection\label{paso:1}
+\addcontentsline{toc}{subsection}{Paso 1 -- Inflación}
+\begin{paso}{grpcalendar}{1}{Inflación}
+\etiqueta{Qué hace}
+El motor usa la inflación de dos maneras, y las dos se dejan como están. Precio, costo de material y servicios se \textbf{encadenan} año con año. La nómina usa $(1+\pi_t)^t$ con la inflación del propio año (diferencia conocida, marcada en las pruebas).
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle \text{encadenada: } x_t=x_{t-1}(1+\pi_t),\qquad \text{nómina: } \iota_t=(1+\pi_t)^{\,t}$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ Los dos factores de inflación.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 2: Demanda: órdenes de compra
+%==========================================================================
+\phantomsection\label{paso:2}
+\addcontentsline{toc}{subsection}{Paso 2 -- Demanda: órdenes de compra}
+\begin{paso}{grpdriver}{2}{Demanda: órdenes de compra}
+\etiqueta{Qué hace}
+El año cero es el real de la hoja COs. Si el año cero está incompleto, se anualiza: unidades de los meses observados entre su participación mensual. La base de proyección es el promedio de ese año anualizado y los años de historia. Cada año siguiente crece con la demanda anual de Premisas. Un total que la hoja COs dé para un año del horizonte reemplaza la proyección.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle \hat{CO}_0=\frac{\sum_{k\le k^*}CO^{mes}_k}{\sum_{k\le k^*,\,CO_k>0}s_k},\qquad B=\text{promedio}\big(\hat{CO}_0,\ \text{historia}\big)$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle CO_0=\text{real},\qquad CO_t=B\,(1+g)^{t}\quad(t\ge1)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $CO_t$ (unidades vendidas por año).\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 3: Precio, costo de material y rendimiento
+%==========================================================================
+\phantomsection\label{paso:3}
+\addcontentsline{toc}{subsection}{Paso 3 -- Precio, costo de material y rendimiento}
+\begin{paso}{grpdriver}{3}{Precio, costo de material y rendimiento}
+\etiqueta{Qué hace}
+El precio de venta y el costo de material por unidad del año cero (BOM) se encadenan con la inflación. El rendimiento de calidad viene año por año de Capacidad.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle P_t=P_{t-1}(1+\pi_t),\qquad c_t=c_{t-1}(1+\pi_t),\qquad q_t=\text{Capacidad}_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $P_t$, $c_t$ y $q_t$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 4: Ventas netas y materia prima
+%==========================================================================
+\phantomsection\label{paso:4}
+\addcontentsline{toc}{subsection}{Paso 4 -- Ventas netas y materia prima}
+\begin{paso}{grpdriver}{4}{Ventas netas y materia prima}
+\etiqueta{Qué hace}
+Las ventas son unidades $\times$ precio. Para entregar $CO$ piezas buenas con rendimiento $q$ hay que fabricar $CO/q$ órdenes de trabajo, y cada una consume el costo de material.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle VN_t=CO_t\,P_t,\qquad OT_t=\frac{CO_t}{q_t},\qquad MP_t=OT_t\,c_t\quad(q_t=0\Rightarrow MP_t=0)$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $VN$ (ventas netas), $OT$ y $MP$ (materia prima).\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 5: Nómina por clase
+%==========================================================================
+\phantomsection\label{paso:5}
+\addcontentsline{toc}{subsection}{Paso 5 -- Nómina por clase}
+\begin{paso}{grpdriver}{5}{Nómina por clase}
+\etiqueta{Qué hace}
+Para cada clase laboral (mano de obra directa MOD, mano de obra indirecta MOI, ingeniería y administrativa), plantilla $\times$ costo mensual integrado $\times$ 12, actualizado con el factor de nómina. Un puesto sin clase no entra a ningún total y se lista como aviso.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle N^{c}_t=\iota_t\sum_{j\in c}n_j\,w_j\cdot12,\qquad c\in\{MOD,\ MOI,\ ING,\ ADM\}$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $N^{MOD}$, $N^{MOI}$, $N^{ING}$ y $N^{ADM}$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 6: Materiales indirectos
+%==========================================================================
+\phantomsection\label{paso:6}
+\addcontentsline{toc}{subsection}{Paso 6 -- Materiales indirectos}
+\begin{paso}{grpdriver}{6}{Materiales indirectos}
+\etiqueta{Qué hace}
+Un \% de las ventas netas (Premisas $\triangleright$ costo indirecto de producto). Transformative cambia este paso por los gastos indirectos absorbidos cuando los captura.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle MI_t=k^{ind}_t\,VN_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $MI$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 7: Costo de ventas y utilidad bruta
+%==========================================================================
+\phantomsection\label{paso:7}
+\addcontentsline{toc}{subsection}{Paso 7 -- Costo de ventas y utilidad bruta}
+\begin{paso}{grpstatement}{7}{Costo de ventas y utilidad bruta}
+\etiqueta{Qué hace}
+El costo de ventas suma la materia prima, la mano de obra directa e indirecta, la ingeniería y los materiales indirectos. La nómina administrativa \textbf{no} entra aquí: va a gastos de operación.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle CV_t=MP_t+N^{MOD}_t+N^{MOI}_t+N^{ING}_t+MI_t,\qquad UB_t=VN_t-CV_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $CV$ y $UB$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 8: Servicios (gastos generales de administración)
+%==========================================================================
+\phantomsection\label{paso:8}
+\addcontentsline{toc}{subsection}{Paso 8 -- Servicios (gastos generales de administración)}
+\begin{paso}{grpdriver}{8}{Servicios (gastos generales de administración)}
+\etiqueta{Qué hace}
+Suma mensual de Servicios $\times$ 12 en el año cero; los años siguientes se encadenan con la inflación.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle GA_0=12\sum_s m_s,\qquad GA_t=GA_{t-1}(1+\pi_t)$}
+\end{formula}
+
+\etiqueta{Notas}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]\small
+  \item La tabla de Egresos y la inversión inicial usan otra versión, mensual y sin $\times$12 (deuda técnica registrada; se deja como está).
+\end{itemize}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $GA$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 9: Depreciación
+%==========================================================================
+\phantomsection\label{paso:9}
+\addcontentsline{toc}{subsection}{Paso 9 -- Depreciación}
+\begin{paso}{grpdriver}{9}{Depreciación}
+\etiqueta{Qué hace}
+Por activo: el valor que trae su columna del año $\times$ la tasa de ese año. El template repite el valor del activo en cada año (no es una compra nueva), así que la depreciación es constante mientras el activo esté. La tasa es la del renglón de Premisas con el nombre del activo; si no hay, la de su clase (transporte, edificios, cómputo, maquinaria); si no, la de un renglón con el nombre de su categoría; si no, 0 \%.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle D_{a,t}=V_{a,t}\,\delta_{a,t},\qquad D_t=\sum_aD_{a,t},\qquad AFN_t=\sum_aV_{a,t}-\sum_{s\le t}D_s$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $D$ y el activo fijo bruto, acumulado y neto.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 10: Gastos de operación y utilidad de operación
+%==========================================================================
+\phantomsection\label{paso:10}
+\addcontentsline{toc}{subsection}{Paso 10 -- Gastos de operación y utilidad de operación}
+\begin{paso}{grpstatement}{10}{Gastos de operación y utilidad de operación}
+\etiqueta{Qué hace}
+Servicios + nómina administrativa + depreciación. El gasto de venta es manual (se captura en la tabla) y su base es 0.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle GOP_t=GA_t+N^{ADM}_t+D_t,\qquad UO_t=UB_t-GOP_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $GOP$ y $UO$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 11: Financiamiento
+%==========================================================================
+\phantomsection\label{paso:11}
+\addcontentsline{toc}{subsection}{Paso 11 -- Financiamiento}
+\begin{paso}{grpdriver}{11}{Financiamiento}
+\etiqueta{Qué hace}
+Un préstamo en el año cero por la maquinaria, los demás activos del año cero, la obra civil (35 \% de la maquinaria) y un año de sueldos y servicios. Se amortiza en línea recta en $M$ meses a la tasa líder del año cero: principal mensual igual e interés sobre el saldo. Los meses 1--12 son del año 0, los 13--24 del año 1, y así sucesivamente.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle A=\underbrace{MAQ_0}_{\text{maquinaria}}+\underbrace{V^{edif}_0+V^{transp}_0+V^{comp}_0}_{\text{otros activos}}+\underbrace{0.35\,MAQ_0}_{\text{obra civil}}+\underbrace{\textstyle\sum_c N^c_0}_{\text{sueldos}}+GA_0$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle p=\frac{A}{M},\qquad Int_k=\frac{i_0}{12}\Big(A-(k-1)p\Big),\qquad Int_t=\sum_{k\in t}Int_k,\qquad Pr_t=\sum_{k\in t}p$}
+\end{formula}
+
+\etiqueta{Notas}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]\small
+  \item Hay una segunda tabla de amortización (Egresos $\triangleright$ Amortización / Intereses) sobre la inversión inicial, a la tasa de cada año. Los dos préstamos se dejan como están (deuda técnica registrada).
+\end{itemize}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $A$ (monto financiado), $Int$ (intereses), $Pr$ (principal) y el principal pendiente.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 12: Utilidad antes de impuestos, impuestos y utilidad neta
+%==========================================================================
+\phantomsection\label{paso:12}
+\addcontentsline{toc}{subsection}{Paso 12 -- Utilidad antes de impuestos, impuestos y utilidad neta}
+\begin{paso}{grpstatement}{12}{Utilidad antes de impuestos, impuestos y utilidad neta}
+\etiqueta{Qué hace}
+El template Novus resta el interés \textbf{y el pago de principal} antes de impuestos (los productos financieros no tienen fuente: valen 0). El ISR y la PTU se calculan los dos sobre la misma utilidad antes de impuestos. Un año con pérdida no paga ninguno.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle UAI_t=UO_t-Int_t-Pr_t+PF_t\quad(PF_t=0)$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle ISR_t=\tau^{ISR}_t\,UAI_t,\quad PTU_t=\tau^{PTU}_t\,UAI_t\quad(\text{ambos }0\text{ si }UAI_t<0),\qquad UN_t=UAI_t-ISR_t-PTU_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $UAI$, $ISR$, $PTU$ y $UN$.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 13: Inversión (capex)
+%==========================================================================
+\phantomsection\label{paso:13}
+\addcontentsline{toc}{subsection}{Paso 13 -- Inversión (capex)}
+\begin{paso}{grpdriver}{13}{Inversión (capex)}
+\etiqueta{Qué hace}
+Cada activo se paga una sola vez, en su año de adquisición (el primer año con valor), aunque el template repita su valor después. Se separa por categoría: edificios, cómputo, transporte y cada categoría nueva que agregue el usuario. La maquinaria se paga en el flujo como la compra de maquinaria del año cero ($MAQ_0$), junto con su obra civil.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle K^{cat}_t=\sum_{a\in cat}V_{a,t}\,\mathbf{1}[t=t^{adq}_a]$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ Compras por categoría y año.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 14: Flujo de efectivo
+%==========================================================================
+\phantomsection\label{paso:14}
+\addcontentsline{toc}{subsection}{Paso 14 -- Flujo de efectivo}
+\begin{paso}{grpstatement}{14}{Flujo de efectivo}
+\etiqueta{Qué hace}
+Entradas: saldo inicial, ventas y el préstamo (año cero). Salidas: materia prima, nóminas, materiales indirectos, servicios, compras de activos, obra civil, maquinaria, principal, intereses e impuestos (gasto de venta, seguros y otros gastos tienen base 0). El saldo final de un año es el saldo inicial del siguiente, empezando con el dinero inicial de Premisas.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle E_t=C_{t-1}+VN_t+\mathbf{1}[t=0]\,A\qquad(C_{-1}=C^{ini})$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle S_t=MP_t+\textstyle\sum_cN^c_t+MI_t+GA_t+\sum_{cat\ne maq}K^{cat}_t+\mathbf{1}[t=0](MAQ_0+0.35MAQ_0)+Pr_t+Int_t+ISR_t+PTU_t$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle C_t=E_t-S_t$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ $C_t$ (saldo final de efectivo), que es el flujo que evalúa el paso 16.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 15: Balance general
+%==========================================================================
+\phantomsection\label{paso:15}
+\addcontentsline{toc}{subsection}{Paso 15 -- Balance general}
+\begin{paso}{grpstatement}{15}{Balance general}
+\etiqueta{Qué hace}
+Activo circulante = efectivo final (inventario y depósitos no tienen fuente: 0), más un valor fijo de acciones de 2,000,000 $\times$ tipo de cambio en el año cero. Activo fijo = bruto, acumulado y neto del paso 9. Pasivo de largo plazo = principal pendiente más los intereses del año. Los activos diferidos (seguros) no tienen fuente: 0.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle AC_t=C_t+\mathbf{1}[t=0]\cdot2{,}000{,}000\cdot TC,\qquad PLP_t=\Big(A-\sum_{s\le t}Pr_s\Big)+Int_t$}
+\end{formula}
+
+\etiqueta{Notas}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]\small
+  \item Este balance no tiene renglón de cuadre: los valores fijos y los campos sin fuente se dejan como en el template (deuda técnica registrada).
+\end{itemize}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ Activo circulante, activo fijo y pasivo.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% PASO 16: Evaluación: TREMA, VPN, TIR y decisión
+%==========================================================================
+\phantomsection\label{paso:16}
+\addcontentsline{toc}{subsection}{Paso 16 -- Evaluación: TREMA, VPN, TIR y decisión}
+\begin{paso}{grpevaluation}{16}{Evaluación: TREMA, VPN, TIR y decisión}
+\etiqueta{Qué hace}
+La metodología del template, que es fija: TIR y VPN se calculan sobre el \textbf{saldo final de efectivo} de cada año (con el préstamo como entrada), no sobre un flujo libre. La TREMA es la tasa líder del año cero + la inflación del año cero + la prima de riesgo que captura el profesor. El VPN descuenta desde el primer año. Se acepta si VPN > 0 y TIR > TREMA. Sin cambio de signo no hay TIR y se rechaza.
+
+\etiqueta{Fórmulas}
+\begin{formula}
+\adjustbox{max width=\linewidth}{$\displaystyle TREMA=i_0+\pi_0+\theta,\qquad VPN=\sum_{t=0}^{T-1}\frac{C_t}{(1+TREMA)^{t+1}}$}
+\par\vspace{2.5mm}
+\adjustbox{max width=\linewidth}{$\displaystyle TIR:\ \sum_t\frac{C_t}{(1+r^*)^{t+1}}=0\ \ (\text{bisección en }[-0.99,10]),\qquad \text{Aceptar}\iff VPN>0\ \wedge\ TIR>TREMA$}
+\end{formula}
+
+\begin{aviso}{green}\textsf{\textbf{\color{green!35!black}Produce:}}\ TREMA, VPN, TIR y decisión.\end{aviso}
+\end{paso}
+
+%==========================================================================
+% MODELO CAUSAL (página horizontal)
+%==========================================================================
+\begin{landscape}
+\section{Modelo causal}
+
+Cada flecha $X\to Y$ significa ``$Y$ se calcula con $X$''. Las columnas van en el
+orden del cálculo; no hay ciclos, así que el modelo se calcula de una sola pasada.
+
+\begin{center}
+\adjustbox{max width=\linewidth,max totalheight=0.78\textheight}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]},
+  input/.style={draw=blue!60!black,rounded corners,fill=blue!8,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  calendar/.style={draw=orange!70!black,rounded corners,fill=orange!14,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  driver/.style={draw=green!45!black,rounded corners,fill=green!12,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  statement/.style={draw=cyan!45!black,rounded corners,fill=cyan!10,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  evaluation/.style={draw=red!60!black,rounded corners,fill=red!10,font=\scriptsize\sffamily,align=center,minimum width=2.6cm,minimum height=8mm},
+  e/.style={->,draw=black!40}
+]
+\node[input] (PRE) at (0.00,0.00) {\textbf{Premisas}\\inflación, \%, tasas};
+\node[input] (COS) at (0.00,-1.15) {\textbf{COs}\\órdenes, historia};
+\node[input] (BOM) at (0.00,-2.30) {\textbf{BOM}\\precio, material};
+\node[input] (CAPA) at (0.00,-3.45) {\textbf{Capacidad}\\rendimiento};
+\node[input] (EMP) at (0.00,-4.60) {\textbf{Empleados}\\clase, costo};
+\node[input] (SERV) at (0.00,-5.75) {\textbf{Servicios}\\monto mensual};
+\node[input] (INV) at (0.00,-6.90) {\textbf{Inversión}\\activos, maquinaria};
+\node[input] (FINA) at (0.00,-8.05) {\textbf{Financiamiento}\\plazo};
+\node[input] (PROF) at (0.00,-9.20) {\textbf{Profesor}\\prima de riesgo};
+\node[calendar] (INF) at (3.10,-2.30) {\textbf{Inflación}\\encadenada, (1+$\pi$)\^{}t};
+\node[driver] (CO) at (3.10,-3.45) {\textbf{Demanda}\\CO por año};
+\node[driver] (PR) at (6.20,-3.45) {\textbf{Precio, costo}\\P, c, q};
+\node[driver] (VN) at (9.30,-4.02) {\textbf{Ventas, MP}\\VN, OT, MP};
+\node[driver] (N) at (6.20,-4.60) {\textbf{Nómina}\\MOD, MOI, ING, ADM};
+\node[driver] (MI) at (12.40,-4.60) {\textbf{Mat. indirectos}\\\% de ventas};
+\node[driver] (GA) at (6.20,-5.75) {\textbf{Servicios}\\GA};
+\node[driver] (DEP) at (3.10,-4.60) {\textbf{Depreciación}\\valor $\times$ tasa};
+\node[driver] (FINN) at (9.30,-5.17) {\textbf{Préstamo}\\A, Int, Pr};
+\node[driver] (CAPEX) at (3.10,-6.90) {\textbf{Capex}\\año de adquisición};
+\node[statement] (CV) at (15.50,-4.60) {\textbf{Costo de ventas}\\CV, UB};
+\node[statement] (UO) at (18.60,-4.60) {\textbf{Utilidad operación}\\GOP, UO};
+\node[statement] (TX) at (21.70,-4.60) {\textbf{Impuestos}\\UAI, ISR, PTU, UN};
+\node[statement] (CF) at (24.80,-4.60) {\textbf{Flujo efectivo}\\saldo final C};
+\node[statement] (BS) at (27.90,-5.17) {\textbf{Balance}\\activo, pasivo};
+\node[evaluation] (TR) at (3.10,-5.75) {\textbf{TREMA}\\tasa líder + $\pi$ + $\theta$};
+\node[evaluation] (DEC) at (27.90,-4.02) {\textbf{VPN, TIR}\\decisión};
+\draw[e] (PRE.east) to[out=0,in=180] (INF.west);
+\draw[e] (COS.east) to[out=0,in=180] (CO.west);
+\draw[e] (PRE.east) to[out=0,in=180] (CO.west);
+\draw[e] (BOM.east) to[out=0,in=180] (PR.west);
+\draw[e] (INF.east) to[out=0,in=180] (PR.west);
+\draw[e] (CAPA.east) to[out=0,in=180] (PR.west);
+\draw[e] (CO.east) to[out=0,in=180] (VN.west);
+\draw[e] (PR.east) to[out=0,in=180] (VN.west);
+\draw[e] (EMP.east) to[out=0,in=180] (N.west);
+\draw[e] (INF.east) to[out=0,in=180] (N.west);
+\draw[e] (PRE.east) to[out=0,in=180] (MI.west);
+\draw[e] (VN.east) to[out=0,in=180] (MI.west);
+\draw[e] (VN.east) to[out=0,in=180] (CV.west);
+\draw[e] (N.east) to[out=0,in=180] (CV.west);
+\draw[e] (MI.east) to[out=0,in=180] (CV.west);
+\draw[e] (SERV.east) to[out=0,in=180] (GA.west);
+\draw[e] (INF.east) to[out=0,in=180] (GA.west);
+\draw[e] (INV.east) to[out=0,in=180] (DEP.west);
+\draw[e] (PRE.east) to[out=0,in=180] (DEP.west);
+\draw[e] (GA.east) to[out=0,in=180] (UO.west);
+\draw[e] (N.east) to[out=0,in=180] (UO.west);
+\draw[e] (DEP.east) to[out=0,in=180] (UO.west);
+\draw[e] (CV.east) to[out=0,in=180] (UO.west);
+\draw[e] (INV.east) to[out=0,in=180] (FINN.west);
+\draw[e] (N.east) to[out=0,in=180] (FINN.west);
+\draw[e] (GA.east) to[out=0,in=180] (FINN.west);
+\draw[e] (FINA.east) to[out=0,in=180] (FINN.west);
+\draw[e] (PRE.east) to[out=0,in=180] (FINN.west);
+\draw[e] (UO.east) to[out=0,in=180] (TX.west);
+\draw[e] (FINN.east) to[out=0,in=180] (TX.west);
+\draw[e] (PRE.east) to[out=0,in=180] (TX.west);
+\draw[e] (INV.east) to[out=0,in=180] (CAPEX.west);
+\draw[e] (CV.east) to[out=0,in=180] (CF.west);
+\draw[e] (N.east) to[out=0,in=180] (CF.west);
+\draw[e] (GA.east) to[out=0,in=180] (CF.west);
+\draw[e] (CAPEX.east) to[out=0,in=180] (CF.west);
+\draw[e] (FINN.east) to[out=0,in=180] (CF.west);
+\draw[e] (TX.east) to[out=0,in=180] (CF.west);
+\draw[e] (PRE.east) to[out=0,in=180] (CF.west);
+\draw[e] (CF.east) to[out=0,in=180] (BS.west);
+\draw[e] (DEP.east) to[out=0,in=180] (BS.west);
+\draw[e] (FINN.east) to[out=0,in=180] (BS.west);
+\draw[e] (INV.east) to[out=0,in=180] (BS.west);
+\draw[e] (PRE.east) to[out=0,in=180] (TR.west);
+\draw[e] (PROF.east) to[out=0,in=180] (TR.west);
+\draw[e] (CF.east) to[out=0,in=180] (DEC.west);
+\draw[e] (TR.east) to[out=0,in=180] (DEC.west);
+\end{tikzpicture}}
+
+\vspace{0.6em}
+{\small\sffamily
+\tikz[baseline=-0.6ex]\draw[draw=blue!60!black,fill=blue!8,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Entradas (hojas)\qquad
+\tikz[baseline=-0.6ex]\draw[draw=orange!70!black,fill=orange!14,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Calendario / selector\qquad
+\tikz[baseline=-0.6ex]\draw[draw=green!45!black,fill=green!12,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Drivers\qquad
+\tikz[baseline=-0.6ex]\draw[draw=cyan!45!black,fill=cyan!10,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Estados financieros\qquad
+\tikz[baseline=-0.6ex]\draw[draw=red!60!black,fill=red!10,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.16);\ Evaluación}
+\end{center}
+\end{landscape}
+
+\section{Efectos causales clave}
+
+\begin{itemize}[itemsep=4pt]
+  \item \textbf{Precio - costo de material $\rightarrow$ todo.} El margen por unidad es $P_t-c_t/q_t$. Con un rendimiento bajo, cada pieza buena consume más material, y la utilidad bruta puede ser negativa aunque el precio sea mayor que el costo.
+  \item \textbf{Un año de sueldos y servicios $\rightarrow$ préstamo.} El monto financiado incluye la nómina y los servicios del año cero, así que más plantilla significa más deuda, más intereses y más principal antes de impuestos.
+  \item \textbf{Principal $\rightarrow$ impuestos.} Como el template resta el principal antes de impuestos, pagar el préstamo más rápido baja la UAI y el ISR mientras dura.
+  \item \textbf{Saldo de efectivo $\rightarrow$ TIR.} La evaluación usa el saldo acumulado, no el flujo del año: los saldos negativos del arranque (cuando el préstamo no alcanza) son los que dan el cambio de signo que necesita la TIR.
+\end{itemize}
+
+%==========================================================================
+% EJEMPLO RESUELTO
+%==========================================================================
+\section{Ejemplo resuelto: template Novus en inglés}
+
+Archivo \texttt{official-input-template\_EN.xlsx}: año cero 2026, horizonte 2026--2036, un producto. Prima de riesgo 0 (en el sistema la captura el profesor).
+
+\begin{center}\small
+\rowcolors{2}{tbrow}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{5.6cm}}
+\toprule
+\rowcolor{tbhead} \textbf{Concepto} & \textbf{Valor} \\
+\midrule
+Órdenes de compra 2026 / 2027 / 2036 & 16,000 / 292,688 / 577,798 \\
+Rendimiento de calidad 2026 / 2027 en adelante & 0.80 / 0.90 \\
+Precio por unidad 2026 $\rightarrow$ 2036 & 9,085 $\rightarrow$ 12,791 \\
+Costo de material por unidad 2026 $\rightarrow$ 2036 & 7,571 $\rightarrow$ 10,659 \\
+Ventas netas 2026 / 2027 & 145,363,200 / 2,751,670,468 \\
+Materia prima 2026 (16,000 $\div$ 0.8 $\times$ 7,571) & 151,420,000 \\
+Utilidad bruta 2026 / 2027 & -22,432,960 / 56,818,960 \\
+Maquinaria / obra civil (35 \%) & 29,200,000 / 10,220,000 \\
+Monto financiado (80 meses al 16 \%) & 61,638,346 \\
+Intereses / principal 2026 & 9,184,114 / 9,245,752 \\
+UAI 2026 / utilidad neta 2027 & -56,893,171 / 13,093,824 \\
+Saldo final de efectivo 2026 / 2028 / 2036 & -30,254,825 / 3,944,318 / 436,944,368 \\
+TREMA (16 \% + inflación 2026 + 0) & 19.48 \% \\
+TIR / VPN & 71.67 \% / 304,211,724 \\
+\midrule
+\rowcolor{green!45!black!12} \textbf{Decisión} & \textbf{Aceptar (VPN > 0 y 71.67 \% > 19.48 \%)} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{aviso}{blue}\textsf{\textbf{Lectura.}}\ El primer año vende solo 16,000 unidades con rendimiento de 80 \%: la utilidad bruta es negativa y el saldo de efectivo cae a -30.3 M aunque entró el préstamo. Desde 2027 el volumen sube casi 18 veces y el saldo se vuelve positivo en 2028. Ese cambio de signo, seguido de saldos muy grandes, da la TIR de 71.67 \%.\end{aviso}
+
+\end{document}

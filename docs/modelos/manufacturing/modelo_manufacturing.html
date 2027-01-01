@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<!-- GENERADO por docs/modelos/_generador/build.mjs desde modelo.data.mjs: no editar a mano. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo matemático y causal: Manufacturing (template Novus) (TECBooks)</title>
+<!-- KaTeX dibuja las fórmulas (y Mermaid los diagramas de paso); sin internet se ven como texto. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root { --ink: #1d2430; --muted: #5b6575; --line: #d8dde5; --bg: #f4f6f9; --card: #fff; --up: #3b6fd8; --down: #c2453d; --good: #2f8a4e; --bad: #c2453d; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header, main { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+  header { padding-top: 34px; padding-bottom: 6px; }
+  main { padding-bottom: 64px; }
+  .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
+  header p { margin: 6px 0; max-width: 900px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .badges span { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: #e8ecf2; color: var(--muted); }
+  .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .callout { border-left: 4px solid var(--c, #3b6fd8); background: color-mix(in srgb, var(--c, #3b6fd8) 7%, #fff); border-radius: 0 8px 8px 0; padding: 10px 14px; }
+  .callout.info { --c: #3b6fd8; }
+  .callout.warn { --c: #d98a1f; }
+  .callout.out { --c: #2f8a4e; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .graph { padding: 10px; overflow-x: auto; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 6px 10px; }
+  .toolbar button { font: inherit; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  .toolbar button:hover { background: #eef2f8; }
+  .step-label { color: var(--muted); margin-left: 6px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; font-size: 13px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  #graph { display: block; min-width: 1100px; width: 100%; height: auto; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .node rect { rx: 7; stroke-width: 1.5; cursor: pointer; transition: opacity .15s; }
+  .node text { font-size: 12px; pointer-events: none; }
+  .node .sub { font-size: 10.5px; fill: var(--muted); }
+  .edge { fill: none; stroke: #9aa4b2; stroke-width: 1.2; opacity: .55; transition: opacity .15s; }
+  .dim .node:not(.on) { opacity: .18; }
+  .dim .edge:not(.on) { opacity: .06; }
+  .edge.on { opacity: 1; stroke-width: 2; }
+  .edge.up { stroke: var(--up); }
+  .edge.down { stroke: var(--down); }
+  .node.sel rect { stroke-width: 3; }
+  .panel { padding: 16px 18px; position: fixed; right: 16px; top: 16px; width: 420px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 10px 30px rgba(20, 30, 50, .18); display: none; z-index: 5; }
+  .panel.open { display: block; }
+  .panel .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+  .panel h2 { margin: 0 0 4px; font-size: 18px; padding-right: 20px; }
+  .panel .stepname { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 4px; }
+  .panel .katex-display { font-size: .9em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: #fafbfc; }
+  .formula { overflow-x: auto; padding: 4px 0; }
+  .formula code { font-size: 12.5px; white-space: pre-wrap; }
+  .intro { padding: 16px 22px; margin-top: 18px; }
+  .intro h2 { margin: 0 0 6px; font-size: 19px; }
+  .intro ul { margin: 6px 0; padding-left: 20px; }
+  .intro li { margin: 6px 0; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 8px; }
+  nav.toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 12px 8px; font-size: 14px; line-height: 1.35; }
+  nav.toc .t { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 2px 8px 8px; }
+  nav.toc a { display: flex; gap: 8px; align-items: flex-start; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { background: #eef2f8; }
+  nav.toc a.here { background: #e6ecf7; font-weight: 600; }
+  nav.toc .n { flex: none; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 11px; color: #fff; background: var(--c); }
+  .content { min-width: 0; max-width: 960px; }
+  section.steps { margin-top: 30px; scroll-margin-top: 12px; }
+  section.steps > h2 { font-size: 23px; margin: 0 0 14px; }
+  .stepcard { padding: 18px 24px 16px; margin-bottom: 18px; scroll-margin-top: 12px; border-left: 5px solid var(--c, var(--line)); }
+  .sh { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .sh h3 { margin: 0; font-size: 20px; line-height: 1.3; flex: 1; }
+  .sh .n { flex: none; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; background: var(--c, var(--ink)); color: #fff; font-size: 15px; font-weight: 600; }
+  .sh button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; color: var(--muted); }
+  .sh button:hover { background: #eef2f8; }
+  .stepcard.active { box-shadow: 0 0 0 2px var(--down); }
+  .stepcard p { margin: 4px 0 8px; }
+  .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 14px 0 4px; }
+  .formulas { background: #f3f5f9; border-radius: 8px; padding: 6px 14px; }
+  .formulas .formula + .formula { border-top: 1px dashed var(--line); }
+  ul.notes { margin: 2px 0; padding-left: 20px; color: #3e4757; font-size: 15px; }
+  ul.notes li { margin: 3px 0; }
+  .stepcard .callout.out { margin-top: 14px; }
+  .nodes { margin-top: 10px; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .mermaid { background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; text-align: center; }
+  table { border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  table.wide { width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 12px; text-align: left; vertical-align: top; }
+  th { background: #e8ecf2; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8f9fb; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.decision th { font-size: 16px; }
+  tr.decision.good th { background: color-mix(in srgb, var(--good) 14%, #fff); color: var(--good); }
+  tr.decision.bad th { background: color-mix(in srgb, var(--bad) 14%, #fff); color: var(--bad); }
+  @media (max-width: 1000px) { .layout { display: block; } nav.toc { display: none; } }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 11pt; line-height: 1.5; }
+    header, main { max-width: none; padding: 0; }
+    .toolbar, .panel, nav.toc, .sh button, .graph .meta { display: none !important; }
+    .layout { display: block; }
+    .content { max-width: none; }
+    .graph { border: 0; padding: 0; break-after: page; }
+    #graph { min-width: 0; }
+    .card, .callout, .formulas, .mermaid, table, tr { break-inside: avoid; }
+    .stepcard { border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    h2, .sh { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">TECBooks · Project Feasibility</p>
+  <h1>Modelo matemático y causal: Manufacturing (template Novus)</h1>
+  <div class="badges"><span>Motor Novus</span><span>17 pasos</span><span>26 nodos causales</span></div>
+  <p>Qué calcula TECBooks con un Excel de <b>Manufacturing</b> (template Novus: un producto que se vende por órdenes de compra, se fabrica con una lista de materiales y tiene un rendimiento de calidad): paso por paso y en el orden del código, desde que lee las hojas hasta la decisión <b>Aceptar / Rechazar</b>.</p>
+  <p>Código: <code>ManufacturingModel.js</code> y sus componentes <code>Payroll</code>, <code>DepreciationSchedule</code>, <code>Amortization</code> y <code>Evaluation</code>, más las funciones de <code>utils/dashboard/costCalculations.js</code> y <code>cashFlowRows.js</code>. <b>Transformative Processes</b> hereda este modelo y solo cambia algunos pasos (ver su documento).</p>
+  <p>Algunas reglas de este motor son distintas a las de los templates Standard (por ejemplo, la evaluación se hace sobre el saldo de efectivo y el principal del préstamo se resta antes de impuestos). Se documentan tal como están: son la metodología del template Novus y no se cambian.</p>
+</header>
+<main>
+  <div class="callouts">
+    <div class="callout info"><b>Cómo se comprueba.</b> Los estados se comparan con los resultados del template Novus en <code>cbmGolden.test.js</code> (3 libros de prueba con su oráculo) y en <code>bilingualAndDynamic.test.js</code> (template en español e inglés; por ejemplo, la TIR de referencia de 119.8 % del template en español).</div>
+    <div class="callout warn"><b>Regla de lectura dinámica.</b> Ninguna fórmula usa una celda fija: los renglones se leen por etiqueta (en español o inglés), y las sumas recorren <b>todos</b> los puestos, servicios y activos, también las categorías de inversión nuevas (cada una con su renglón de compra en el flujo). Los puestos sin clase laboral no entran a la nómina, pero se listan como aviso (<i>unclassified</i>).</div>
+  </div>
+
+  <div class="card graph">
+    <div class="toolbar">
+      <button id="prev">◀ Paso anterior</button>
+      <button id="next">Paso siguiente ▶</button>
+      <button id="reset">Ver todo</button>
+      <span class="step-label" id="stepLabel">Haz clic en un nodo o recorre los pasos.</span>
+      <div class="legend" id="legend"></div>
+    </div>
+    <svg id="graph" role="img" aria-label="Grafo causal del modelo"></svg>
+    <p class="meta" style="padding:0 8px">Cada flecha X → Y significa «Y se calcula con X». Al seleccionar un nodo, en azul se ve de qué depende y en rojo a qué alimenta. El grafo no tiene ciclos: se calcula de una sola pasada, de izquierda a derecha.</p>
+  </div>
+  <aside class="card panel" id="panel"></aside>
+
+  <div class="card intro">
+    <h2>Efectos causales clave</h2>
+    <ul><li><b>Precio − costo de material → todo.</b> El margen por unidad es <span class="m" data-tex="P_t-c_t/q_t">P_t-c_t/q_t</span>. Con un rendimiento bajo, cada pieza buena consume más material, y la utilidad bruta puede ser negativa aunque el precio sea mayor que el costo.</li><li><b>Un año de sueldos y servicios → préstamo.</b> El monto financiado incluye la nómina y los servicios del año cero, así que más plantilla significa más deuda, más intereses y más principal antes de impuestos.</li><li><b>Principal → impuestos.</b> Como el template resta el principal antes de impuestos, pagar el préstamo más rápido baja la UAI y el ISR mientras dura.</li><li><b>Saldo de efectivo → TIR.</b> La evaluación usa el saldo acumulado, no el flujo del año: los saldos negativos del arranque (cuando el préstamo no alcanza) son los que dan el cambio de signo que necesita la TIR.</li></ul>
+  </div>
+
+  <div class="layout">
+    <nav class="toc card" id="toc">
+      <div class="t">Contenido</div>
+      <a href="#notacion">Notación</a>
+      <a href="#step-0" data-step="0"><span class="n" style="--c:#3b6fd8">0</span>Lectura del Excel</a>
+      <a href="#step-1" data-step="1"><span class="n" style="--c:#d98a1f">1</span>Inflación</a>
+      <a href="#step-2" data-step="2"><span class="n" style="--c:#2f9a6a">2</span>Demanda: órdenes de compra</a>
+      <a href="#step-3" data-step="3"><span class="n" style="--c:#2f9a6a">3</span>Precio, costo de material y rendimiento</a>
+      <a href="#step-4" data-step="4"><span class="n" style="--c:#2f9a6a">4</span>Ventas netas y materia prima</a>
+      <a href="#step-5" data-step="5"><span class="n" style="--c:#2f9a6a">5</span>Nómina por clase</a>
+      <a href="#step-6" data-step="6"><span class="n" style="--c:#2f9a6a">6</span>Materiales indirectos</a>
+      <a href="#step-7" data-step="7"><span class="n" style="--c:#1f8a9a">7</span>Costo de ventas y utilidad bruta</a>
+      <a href="#step-8" data-step="8"><span class="n" style="--c:#2f9a6a">8</span>Servicios (gastos generales de administración)</a>
+      <a href="#step-9" data-step="9"><span class="n" style="--c:#2f9a6a">9</span>Depreciación</a>
+      <a href="#step-10" data-step="10"><span class="n" style="--c:#1f8a9a">10</span>Gastos de operación y utilidad de operación</a>
+      <a href="#step-11" data-step="11"><span class="n" style="--c:#2f9a6a">11</span>Financiamiento</a>
+      <a href="#step-12" data-step="12"><span class="n" style="--c:#1f8a9a">12</span>Utilidad antes de impuestos, impuestos y utilidad neta</a>
+      <a href="#step-13" data-step="13"><span class="n" style="--c:#2f9a6a">13</span>Inversión (capex)</a>
+      <a href="#step-14" data-step="14"><span class="n" style="--c:#1f8a9a">14</span>Flujo de efectivo</a>
+      <a href="#step-15" data-step="15"><span class="n" style="--c:#1f8a9a">15</span>Balance general</a>
+      <a href="#step-16" data-step="16"><span class="n" style="--c:#c2453d">16</span>Evaluación: TREMA, VPN, TIR y decisión</a>
+      <a href="#ejemplo">Ejemplo resuelto</a>
+    </nav>
+    <div class="content">
+      <section class="steps" id="notacion">
+        <h2>Notación</h2>
+        <div class="card stepcard"><table class="wide"><tr><th>Símbolo</th><th>Significado</th><th>Origen (hoja › key)</th></tr><tr><td><span class="m" data-tex="t=0..T-1,\ y_t">t=0..T-1,\ y_t</span></td><td>Índice del año (0 = año cero) y su año calendario</td><td>Premisas / COs</td></tr><tr><td><span class="m" data-tex="\pi_t">\pi_t</span></td><td>Inflación nacional del año <span class="m" data-tex="t">t</span></td><td>Premisas › inflación nacional</td></tr><tr><td><span class="m" data-tex="g">g</span></td><td>Crecimiento anual de la demanda</td><td>Premisas › demanda anual</td></tr><tr><td><span class="m" data-tex="CO_t">CO_t</span></td><td>Órdenes de compra (unidades vendidas)</td><td>COs</td></tr><tr><td><span class="m" data-tex="P_0,\ c_0">P_0,\ c_0</span></td><td>Precio de venta y costo de material por unidad del año cero</td><td>BOM</td></tr><tr><td><span class="m" data-tex="q_t">q_t</span></td><td>Rendimiento de calidad</td><td>Capacidad</td></tr><tr><td><span class="m" data-tex="k^{ind}_t">k^{ind}_t</span></td><td>Costo indirecto de producto como % de ventas</td><td>Premisas</td></tr><tr><td><span class="m" data-tex="n_j,\ w_j">n_j,\ w_j</span></td><td>Plantilla y costo mensual integrado del puesto <span class="m" data-tex="j">j</span></td><td>Empleados</td></tr><tr><td><span class="m" data-tex="m_s">m_s</span></td><td>Monto mensual del servicio <span class="m" data-tex="s">s</span></td><td>Servicios</td></tr><tr><td><span class="m" data-tex="V_{a,t},\ \delta_{a,t}">V_{a,t},\ \delta_{a,t}</span></td><td>Valor del activo <span class="m" data-tex="a">a</span> en el año y su tasa de depreciación</td><td>Inversión / Premisas</td></tr><tr><td><span class="m" data-tex="i_0,\ M">i_0,\ M</span></td><td>Tasa líder del año cero y plazo del préstamo en meses</td><td>Premisas / Financiamiento</td></tr><tr><td><span class="m" data-tex="\tau^{ISR}_t,\ \tau^{PTU}_t">\tau^{ISR}_t,\ \tau^{PTU}_t</span></td><td>Tasas de ISR y PTU</td><td>Premisas</td></tr><tr><td><span class="m" data-tex="C^{ini}">C^{ini}</span></td><td>Dinero inicial</td><td>Premisas</td></tr><tr><td><span class="m" data-tex="\theta">\theta</span></td><td>Prima de riesgo</td><td>la captura el profesor en la evaluación</td></tr></table>
+        <p class="meta"><span class="m" data-tex="\mathbf{1}[\cdot]"></span> vale 1 si la condición se cumple y 0 si no.</p></div>
+      </section>
+
+      <section class="steps">
+        <h2>Pasos del cálculo, en orden</h2>
+        <div id="steps"></div>
+      </section>
+      <section class="steps" id="ejemplo"><h2>Ejemplo resuelto: template Novus en inglés</h2><div class="card stepcard">
+      <p>Archivo <code>official-input-template_EN.xlsx</code>: año cero 2026, horizonte 2026–2036, un producto. Prima de riesgo 0 (en el sistema la captura el profesor).</p>
+      <table class="wide"><tr><th>Concepto</th><th class="num">Valor</th></tr><tr><td>Órdenes de compra 2026 / 2027 / 2036</td><td class="num">16,000 / 292,688 / 577,798</td></tr><tr><td>Rendimiento de calidad 2026 / 2027 en adelante</td><td class="num">0.80 / 0.90</td></tr><tr><td>Precio por unidad 2026 → 2036</td><td class="num">9,085 → 12,791</td></tr><tr><td>Costo de material por unidad 2026 → 2036</td><td class="num">7,571 → 10,659</td></tr><tr><td>Ventas netas 2026 / 2027</td><td class="num">145,363,200 / 2,751,670,468</td></tr><tr><td>Materia prima 2026 (16,000 ÷ 0.8 × 7,571)</td><td class="num">151,420,000</td></tr><tr><td>Utilidad bruta 2026 / 2027</td><td class="num">−22,432,960 / 56,818,960</td></tr><tr><td>Maquinaria / obra civil (35 %)</td><td class="num">29,200,000 / 10,220,000</td></tr><tr><td>Monto financiado (80 meses al 16 %)</td><td class="num">61,638,346</td></tr><tr><td>Intereses / principal 2026</td><td class="num">9,184,114 / 9,245,752</td></tr><tr><td>UAI 2026 / utilidad neta 2027</td><td class="num">−56,893,171 / 13,093,824</td></tr><tr><td>Saldo final de efectivo 2026 / 2028 / 2036</td><td class="num">−30,254,825 / 3,944,318 / 436,944,368</td></tr><tr><td>TREMA (16 % + inflación 2026 + 0)</td><td class="num">19.48 %</td></tr><tr><td>TIR / VPN</td><td class="num">71.67 % / 304,211,724</td></tr><tr class="decision good"><th>Decisión</th><th class="num">Aceptar (VPN &gt; 0 y 71.67 % &gt; 19.48 %)</th></tr></table>
+      <div class="callout info"><b>Lectura.</b> El primer año vende solo 16,000 unidades con rendimiento de 80 %: la utilidad bruta es negativa y el saldo de efectivo cae a −30.3 M aunque entró el préstamo. Desde 2027 el volumen sube casi 18 veces y el saldo se vuelve positivo en 2028. Ese cambio de signo, seguido de saldos muy grandes, da la TIR de 71.67 %.</div></div></section>
+    </div>
+  </div>
+</main>
+
+<script>
+const DATA = {"steps":[{"n":0,"title":"Lectura del Excel","what":"\u003ccode>parseNovusProject\u003c/code> lee el template Novus (Premisas, COs, BOM, Capacidad, Empleados, Servicios, Inversión y Financiamiento, en español o inglés) y arma el CBM. Un Excel Standard de Manufacturing llena esos mismos campos con \u003ccode>novusFields.js\u003c/code>. \u003ccode>Project\u003c/code> es la vista tipada que leen los cálculos.","reads":"","out":"El CBM: horizonte de años, año cero y todas las tablas de entrada.","tex":[],"notes":[],"table":"","mermaid":"","color":"#3b6fd8"},{"n":1,"title":"Inflación","what":"El motor usa la inflación de dos maneras, y las dos se dejan como están. Precio, costo de material y servicios se \u003cb>encadenan\u003c/b> año con año. La nómina usa \u003cspan class=\"m\" data-tex=\"(1+\\pi_t)^t\">(1+\\pi_t)^t\u003c/span> con la inflación del propio año (diferencia conocida, marcada en las pruebas).","reads":"","out":"Los dos factores de inflación.","tex":["\\text{encadenada: } x_t=x_{t-1}(1+\\pi_t),\\qquad \\text{nómina: } \\iota_t=(1+\\pi_t)^{\\,t}"],"notes":[],"table":"","mermaid":"","color":"#d98a1f"},{"n":2,"title":"Demanda: órdenes de compra","what":"El año cero es el real de la hoja COs. Si el año cero está incompleto, se anualiza: unidades de los meses observados entre su participación mensual. La base de proyección es el promedio de ese año anualizado y los años de historia. Cada año siguiente crece con la demanda anual de Premisas. Un total que la hoja COs dé para un año del horizonte reemplaza la proyección.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"CO_t\">CO_t\u003c/span> (unidades vendidas por año).","tex":["\\hat{CO}_0=\\frac{\\sum_{k\\le k^*}CO^{mes}_k}{\\sum_{k\\le k^*,\\,CO_k>0}s_k},\\qquad B=\\text{promedio}\\big(\\hat{CO}_0,\\ \\text{historia}\\big)","CO_0=\\text{real},\\qquad CO_t=B\\,(1+g)^{t}\\quad(t\\ge1)"],"notes":[],"table":"","mermaid":"flowchart LR\n  YTD[\"Meses observados del año cero\"] --> AN[\"Año cero anualizado\u003cbr/>unidades ÷ participación mensual\"]\n  AN --> B[\"Base = promedio con la historia\"]\n  H[\"Años de historia\"] --> B\n  B --> PROY[\"CO = base × (1 + g)^t\"]\n  G[\"Demanda anual g\"] --> PROY\n  REAL[\"Real del año cero\"] --> CO[\"CO por año\"]\n  PROY --> CO\n  TOT[\"Total anual de COs\"] -->|reemplaza| CO","color":"#2f9a6a"},{"n":3,"title":"Precio, costo de material y rendimiento","what":"El precio de venta y el costo de material por unidad del año cero (BOM) se encadenan con la inflación. El rendimiento de calidad viene año por año de Capacidad.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"P_t\">P_t\u003c/span>, \u003cspan class=\"m\" data-tex=\"c_t\">c_t\u003c/span> y \u003cspan class=\"m\" data-tex=\"q_t\">q_t\u003c/span>.","tex":["P_t=P_{t-1}(1+\\pi_t),\\qquad c_t=c_{t-1}(1+\\pi_t),\\qquad q_t=\\text{Capacidad}_t"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":4,"title":"Ventas netas y materia prima","what":"Las ventas son unidades × precio. Para entregar \u003cspan class=\"m\" data-tex=\"CO\">CO\u003c/span> piezas buenas con rendimiento \u003cspan class=\"m\" data-tex=\"q\">q\u003c/span> hay que fabricar \u003cspan class=\"m\" data-tex=\"CO/q\">CO/q\u003c/span> órdenes de trabajo, y cada una consume el costo de material.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"VN\">VN\u003c/span> (ventas netas), \u003cspan class=\"m\" data-tex=\"OT\">OT\u003c/span> y \u003cspan class=\"m\" data-tex=\"MP\">MP\u003c/span> (materia prima).","tex":["VN_t=CO_t\\,P_t,\\qquad OT_t=\\frac{CO_t}{q_t},\\qquad MP_t=OT_t\\,c_t\\quad(q_t=0\\Rightarrow MP_t=0)"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":5,"title":"Nómina por clase","what":"Para cada clase laboral (mano de obra directa MOD, mano de obra indirecta MOI, ingeniería y administrativa), plantilla × costo mensual integrado × 12, actualizado con el factor de nómina. Un puesto sin clase no entra a ningún total y se lista como aviso.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"N^{MOD}\">N^{MOD}\u003c/span>, \u003cspan class=\"m\" data-tex=\"N^{MOI}\">N^{MOI}\u003c/span>, \u003cspan class=\"m\" data-tex=\"N^{ING}\">N^{ING}\u003c/span> y \u003cspan class=\"m\" data-tex=\"N^{ADM}\">N^{ADM}\u003c/span>.","tex":["N^{c}_t=\\iota_t\\sum_{j\\in c}n_j\\,w_j\\cdot12,\\qquad c\\in\\{MOD,\\ MOI,\\ ING,\\ ADM\\}"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":6,"title":"Materiales indirectos","what":"Un % de las ventas netas (Premisas › costo indirecto de producto). Transformative cambia este paso por los gastos indirectos absorbidos cuando los captura.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"MI\">MI\u003c/span>.","tex":["MI_t=k^{ind}_t\\,VN_t"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":7,"title":"Costo de ventas y utilidad bruta","what":"El costo de ventas suma la materia prima, la mano de obra directa e indirecta, la ingeniería y los materiales indirectos. La nómina administrativa \u003cb>no\u003c/b> entra aquí: va a gastos de operación.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"CV\">CV\u003c/span> y \u003cspan class=\"m\" data-tex=\"UB\">UB\u003c/span>.","tex":["CV_t=MP_t+N^{MOD}_t+N^{MOI}_t+N^{ING}_t+MI_t,\\qquad UB_t=VN_t-CV_t"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":8,"title":"Servicios (gastos generales de administración)","what":"Suma mensual de Servicios × 12 en el año cero; los años siguientes se encadenan con la inflación.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"GA\">GA\u003c/span>.","tex":["GA_0=12\\sum_s m_s,\\qquad GA_t=GA_{t-1}(1+\\pi_t)"],"notes":["La tabla de Egresos y la inversión inicial usan otra versión, mensual y sin ×12 (deuda técnica registrada; se deja como está)."],"table":"","mermaid":"","color":"#2f9a6a"},{"n":9,"title":"Depreciación","what":"Por activo: el valor que trae su columna del año × la tasa de ese año. El template repite el valor del activo en cada año (no es una compra nueva), así que la depreciación es constante mientras el activo esté. La tasa es la del renglón de Premisas con el nombre del activo; si no hay, la de su clase (transporte, edificios, cómputo, maquinaria); si no, la de un renglón con el nombre de su categoría; si no, 0 %.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"D\">D\u003c/span> y el activo fijo bruto, acumulado y neto.","tex":["D_{a,t}=V_{a,t}\\,\\delta_{a,t},\\qquad D_t=\\sum_aD_{a,t},\\qquad AFN_t=\\sum_aV_{a,t}-\\sum_{s\\le t}D_s"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":10,"title":"Gastos de operación y utilidad de operación","what":"Servicios + nómina administrativa + depreciación. El gasto de venta es manual (se captura en la tabla) y su base es 0.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"GOP\">GOP\u003c/span> y \u003cspan class=\"m\" data-tex=\"UO\">UO\u003c/span>.","tex":["GOP_t=GA_t+N^{ADM}_t+D_t,\\qquad UO_t=UB_t-GOP_t"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":11,"title":"Financiamiento","what":"Un préstamo en el año cero por la maquinaria, los demás activos del año cero, la obra civil (35 % de la maquinaria) y un año de sueldos y servicios. Se amortiza en línea recta en \u003cspan class=\"m\" data-tex=\"M\">M\u003c/span> meses a la tasa líder del año cero: principal mensual igual e interés sobre el saldo. Los meses 1–12 son del año 0, los 13–24 del año 1, y así sucesivamente.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"A\">A\u003c/span> (monto financiado), \u003cspan class=\"m\" data-tex=\"Int\">Int\u003c/span> (intereses), \u003cspan class=\"m\" data-tex=\"Pr\">Pr\u003c/span> (principal) y el principal pendiente.","tex":["A=\\underbrace{MAQ_0}_{\\text{maquinaria}}+\\underbrace{V^{edif}_0+V^{transp}_0+V^{comp}_0}_{\\text{otros activos}}+\\underbrace{0.35\\,MAQ_0}_{\\text{obra civil}}+\\underbrace{\\textstyle\\sum_c N^c_0}_{\\text{sueldos}}+GA_0","p=\\frac{A}{M},\\qquad Int_k=\\frac{i_0}{12}\\Big(A-(k-1)p\\Big),\\qquad Int_t=\\sum_{k\\in t}Int_k,\\qquad Pr_t=\\sum_{k\\in t}p"],"notes":["Hay una segunda tabla de amortización (Egresos › Amortización / Intereses) sobre la inversión inicial, a la tasa de cada año. Los dos préstamos se dejan como están (deuda técnica registrada)."],"table":"","mermaid":"sequenceDiagram\n  participant I as Inversión año cero\n  participant L as Préstamo\n  participant ER as Estado de resultados\n  participant F as Flujo\n  I->>L: maquinaria + otros activos + obra civil + sueldos + servicios\n  Note over L: p = A ÷ M meses, tasa líder del año cero\n  loop cada mes k\n    L->>L: interés = tasa/12 × saldo\n    L->>L: saldo = saldo − p\n  end\n  L->>ER: intereses y principal (antes de impuestos)\n  L->>F: entrada A en el año cero, salidas de principal e intereses","color":"#2f9a6a"},{"n":12,"title":"Utilidad antes de impuestos, impuestos y utilidad neta","what":"El template Novus resta el interés \u003cb>y el pago de principal\u003c/b> antes de impuestos (los productos financieros no tienen fuente: valen 0). El ISR y la PTU se calculan los dos sobre la misma utilidad antes de impuestos. Un año con pérdida no paga ninguno.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"UAI\">UAI\u003c/span>, \u003cspan class=\"m\" data-tex=\"ISR\">ISR\u003c/span>, \u003cspan class=\"m\" data-tex=\"PTU\">PTU\u003c/span> y \u003cspan class=\"m\" data-tex=\"UN\">UN\u003c/span>.","tex":["UAI_t=UO_t-Int_t-Pr_t+PF_t\\quad(PF_t=0)","ISR_t=\\tau^{ISR}_t\\,UAI_t,\\quad PTU_t=\\tau^{PTU}_t\\,UAI_t\\quad(\\text{ambos }0\\text{ si }UAI_t\u003c0),\\qquad UN_t=UAI_t-ISR_t-PTU_t"],"notes":[],"table":"","mermaid":"","color":"#1f8a9a"},{"n":13,"title":"Inversión (capex)","what":"Cada activo se paga una sola vez, en su año de adquisición (el primer año con valor), aunque el template repita su valor después. Se separa por categoría: edificios, cómputo, transporte y cada categoría nueva que agregue el usuario. La maquinaria se paga en el flujo como la compra de maquinaria del año cero (\u003cspan class=\"m\" data-tex=\"MAQ_0\">MAQ_0\u003c/span>), junto con su obra civil.","reads":"","out":"Compras por categoría y año.","tex":["K^{cat}_t=\\sum_{a\\in cat}V_{a,t}\\,\\mathbf{1}[t=t^{adq}_a]"],"notes":[],"table":"","mermaid":"","color":"#2f9a6a"},{"n":14,"title":"Flujo de efectivo","what":"Entradas: saldo inicial, ventas y el préstamo (año cero). Salidas: materia prima, nóminas, materiales indirectos, servicios, compras de activos, obra civil, maquinaria, principal, intereses e impuestos (gasto de venta, seguros y otros gastos tienen base 0). El saldo final de un año es el saldo inicial del siguiente, empezando con el dinero inicial de Premisas.","reads":"","out":"\u003cspan class=\"m\" data-tex=\"C_t\">C_t\u003c/span> (saldo final de efectivo), que es el flujo que evalúa el paso 16.","tex":["E_t=C_{t-1}+VN_t+\\mathbf{1}[t=0]\\,A\\qquad(C_{-1}=C^{ini})","S_t=MP_t+\\textstyle\\sum_cN^c_t+MI_t+GA_t+\\sum_{cat\\ne maq}K^{cat}_t+\\mathbf{1}[t=0](MAQ_0+0.35MAQ_0)+Pr_t+Int_t+ISR_t+PTU_t","C_t=E_t-S_t"],"notes":[],"table":"","mermaid":"flowchart LR\n  C0[\"Saldo inicial\u003cbr/>(año cero: dinero inicial)\"] --> E[\"Entradas\"]\n  VN[\"Ventas\"] --> E\n  A[\"Préstamo (año cero)\"] --> E\n  E --> C[\"Saldo final = entradas − salidas\"]\n  S[\"Salidas: materia prima, nóminas,\u003cbr/>indirectos, servicios, activos,\u003cbr/>principal, intereses, impuestos\"] --> C\n  C -->|año siguiente| C0\n  C --> EV[\"Evaluación: VPN y TIR\u003cbr/>sobre el saldo final\"]","color":"#1f8a9a"},{"n":15,"title":"Balance general","what":"Activo circulante = efectivo final (inventario y depósitos no tienen fuente: 0), más un valor fijo de acciones de 2,000,000 × tipo de cambio en el año cero. Activo fijo = bruto, acumulado y neto del paso 9. Pasivo de largo plazo = principal pendiente más los intereses del año. Los activos diferidos (seguros) no tienen fuente: 0.","reads":"","out":"Activo circulante, activo fijo y pasivo.","tex":["AC_t=C_t+\\mathbf{1}[t=0]\\cdot2{,}000{,}000\\cdot TC,\\qquad PLP_t=\\Big(A-\\sum_{s\\le t}Pr_s\\Big)+Int_t"],"notes":["Este balance no tiene renglón de cuadre: los valores fijos y los campos sin fuente se dejan como en el template (deuda técnica registrada)."],"table":"","mermaid":"","color":"#1f8a9a"},{"n":16,"title":"Evaluación: TREMA, VPN, TIR y decisión","what":"La metodología del template, que es fija: TIR y VPN se calculan sobre el \u003cb>saldo final de efectivo\u003c/b> de cada año (con el préstamo como entrada), no sobre un flujo libre. La TREMA es la tasa líder del año cero + la inflación del año cero + la prima de riesgo que captura el profesor. El VPN descuenta desde el primer año. Se acepta si VPN &gt; 0 y TIR &gt; TREMA. Sin cambio de signo no hay TIR y se rechaza.","reads":"","out":"TREMA, VPN, TIR y decisión.","tex":["TREMA=i_0+\\pi_0+\\theta,\\qquad VPN=\\sum_{t=0}^{T-1}\\frac{C_t}{(1+TREMA)^{t+1}}","TIR:\\ \\sum_t\\frac{C_t}{(1+r^*)^{t+1}}=0\\ \\ (\\text{bisección en }[-0.99,10]),\\qquad \\text{Aceptar}\\iff VPN>0\\ \\wedge\\ TIR>TREMA"],"notes":[],"table":"","mermaid":"","color":"#c2453d"}],"nodes":[{"id":"PRE","label":"Premisas","sub":"inflación, %, tasas","group":"input","step":0},{"id":"COS","label":"COs","sub":"órdenes, historia","group":"input","step":0},{"id":"BOM","label":"BOM","sub":"precio, material","group":"input","step":0},{"id":"CAPA","label":"Capacidad","sub":"rendimiento","group":"input","step":0},{"id":"EMP","label":"Empleados","sub":"clase, costo","group":"input","step":0},{"id":"SERV","label":"Servicios","sub":"monto mensual","group":"input","step":0},{"id":"INV","label":"Inversión","sub":"activos, maquinaria","group":"input","step":0},{"id":"FINA","label":"Financiamiento","sub":"plazo","group":"input","step":0},{"id":"PROF","label":"Profesor","sub":"prima de riesgo","group":"input","step":0},{"id":"INF","label":"Inflación","sub":"encadenada, (1+π)^t","group":"calendar","step":1},{"id":"CO","label":"Demanda","sub":"CO por año","group":"driver","step":2},{"id":"PR","label":"Precio, costo","sub":"P, c, q","group":"driver","step":3},{"id":"VN","label":"Ventas, MP","sub":"VN, OT, MP","group":"driver","step":4},{"id":"N","label":"Nómina","sub":"MOD, MOI, ING, ADM","group":"driver","step":5},{"id":"MI","label":"Mat. indirectos","sub":"% de ventas","group":"driver","step":6},{"id":"GA","label":"Servicios","sub":"GA","group":"driver","step":8},{"id":"DEP","label":"Depreciación","sub":"valor × tasa","group":"driver","step":9},{"id":"FINN","label":"Préstamo","sub":"A, Int, Pr","group":"driver","step":11},{"id":"CAPEX","label":"Capex","sub":"año de adquisición","group":"driver","step":13},{"id":"CV","label":"Costo de ventas","sub":"CV, UB","group":"statement","step":7},{"id":"UO","label":"Utilidad operación","sub":"GOP, UO","group":"statement","step":10},{"id":"TX","label":"Impuestos","sub":"UAI, ISR, PTU, UN","group":"statement","step":12},{"id":"CF","label":"Flujo efectivo","sub":"saldo final C","group":"statement","step":14},{"id":"BS","label":"Balance","sub":"activo, pasivo","group":"statement","step":15},{"id":"TR","label":"TREMA","sub":"tasa líder + π + θ","group":"evaluation","step":16},{"id":"DEC","label":"VPN, TIR","sub":"decisión","group":"evaluation","step":16}],"edges":[["PRE","INF"],["COS","CO"],["PRE","CO"],["BOM","PR"],["INF","PR"],["CAPA","PR"],["CO","VN"],["PR","VN"],["EMP","N"],["INF","N"],["PRE","MI"],["VN","MI"],["VN","CV"],["N","CV"],["MI","CV"],["SERV","GA"],["INF","GA"],["INV","DEP"],["PRE","DEP"],["GA","UO"],["N","UO"],["DEP","UO"],["CV","UO"],["INV","FINN"],["N","FINN"],["GA","FINN"],["FINA","FINN"],["PRE","FINN"],["UO","TX"],["FINN","TX"],["PRE","TX"],["INV","CAPEX"],["CV","CF"],["N","CF"],["GA","CF"],["CAPEX","CF"],["FINN","CF"],["TX","CF"],["PRE","CF"],["CF","BS"],["DEP","BS"],["FINN","BS"],["INV","BS"],["PRE","TR"],["PROF","TR"],["CF","DEC"],["TR","DEC"]],"groups":{"input":{"label":"Entradas (hojas)","color":"#3b6fd8"},"calendar":{"label":"Calendario / selector","color":"#d98a1f"},"driver":{"label":"Drivers","color":"#2f9a6a"},"statement":{"label":"Estados financieros","color":"#1f8a9a"},"evaluation":{"label":"Evaluación","color":"#c2453d"}}}
+const { steps: STEPS, nodes: NODES, edges: EDGES, groups: GROUPS } = DATA
+const byId = Object.fromEntries(NODES.map((node) => [node.id, node]))
+const stepByN = Object.fromEntries(STEPS.map((step) => [step.n, step]))
+const parents = (id) => EDGES.filter(([, to]) => to === id).map(([from]) => from)
+const children = (id) => EDGES.filter(([from]) => from === id).map(([, to]) => to)
+const closure = (id, next) => {
+  const seen = new Set()
+  const walk = (current) => next(current).forEach((other) => { if (!seen.has(other)) { seen.add(other); walk(other) } })
+  walk(id)
+  return seen
+}
+function tex(target, source, display = true) {
+  if (window.katex) {
+    try { window.katex.render(source, target, { displayMode: display, throwOnError: false }); return } catch (_) { /* texto */ }
+  }
+  target.textContent = source
+}
+const renderInline = (root = document) => root.querySelectorAll('.m').forEach((span) => tex(span, span.dataset.tex, false))
+
+document.getElementById('legend').innerHTML = Object.values(GROUPS).map((g) => `<span style="--c:${g.color}">${g.label}</span>`).join('')
+
+// --- layout por capas ---
+const depth = {}
+const depthOf = (id) => (depth[id] ??= parents(id).length ? 1 + Math.max(...parents(id).map(depthOf)) : 0)
+NODES.forEach((node) => depthOf(node.id))
+const columns = []
+NODES.forEach((node) => (columns[depth[node.id]] ??= []).push(node))
+const W = 140, H = 44, GAP_X = 50, GAP_Y = 16, PAD = 18
+const position = {}
+const height = Math.max(...columns.map((column) => column.length)) * (H + GAP_Y) + PAD * 2
+const avgParentY = (id) => {
+  const ys = parents(id).map((p) => position[p]?.y).filter((y) => y !== undefined)
+  return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0
+}
+columns.forEach((column, c) => {
+  if (c > 0) column.sort((a, b) => avgParentY(a.id) - avgParentY(b.id))
+  const top = (height - column.length * (H + GAP_Y) + GAP_Y) / 2
+  column.forEach((node, r) => { position[node.id] = { x: PAD + c * (W + GAP_X), y: top + r * (H + GAP_Y) } })
+})
+const width = PAD * 2 + columns.length * (W + GAP_X) - GAP_X
+
+// --- dibujo ---
+const NS = 'http://www.w3.org/2000/svg'
+const svg = document.getElementById('graph')
+svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+const el = (name, attrs, parent) => {
+  const node = document.createElementNS(NS, name)
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v))
+  parent.appendChild(node)
+  return node
+}
+const marker = el('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, el('defs', {}, svg))
+el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#9aa4b2' }, marker)
+const edgeLayer = el('g', {}, svg)
+const nodeLayer = el('g', {}, svg)
+const edgeEls = EDGES.map(([from, to]) => {
+  const a = position[from], b = position[to]
+  const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 2, y2 = b.y + H / 2, mx = (x1 + x2) / 2
+  return { from, to, path: el('path', { class: 'edge', d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, 'marker-end': 'url(#arrow)' }, edgeLayer) }
+})
+const nodeEls = {}
+NODES.forEach((node) => {
+  const { x, y } = position[node.id]
+  const color = GROUPS[node.group].color
+  const g = el('g', { class: 'node', transform: `translate(${x},${y})`, tabindex: 0 }, nodeLayer)
+  el('rect', { width: W, height: H, fill: color + '1f', stroke: color }, g)
+  el('text', { x: 10, y: 18, 'font-weight': 600 }, g).textContent = node.label
+  el('text', { x: 10, y: 34, class: 'sub' }, g).textContent = node.sub ?? ''
+  g.addEventListener('click', () => select(node.id))
+  g.addEventListener('keydown', (event) => { if (event.key === 'Enter') select(node.id) })
+  nodeEls[node.id] = g
+})
+
+// --- selección ---
+const panel = document.getElementById('panel')
+const stepIndex = STEPS.map((step) => step.n)
+let current = -1
+function clear() {
+  svg.classList.remove('dim')
+  Object.values(nodeEls).forEach((g) => g.classList.remove('on', 'sel'))
+  edgeEls.forEach(({ path }) => path.classList.remove('on', 'up', 'down'))
+  document.querySelectorAll('.stepcard').forEach((card) => card.classList.remove('active'))
+}
+function highlight(ids, stepN) {
+  clear()
+  svg.classList.add('dim')
+  const up = new Set(), down = new Set()
+  ids.forEach((id) => { closure(id, parents).forEach((p) => up.add(p)); closure(id, children).forEach((c) => down.add(c)) })
+  new Set([...ids, ...up, ...down]).forEach((id) => nodeEls[id].classList.add('on'))
+  ids.forEach((id) => nodeEls[id].classList.add('sel'))
+  edgeEls.forEach(({ from, to, path }) => {
+    if ((up.has(from) || ids.includes(from)) && (ids.includes(to) || up.has(to)) && !down.has(to)) path.classList.add('on', 'up')
+    else if ((ids.includes(from) || down.has(from)) && down.has(to)) path.classList.add('on', 'down')
+  })
+  document.getElementById('step-' + stepN)?.classList.add('active')
+}
+const chips = (title, ids) => ids.length ? `<h3>${title}</h3><div class="chips">${ids.map((id) => `<span class="chip" data-id="${id}">${byId[id].label}</span>`).join('')}</div>` : ''
+function showStep(step, nodeId) {
+  panel.classList.add('open')
+  panel.innerHTML = `<button class="close" aria-label="Cerrar">×</button>
+    <h2>${nodeId ? byId[nodeId].label : step.title}</h2>
+    <div class="stepname">Paso ${step.n} · ${step.title}</div>
+    <p>${step.what}</p>
+    ${step.reads ? `<p><b>Lee:</b> ${step.reads}</p>` : ''}
+    <div id="panelTex"></div>
+    <p><b>Produce:</b> ${step.out}</p>
+    ${nodeId ? chips('Se calcula con', parents(nodeId)) + chips('Alimenta a', children(nodeId)) : ''}
+    <p style="margin-top:14px"><a href="#step-${step.n}">Ver el paso ${step.n} completo ↓</a></p>`
+  const box = panel.querySelector('#panelTex')
+  step.tex.forEach((source) => { const div = document.createElement('div'); div.className = 'formula'; box.appendChild(div); tex(div, source) })
+  renderInline(panel)
+  panel.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => select(chip.dataset.id)))
+  panel.querySelector('.close').addEventListener('click', reset)
+}
+function select(id) {
+  const node = byId[id]
+  current = stepIndex.indexOf(node.step)
+  highlight([id], node.step)
+  showStep(stepByN[node.step], id)
+  document.getElementById('stepLabel').textContent = `Nodo: ${node.label} (paso ${node.step})`
+}
+function goStep(index) {
+  current = Math.max(0, Math.min(STEPS.length - 1, index))
+  const step = STEPS[current]
+  const ids = NODES.filter((node) => node.step === step.n).map((node) => node.id)
+  if (ids.length) highlight(ids, step.n); else { clear(); document.getElementById('step-' + step.n)?.classList.add('active') }
+  showStep(step)
+  document.getElementById('stepLabel').textContent = `Paso ${step.n} de ${STEPS.at(-1).n}: ${step.title}`
+}
+function reset() {
+  clear()
+  current = -1
+  panel.classList.remove('open')
+  document.getElementById('stepLabel').textContent = 'Haz clic en un nodo o recorre los pasos.'
+}
+document.getElementById('next').addEventListener('click', () => goStep(current + 1))
+document.getElementById('prev').addEventListener('click', () => goStep(current <= 0 ? 0 : current - 1))
+document.getElementById('reset').addEventListener('click', reset)
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') reset() })
+
+// --- pasos ---
+const stepsBox = document.getElementById('steps')
+const block = (label, html) => `<div class="lbl">${label}</div>${html}`
+STEPS.forEach((step, index) => {
+  const card = document.createElement('div')
+  card.className = 'card stepcard'
+  card.id = 'step-' + step.n
+  card.style.setProperty('--c', step.color)
+  const nodeIds = NODES.filter((node) => node.step === step.n).map((node) => node.id)
+  card.innerHTML = [
+    `<div class="sh"><span class="n">${step.n}</span><h3>${step.title}</h3><button type="button">Ver en el grafo ↑</button></div>`,
+    block('Qué hace', `<p>${step.what}</p>`),
+    step.reads ? block('Lee', `<p>${step.reads}</p>`) : '',
+    step.mermaid ? block('Diagrama', '<pre class="mermaid"></pre>') : '',
+    step.tex.length ? block('Fórmulas', '<div class="formulas"></div>') : '',
+    step.notes.length ? block('Notas', `<ul class="notes">${step.notes.map((note) => `<li>${note}</li>`).join('')}</ul>`) : '',
+    step.table,
+    `<div class="callout out"><b>Produce →</b> ${step.out}</div>`,
+    nodeIds.length ? `<div class="chips nodes">${nodeIds.map((id) => `<span class="chip" data-id="${id}">${byId[id].label}</span>`).join('')}</div>` : '',
+  ].join('')
+  if (step.mermaid) card.querySelector('.mermaid').textContent = step.mermaid
+  const formulas = card.querySelector('.formulas')
+  step.tex.forEach((source) => { const div = document.createElement('div'); div.className = 'formula'; div.dataset.tex = source; formulas.appendChild(div) })
+  const toGraph = () => { goStep(index); document.querySelector('.graph').scrollIntoView({ behavior: 'smooth' }) }
+  card.querySelector('.sh button').addEventListener('click', toGraph)
+  card.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => { select(chip.dataset.id); document.querySelector('.graph').scrollIntoView({ behavior: 'smooth' }) }))
+  stepsBox.appendChild(card)
+})
+const renderAll = () => { document.querySelectorAll('[data-tex]:not(.m)').forEach((div) => tex(div, div.dataset.tex)); renderInline() }
+renderAll()
+window.addEventListener('load', renderAll)
+
+// --- índice: marca el paso visible ---
+const tocLinks = Object.fromEntries([...document.querySelectorAll('#toc a[data-step]')].map((a) => [a.dataset.step, a]))
+if ('IntersectionObserver' in window) {
+  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return
+    Object.values(tocLinks).forEach((a) => a.classList.remove('here'))
+    tocLinks[entry.target.id.slice(5)]?.classList.add('here')
+  }), { rootMargin: '-15% 0px -70% 0px' })
+  document.querySelectorAll('.stepcard[id^="step-"]').forEach((card) => seen.observe(card))
+}
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+mermaid.initialize({ startOnLoad: false, theme: 'neutral' })
+// Uno por uno y con id propio: en paralelo los diagramas se pisan entre sí.
+const boxes = [...document.querySelectorAll('pre.mermaid')]
+for (const [index, box] of boxes.entries()) {
+  try {
+    const { svg } = await mermaid.render('mmd-' + index, box.textContent)
+    box.innerHTML = svg
+    box.dataset.processed = 'true'
+  } catch (error) { box.dataset.error = String(error) }
+}
+document.body.dataset.ready = 'true'
+</script>
+</body>
+</html>

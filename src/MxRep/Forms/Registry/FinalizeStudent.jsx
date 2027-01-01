@@ -11,8 +11,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { finalizeStudentSchema } from '@/MxRep/utils/schemas/form.schemas'
 import { defaultFinalizeStudent } from '@/MxRep/utils/schemas/form.defaults'
 import { AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react'
+import { API_BASE_URL } from '../../../utils/constants/network.js'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 function FinalizeStudent() {
   const [searchParams] = useSearchParams()

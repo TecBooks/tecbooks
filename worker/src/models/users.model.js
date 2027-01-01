@@ -2,7 +2,7 @@ export async function findUserByEmail(database, email) {
   try {
     return await database
       .prepare(
-        'SELECT id, school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id FROM users WHERE email = ?'
+        'SELECT id, school_id, email, first_name, last_name, role_id, hashed_password, status FROM users WHERE email = ?'
       )
       .bind(email)
       .first();
@@ -12,15 +12,15 @@ export async function findUserByEmail(database, email) {
   }
 }
 
-export async function createUser(database, { school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id }) {
+export async function createUser(database, { school_id, email, first_name, last_name, role_id, hashed_password, status }) {
   try {
     const row = await database
       .prepare(
-        `INSERT INTO users (school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        `INSERT INTO users (school_id, email, first_name, last_name, role_id, hashed_password, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
          RETURNING id`
       )
-      .bind(school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id)
+      .bind(school_id, email, first_name, last_name, role_id, hashed_password, status)
       .first();
     return row.id;
   } catch (error) {
@@ -33,7 +33,7 @@ export async function findUserById(database, id) {
   try {
     return await database
       .prepare(
-        'SELECT id, school_id, email, first_name, last_name, role_id, hashed_password, status, clerk_user_id FROM users WHERE id = ?'
+        'SELECT id, school_id, email, first_name, last_name, role_id, hashed_password, status FROM users WHERE id = ?'
       )
       .bind(id)
       .first();

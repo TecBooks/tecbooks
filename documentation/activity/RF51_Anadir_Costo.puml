@@ -1,0 +1,16 @@
+@startuml RF51_Anadir_Costo
+title RF51 - Añadir costo
+|Usuario|
+start
+:Seleccionar categoría;
+:Capturar concepto y valores;
+|Sistema|
+:Validar conceptos y números;
+if (¿Datos válidos?) then (sí)
+  :Añadir fila;
+  :Recalcular estado financiero;
+else (no)
+  :Mostrar error;
+endif
+stop
+@enduml

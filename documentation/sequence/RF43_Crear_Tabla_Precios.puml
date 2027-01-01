@@ -1,0 +1,20 @@
+@startuml RF43_Crear_Tabla_Precios
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF43 - Crear tabla de precios - Secuencia
+actor Usuario
+boundary "Income\nReact" as UI
+entity "CBM model" as Model
+control "buildCostOfSales" as Calc
+Usuario -> UI ++ : Abre Inflows/Income
+UI -->> Usuario -- : resultado
+
+UI -> Model ++ : leer BOM/premisas
+
+Model -> Calc ++ : bom.salePrice + premises
+
+Calc -> Calc : calcular precio por unidad
+Calc -->> UI -- : tabla de precios
+@enduml

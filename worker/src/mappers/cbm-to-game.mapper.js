@@ -1,8 +1,8 @@
+import { ENGINEERING_EXACT_NAMES } from '../../../src/utils/constants/projectFeasibility.js';
 const DEFAULT_START_YEAR = 2025;
 const DEFAULT_END_YEAR = 2035;
 const DEFAULT_PERIODS = 60;
 
-const ENGINEERING_EXACT_NAMES = ['GERENTE DE OPERACIONES', 'OPERATIONS MANAGER'];
 
 
 function asNumber(value, fallback = null) {
@@ -77,7 +77,8 @@ function mapEmployees(cbm) {
         (asNumber(employee.comedor, 0) ?? 0));
     return {
       name: employee.name ?? 'Employee',
-      category: classifyEmployeeCategory(employee.name, employee.type),
+      // Standard 1.0 files carry the class explicitly; Novus encodes it in the name.
+      category: employee.category ?? classifyEmployeeCategory(employee.name, employee.type),
       type: employee.type ?? null,
       quantity: Math.max(1, Math.round(asNumber(employee.cantidad, 1))),
       baseSalary: percepcion,
@@ -178,6 +179,9 @@ function mapAssets(cbm, years) {
       name: machine.description ?? machine.code ?? 'Machine',
       category: 'machine',
       ...mapAssetSeries(machine.acquisitionByYear, years),
+      processSeconds: asNumber(machine.processSeconds),
+      cycleTime: asNumber(machine.cycleTime),
+      neededOperators: asNumber(machine.operators),
     });
   }
   return assets;

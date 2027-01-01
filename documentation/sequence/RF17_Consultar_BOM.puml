@@ -1,0 +1,26 @@
+@startuml RF17_Consultar_BOM
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF17 - Consultar BOM - Secuencia
+actor Usuario
+boundary "BomSuppliersList" as UI
+boundary "supplier.api" as API
+control "feasibility-supplier\ncontroller" as Ctrl
+control "supplier service" as Service
+database "D1" as DB
+Usuario -> UI ++ : Solicita BOM
+UI -->> Usuario -- : resultado
+
+UI --> API : GET /api/feasibility/:gameId/suppliers
+API -> Ctrl ++ : getPlayerSuppliersController
+
+Ctrl -> Service ++ : cargar partes y catálogo
+
+Service -> DB ++ : SELECT BOM y proveedores
+DB -->> Service -- : filas
+Service -->> Ctrl -- : supplierSetup + teamSuppliers
+Ctrl -->> API -- : JSON
+API -->> UI -- : componentes/costos
+@enduml

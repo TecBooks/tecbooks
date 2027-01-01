@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import { API_BASE_URL } from '../../../utils/constants/network.js'
 
 export const registerService = {
     async registerInstitution(data) {

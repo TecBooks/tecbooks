@@ -1,0 +1,14 @@
+@startuml RF60_Calcular_Punto_Equilibrio
+title RF60 - Crear tabla del punto de equilibrio
+|Sistema|
+start
+:Leer costos fijos y variables;
+:Leer precio de venta;
+:Calcular margen de contribución;
+if (¿Margen > 0?) then (sí)
+  :Calcular unidades y ingresos de equilibrio;
+else (no)
+  :Marcar equilibrio inexistente;
+endif
+stop
+@enduml

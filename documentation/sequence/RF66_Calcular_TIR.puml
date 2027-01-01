@@ -1,0 +1,19 @@
+@startuml RF66_Calcular_TIR
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF66 - Calcular TIR - Secuencia
+actor Usuario
+boundary "ProjectEvaluationSummary" as UI
+control "cashFlowCalculations" as Flow
+control "TIR calculation" as Calc
+Usuario -> UI ++ : solicita evaluación
+UI -->> Usuario -- : resultado
+
+UI -> Flow ++ : serie neta
+
+Flow -->> Calc -- : flujo por año/inversión
+Calc -> Calc : resolver VPN = 0
+Calc -->> UI -- : TIR o no disponible
+@enduml

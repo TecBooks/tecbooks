@@ -1,3 +1,48 @@
+import {
+  closeGameRoomById,
+  closeGameRoomsCreatedBefore,
+  findActiveGameRoomForTeacher,
+} from "../models/game-room.model.js";
+import { STALE_ROOM_MAX_AGE_HOURS } from "../utils/constants/game-room.js";
+
+// Rooms nobody finished (teacher left mid-lobby, etc.) get closed by the cron
+// after STALE_ROOM_MAX_AGE_HOURS, so their join code stops working.
+
+export async function closeGameRoom(env, gameId) {
+  await closeGameRoomById(env.DB, gameId, new Date().toISOString());
+}
+
+export async function closeStaleGameRooms(env, now = Date.now()) {
+  const cutoff = new Date(
+    now - STALE_ROOM_MAX_AGE_HOURS * 60 * 60 * 1000,
+  ).toISOString();
+  const result = await closeGameRoomsCreatedBefore(
+    env.DB,
+    cutoff,
+    new Date(now).toISOString(),
+  );
+  return result?.meta?.changes ?? 0;
+}
+
+export async function getCurrentGameForTeacher(env, gameId, teacherId) {
+  const game = await findActiveGameRoomForTeacher(env.DB, gameId, teacherId);
+  if (!game) throw new Error("Active game room not found for teacher");
+
+  if (
+    !Number.isInteger(game.time_round) ||
+    game.time_round <= 0 ||
+    !Number.isInteger(game.num_rounds) ||
+    game.num_rounds <= 0
+  ) {
+    throw new Error("Game room has invalid round settings");
+  }
+
+  return {
+    timeRoundSeconds: game.time_round,
+    totalRounds: game.num_rounds,
+  };
+}
+
 export async function createGameRoom(c, roomData, projectIds) {
   // console.log({ roomData, projectIds });
   const { code, name, userId, numTeams, timePerRound } = roomData;
@@ -23,18 +68,31 @@ export async function createGameRoom(c, roomData, projectIds) {
   ]);
 }
 
-export async function validateProjects(c, placeholders, projectIds) {
+export async function validateProjects(c, placeholders, projectIds, createdBy) {
   return await c.env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM projects_temp WHERE project_id IN (${placeholders})`,
+    `SELECT COUNT(DISTINCT project.id) AS n
+     FROM feasibility_projects AS project
+     JOIN feasibility_programs AS program ON program.id = project.program_id
+     WHERE project.id IN (${placeholders}) AND program.created_by = ?`,
   )
-    .bind(...projectIds)
+    .bind(...projectIds, createdBy)
     .all();
 }
 
 export async function findActiveGameRoom(db, code) {
   return db
     .prepare(
-      "SELECT game_id, code, created_by FROM game_rooms WHERE code = ? AND closed_at IS NULL",
+      `SELECT room.game_id, room.code, room.created_by, room.n_teams,
+              project.id AS project_id, project.program_id,
+              project.game_id AS project_game_id, project.name AS project_name,
+              program.name AS program_name
+       FROM game_rooms AS room
+       LEFT JOIN game_project AS selected ON selected.game_id = room.game_id
+       LEFT JOIN feasibility_projects AS project ON project.id = selected.project_id
+       LEFT JOIN feasibility_programs AS program ON program.id = project.program_id
+       WHERE room.code = ? AND room.closed_at IS NULL
+       ORDER BY project.id
+       LIMIT 1`,
     )
     .bind(code)
     .first();
@@ -94,6 +152,7 @@ export async function connectCode(c) {
   headers.set("X-Role", identity.role);
   headers.set("X-User-Id", String(identity.id));
   headers.set("X-Name", identity.name);
+  headers.set("X-Game-Id", String(room.game_id));
 
   return stub.fetch(new Request(c.req.raw, { headers }));
 }

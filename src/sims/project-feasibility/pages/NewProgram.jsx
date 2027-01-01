@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Box, Button, Card, Chip, Collapse, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, Chip, Collapse, IconButton, Menu, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined'
 import ExpandMoreOutlined from '@mui/icons-material/ExpandMoreOutlined'
@@ -9,12 +9,51 @@ import { useStaging } from '../staging/StagingContext.jsx'
 import ProjectDropzone from './ProjectDropzone.jsx'
 import BackButton from '@/components/global/BackButton'
 import TemplateGuideModal from './TemplateGuideModal.jsx'
-import { MAX_PROJECTION_YEARS, MIN_PROJECTION_YEARS } from '../constants.js'
+import { MAX_PROJECTION_YEARS, MIN_PROJECTION_YEARS, TEMPLATE_FILE_URL, TEMPLATE_FILE_URL_EN } from '../../../utils/constants/projectFeasibility.js'
 import ExportButton from '@/components/global/ExportButton.jsx'
 import { buildWorkbook, downloadWorkbook } from '@/utils/sims/excelExport.js'
 
-const TEMPLATE_FILE_URL = '/official-input-template.xlsx'
-const TEMPLATE_FILE_URL_EN = '/official-input-template_EN.xlsx'
+
+// TECBooks Standard 1.0 templates of the families the upload accepts
+// (StandardReader CALCULATED_FAMILIES + MODELLED_FAMILIES). All come filled with
+// an example case. Manufacturing = the official template's F1 data
+// (fixture f1_manufacturing.xlsx, which calculates exactly like the official template).
+const STANDARD_TEMPLATES = [
+  { label: 'Manufacturing (example)', file: 'tecbooks-standard-manufacturing.xlsx' },
+  { label: 'Human Capital (example)', file: 'tecbooks-standard-human-capital.xlsx' },
+  { label: 'Real Estate (example)', file: 'tecbooks-standard-real-estate.xlsx' },
+  { label: 'Agribusiness (example)', file: 'tecbooks-standard-agribusiness.xlsx' },
+]
+
+function StandardTemplatesButton() {
+  const [anchor, setAnchor] = useState(null)
+  return (
+    <>
+      <Button
+        variant="contained"
+        startIcon={<DownloadOutlined />}
+        endIcon={<ExpandMoreOutlined />}
+        onClick={(event) => setAnchor(event.currentTarget)}
+        sx={{ fontSize: 16, borderRadius: 999 }}
+      >
+        Standard templates
+      </Button>
+      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+        {STANDARD_TEMPLATES.map(({ label, file }) => (
+          <MenuItem
+            key={file}
+            component="a"
+            href={`/templates/standard/${file}`}
+            download={file}
+            onClick={() => setAnchor(null)}
+          >
+            {label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  )
+}
 
 const YEAR_ZERO_RANGE = 5
 
@@ -300,11 +339,12 @@ function NewProgram() {
       <BackButton label="Programs" sx={{ mb: 1, ml: -1 }} />
 
       <Box sx={{ maxWidth: 720, mx: 'auto', textAlign: 'left' }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, fontSize: 33, color: '#073a5a' }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={2} sx={{ mb: 2 }}>
+        <Typography variant="h5" noWrap sx={{ fontWeight: 700, fontSize: 33, color: '#073a5a' }}>
           New program
         </Typography>
-        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+        <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1}>
+          <StandardTemplatesButton />
           <Button
             component="a"
             href={TEMPLATE_FILE_URL_EN}

@@ -1,0 +1,9 @@
+@startuml RF70_Crear_Tabla_Activo_Diferido
+title RF70 - Crear tabla del activo diferido
+|Sistema|
+start
+:Leer inversiones diferidas;
+:Aplicar amortización;
+:Calcular saldo por año;
+stop
+@enduml

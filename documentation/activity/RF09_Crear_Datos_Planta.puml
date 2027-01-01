@@ -1,0 +1,16 @@
+@startuml RF09_Crear_Datos_Planta
+title RF09 - Crear datos de Planta
+|Usuario|
+start
+:Abrir configuración de Planta;
+:Capturar máquinas y parámetros de producción;
+|Sistema|
+:Validar segundos/unidad, turnos y jornadas;
+if (¿Datos completos?) then (sí)
+  :Guardar línea de producción;
+  :Calcular capacidad inicial;
+else (no)
+  :Solicitar corrección;
+endif
+stop
+@enduml

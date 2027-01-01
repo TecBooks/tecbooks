@@ -1,8 +1,10 @@
 import {
+  MAX_PROJECTS_PER_PROGRAM,
+} from '../../../utils/constants/projectFeasibility.js'
+import {
   ALLOWED_EXTENSIONS,
   MAX_FILE_BYTES,
-  MAX_PROJECTS_PER_PROGRAM,
-} from '../constants.js'
+} from '../../../utils/constants/uploads.js'
 
 function extensionOf(fileName) {
   const name = fileName ?? ''

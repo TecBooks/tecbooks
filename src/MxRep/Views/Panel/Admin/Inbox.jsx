@@ -6,8 +6,8 @@ import CardProfessorRequest from '@/MxRep/Components/Panels/Admin/CardProfessorR
 import Loader from '@/components/global/Loader'
 import fetchWithAuth from '@/MxRep/utils/apis/api.service'
 import { Filter, Settings, AlertCircle, Inbox as InboxIcon } from 'lucide-react'
+import { API_BASE_URL } from '../../../../utils/constants/network.js'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 function Inbox() {
   const { user, token, isLoading, isInitialized } = useAuth()

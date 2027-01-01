@@ -1,14 +1,11 @@
 import { findUserByEmail, findUserById, createUser, updateUserPassword, findRoleIdByName, findSchoolIdBySlug } from '../models/users.model.js';
 import { toSafeUser } from '../mappers/user.mapper.js';
 import { hashPassword, verifyPassword } from './password.service.js';
-import { createClerkUserAccount, updateClerkUserPassword } from './clerk-auth.service.js';
-import { buildAuthSession } from './session.service.js';
+import { buildAuthSession, revokeUserSessions } from './session.service.js';
 import { createPasswordResetToken, verifyPasswordResetToken } from './password-reset.service.js';
 import { sendPasswordResetEmail } from './email.service.js';
+import { BLOCKED_STATUSES, DEFAULT_SCHOOL_SLUG, DEFAULT_SIGNUP_ROLE } from '../utils/constants/auth.js';
 
-const BLOCKED_STATUSES = ['banned', 'deactivated', 'locked'];
-const DEFAULT_SIGNUP_ROLE = 'student';
-const DEFAULT_SIGNUP_SCHOOL_SLUG = 'general';
 
 export async function login(env, email, password) {
   try {
@@ -52,14 +49,13 @@ export async function register(env, { email, password, first_name: firstName, la
     }
 
     const roleId = await findRoleIdByName(env.DB, DEFAULT_SIGNUP_ROLE);
-    const schoolId = await findSchoolIdBySlug(env.DB, DEFAULT_SIGNUP_SCHOOL_SLUG);
+    const schoolId = await findSchoolIdBySlug(env.DB, DEFAULT_SCHOOL_SLUG);
     if (!roleId || !schoolId) {
       const error = new Error('signup_not_configured');
       error.status = 500;
       throw error;
     }
 
-    const clerkUser = await createClerkUserAccount(env, { email, password, firstName, lastName });
     const hashedPassword = await hashPassword(password);
 
     const userId = await createUser(env.DB, {
@@ -70,7 +66,6 @@ export async function register(env, { email, password, first_name: firstName, la
       role_id: roleId,
       hashed_password: hashedPassword,
       status: 'active',
-      clerk_user_id: clerkUser.id,
     });
 
     const newUser = {
@@ -80,7 +75,6 @@ export async function register(env, { email, password, first_name: firstName, la
       last_name: lastName,
       role_id: roleId,
       school_id: schoolId,
-      clerk_user_id: clerkUser.id,
     };
 
     const session = await buildAuthSession(env, newUser);
@@ -121,7 +115,7 @@ export async function resetPassword(env, token, newPassword) {
 
     const hashedPassword = await hashPassword(newPassword);
     await updateUserPassword(env.DB, user.id, hashedPassword);
-    await updateClerkUserPassword(env, user.clerk_user_id, newPassword);
+    await revokeUserSessions(env, user.id);
   } catch (error) {
     if (!error.status) {
       console.error('[auth.service] resetPassword failed:', error);

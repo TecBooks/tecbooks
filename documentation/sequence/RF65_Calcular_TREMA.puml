@@ -1,0 +1,19 @@
+@startuml RF65_Calcular_TREMA
+skinparam sequenceArrowThickness 1
+skinparam lifelineStrategy solid
+autonumber
+
+title RF65 - Calcular TREMA - Secuencia
+actor Usuario
+boundary "ProjectEvaluationSummary" as UI
+control "cbmToCostTableInputs" as Map
+control "TREMA calculation" as Calc
+Usuario -> UI ++ : solicita evaluación
+UI -->> Usuario -- : resultado
+
+UI -> Map ++ : premisas
+
+Map -->> Calc -- : inflación nacional/risk components
+Calc -> Calc : calcular TREMA
+Calc -->> UI -- : TREMA
+@enduml

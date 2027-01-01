@@ -1,0 +1,10 @@
+@startuml RF50_Crear_Tabla_Costos
+title RF50 - Crear tabla de costos
+|Sistema|
+start
+:Leer premisas, empleados, producción y BOM;
+:Clasificar costos directos e indirectos;
+:Construir costo de ventas por año;
+:Mostrar tabla de costos;
+stop
+@enduml

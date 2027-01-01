@@ -1,0 +1,9 @@
+@startuml RF74_Crear_Tabla_Razones
+title RF74 - Crear tabla de razones
+|Sistema|
+start
+:Leer activos, pasivos, ventas y utilidades;
+:Calcular liquidez, endeudamiento y rentabilidad;
+:Construir tabla de ocho razones;
+stop
+@enduml

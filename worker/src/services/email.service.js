@@ -1,4 +1,4 @@
-const RESEND_API_URL = 'https://api.resend.com/emails';
+import { RESEND_API_URL } from '../utils/constants/external.js';
 
 export async function sendPasswordResetEmail(env, { to, resetLink }) {
   try {

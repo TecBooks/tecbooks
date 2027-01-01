@@ -35,7 +35,7 @@ Input (Excel / builder / sim) ──► Adapter ──► CBM ──► Cálculo
 | Estado | Redux Toolkit (stores **por feature**, no global) + React Context + React Query (solo 2 archivos) + `sessionStorage` |
 | Gráficas | Chart.js, Recharts, Highcharts y FusionCharts — las cuatro |
 | Excel | SheetJS (`xlsx`) y ExcelJS |
-| Auth | Clerk (`@clerk/react`) en front; `@clerk/backend` + JWT propio en el worker |
+| Auth | JWT propio en el worker (cookie de sesión); contraseñas en D1. Clerk se eliminó (2026-12-22) |
 | Backend | Cloudflare Workers + Hono 4 + **D1** (SQLite). Sin ORM: SQL crudo con `db.prepare().bind()` |
 | Deploy | Cloudflare Pages (`tecbooks-frontend[-develop]`) + Workers, vía Wrangler |
 
@@ -257,6 +257,46 @@ añadida a una tabla no debe sumarse al total de otra.
 Interacción: doble clic en celda para editar (Enter/blur confirma, Escape
 cancela), hover para añadir/eliminar filas, chevron en la fila de total para
 desplegar el desglose o la fórmula en texto.
+
+### 4.7 Partida: líneas de producción compartidas
+
+La interfaz de producción reemplaza el tablero financiero solo dentro de una
+partida en curso; `ProjectDashboard` sigue disponible para el resto de las
+rutas. El Durable Object mantiene balance y configuración por equipo, valida
+las compras y los cambios, y publica las actualizaciones a los integrantes de
+ese equipo. El docente puede consultar y administrar cada equipo.
+
+Cada equipo inicia con el capital de `Premisas.startingMoney`, una línea abierta
+y dos líneas bloqueadas. Las líneas adicionales se abren en orden al comprar
+una máquina de `Capacidad.machines`; el importe es su primer costo positivo de
+adquisición. Para esa máquina, `cycleTime` determina los segundos por pieza y
+`processSeconds` se usa solo si falta el primero. Una línea adicional aumenta
+la capacidad anual total del equipo con esos valores de la plantilla. Los datos
+se guardan en los activos del proyecto para conservarlos después de subir el
+Excel.
+
+Las líneas comienzan con `qualityYield = 0.8`, `secondsPerUnit = 420`,
+`hoursShift = 7.5`, `shifts = 2`, `weekWorkingDays = 5`,
+`monthsWorkingWeeks = 4` y `yearWorkingMonths = 12`. `unitsPerHour` es
+`3600 / secondsPerUnit`; la capacidad anual multiplica ese resultado por horas
+por turno, turnos, días laborables por semana, semanas laborables por mes y
+meses laborables por año. La calidad no altera esta capacidad nominal.
+`hoursShift * shifts` no puede superar 24, y las métricas calculadas son de
+solo lectura.
+
+El costo mensual mostrado por línea es una estimación: nómina de producción y
+servicios mensuales del Excel se reparten entre las líneas abiertas según un
+calendario base de 300 horas mensuales por línea. Cada asignación se escala por
+`hoursShift * shifts * weekWorkingDays * monthsWorkingWeeks / 300`; al resultado
+se suma el mantenimiento estimado al 1% mensual del precio de compra de la
+máquina, escalado por el mismo factor de operación. La función vive en
+`worker/src/services/production-cost.service.js` para poder reemplazar esta
+estimación cuando los datos de empleados por máquina estén definidos. Este
+costo se informa, pero no se descuenta automáticamente del balance. La
+selección de moneda solo convierte los importes mostrados; el balance y las
+compras se conservan en MXN. Durante la partida, el profesor solo puede
+consultar los datos de los equipos; únicamente los estudiantes pueden comprar
+líneas o editar sus parámetros.
 
 ---
 
@@ -590,8 +630,8 @@ flujo de efectivo. La continuación natural son dos cosas:
 | **Alta** | Ceros hardcodeados con TODO producen estados financieros silenciosamente incorrectos (activos, pasivos, flujo de inversión) | `src/utils/dashboard/statements.js`, `evaluations.js` |
 | **Media** | `<Expenses/>` embebido en el dashboard de proyecto lee del subsistema de juegos/equipos: muestra los mismos datos sin relación con el proyecto abierto | `pages/ProjectDashboard.jsx` |
 | **Media** | RBAC diseñado (`roles`, `permissions`, `role_permission`, `role_id` en el JWT) pero **sin middleware que lea el rol** | `worker/src/middleware/` |
-| **Media** | `isAuthenticated` deriva solo de `localStorage`, sin validar contra servidor ni contra la sesión de Clerk | `src/contexts/AuthContext.jsx` |
-| **Media** | `VITE_CLERK_PUBLISHABLE_KEY`, `JWT_SECRET` y `CLERK_SECRET_KEY` no están documentadas en `.env.example` | raíz |
+| **Media** | `isAuthenticated` deriva solo de `localStorage`, sin validar contra servidor | `src/contexts/AuthContext.jsx` |
+| **Media** | `JWT_SECRET` no está documentada en `.env.example` | raíz |
 | **Media** | Sin CI de calidad: ni lint, ni build, ni tests en PRs | `.github/workflows/` |
 | **Media** | Prettier instalado pero desconectado (sin config, sin script, sin `eslint-config-prettier` aplicado) | `package.json`, `eslint.config.js` |
 | **Baja** | `buildCostOfSales` recalculado 5 veces por render | §6.4 |

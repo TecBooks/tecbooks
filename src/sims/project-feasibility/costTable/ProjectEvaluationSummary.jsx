@@ -20,6 +20,7 @@ import formatCurrency from "@/utils/sims/program/formatCurrency.util";
 import { buildKpiAlerts } from "@/sims/project-feasibility/validation/kpiAlerts.js";
 import KpiAlerts from "./KpiAlerts.jsx";
 import ExportButton from "@/components/global/ExportButton.jsx";
+import StatCard from "@/components/global/StatCard.jsx";
 
 function formatPct(value) {
   return `${(Number(value) * 100).toFixed(2)}%`;
@@ -27,13 +28,14 @@ function formatPct(value) {
 
 // Stores the rate as a decimal fraction (0.10 = 10%) but lets the user edit
 // in whole-percent terms (10 = 10%) with a % suffix - no decimal confusion.
-function PercentField({ label, value, onChange, helperText }) {
+function PercentField({ label, value, onChange, helperText, disabled = false }) {
   return (
     <TextField
       label={label}
       type="number"
       size="small"
       fullWidth
+      disabled={disabled}
       value={Number.isFinite(value) ? Number((value * 100).toFixed(2)) : 0}
       onChange={(event) => onChange(Number(event.target.value) / 100 || 0)}
       helperText={helperText}
@@ -46,18 +48,7 @@ function PercentField({ label, value, onChange, helperText }) {
   );
 }
 
-function Stat({ label, value, highlight }) {
-  return (
-    <div
-      className={`h-full rounded-xl border p-3 ${
-        highlight ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-slate-50/60"
-      }`}
-    >
-      <p className="text-[15px] text-slate-500">{label}</p>
-      <p className="mt-0.5 text-[19px] font-semibold text-slate-900 tabular-nums">{value}</p>
-    </div>
-  );
-}
+const Stat = StatCard;
 
 /**
  * RF-65 (TREMA) + RF-66 (TIR/VNA) + RF-67 (accept/reject decision, absorbed
@@ -78,8 +69,12 @@ function Stat({ label, value, highlight }) {
  * is built from) - reads both edits slices directly so it stays live
  * against overrides made in either table, same as Profit Summary does.
  */
-function ProjectEvaluationSummary({ project, currency }) {
-  const [riskPremium, setRiskPremium] = React.useState(0.1);
+// gameRiskPremium: in a game the teacher sets the risk premium for the whole
+// room; it replaces the manual field (shown locked). Undefined outside games.
+function ProjectEvaluationSummary({ project, currency, readOnly = false, gameRiskPremium }) {
+  const [manualRiskPremium, setRiskPremium] = React.useState(0.1);
+  const setByGame = Number.isFinite(gameRiskPremium);
+  const riskPremium = setByGame ? gameRiskPremium : manualRiskPremium;
   const [marketRate, setMarketRate] = React.useState(0);
   const [inflation, setInflation] = React.useState(0);
   const rootRef = React.useRef(null);
@@ -140,6 +135,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Best Market Interest Rate"
               value={marketRate}
               onChange={setMarketRate}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -149,6 +145,7 @@ function ProjectEvaluationSummary({ project, currency }) {
               label="Inflation"
               value={inflation}
               onChange={setInflation}
+              disabled={readOnly}
             />
           </div>
         </Grid>
@@ -185,7 +182,12 @@ function ProjectEvaluationSummary({ project, currency }) {
           label="Risk Premium"
           value={riskPremium}
           onChange={setRiskPremium}
-          helperText="No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          disabled={readOnly || setByGame}
+          helperText={
+            setByGame
+              ? "Set by the teacher for this game"
+              : "No source field in InputNovus - enter as a percentage (e.g. 10 = 10%)"
+          }
         />
       </Box>
 
