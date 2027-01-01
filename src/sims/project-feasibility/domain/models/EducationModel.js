@@ -25,7 +25,8 @@ const ACADEMIC = 'academic'
  *   surplus before tax (no tax losses).
  * - Cash flow = surplus + depreciation − Δ receivables + Δ payables − capex,
  *   from General › initial cash. Receivables = revenue × collection days ÷
- *   365; payables = (direct cost + operating expenses) × payment days ÷ 365.
+ *   365; payables = (direct cost + operating expenses + other % costs)
+ *   × payment days ÷ 365.
  *
  * No loans: the template has none (Financing is empty). It has no balance
  * sheet or IRR either; both are built here from the same flows with the
@@ -118,8 +119,9 @@ export class EducationModel extends StandardFamilyModel {
       cashFlow.add('cf_depreciation', '(+) Depreciation', totalDepreciation)
       const days = (name, year) => (inputs.premiseAt(name, year) ?? 0) / 365
       const receivables = cashFlow.add('cf_accounts_receivable', 'Accounts receivable balance', revenue.map((value, year) => value * days('collection_days', year)))
+      // Operaciones: (direct cost + operating expenses + other % costs) × payment days.
       const payables = cashFlow.add('cf_accounts_payable', 'Accounts payable balance', (year) =>
-        (directCost.at(year) + expenses.at(year)) * days('payment_days', year),
+        (directCost.at(year) + expenses.at(year) + otherPct.at(year)) * days('payment_days', year),
       )
       const change = (series) => series.map((value, _year, index) => value - (index === 0 ? 0 : series.atIndex(index - 1)))
       const changeReceivables = cashFlow.add('cf_change_receivables', '(−) Increase in accounts receivable', change(receivables))
@@ -207,6 +209,7 @@ export class EducationModel extends StandardFamilyModel {
         average(years.map((year) => inputs.premiseAt('riskPremium', year) ?? 0))
       const project = Evaluation.ofFreeCashFlow(freeCashFlow.toMap())
       const projectIrr = project.irrProject()
+      const projectNpv = project.npvProject(trema)
       const paybackIndex = cumulativeFcf.toArray().findIndex((value) => value >= 0)
 
       return {
@@ -218,10 +221,12 @@ export class EducationModel extends StandardFamilyModel {
         evaluation: {
           trema,
           projectIrr,
-          projectNpv: project.npvProject(trema),
+          projectNpv,
           paybackYears: paybackIndex === -1 ? null : paybackIndex,
-          // No sign change in the flows (an existing campus, no big investment): no IRR.
-          accepted: projectIrr === null ? null : projectIrr >= trema,
+          // No sign change in the flows, so no IRR. Never-negative flows (an
+          // existing campus, no big investment): nothing to recover, no
+          // decision. Never-positive flows (NPV < 0): rejected.
+          accepted: projectIrr === null ? (projectNpv < 0 ? false : null) : projectIrr >= trema,
         },
         warnings: this.warnings,
       }

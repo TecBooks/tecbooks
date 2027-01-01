@@ -145,6 +145,79 @@ describe("Human Capital (EducationModel) vs its Operaciones sheet", () => {
 });
 
 /**
+ * Stress examples of the Human Capital template (inputs changed, recalculated
+ * by Excel): years with losses, red ending cash, income tax and profit sharing
+ * only on positive results, and "other % of revenue" costs (which the reference
+ * template leaves empty).
+ */
+describe("Human Capital stress examples", () => {
+  const load = (name) => {
+    const { project: cbm } = readFixture(name);
+    return { result: FeasibilityModel.forProject(Project.fromCbm(cbm)).statements(), oracle: operaciones(cbm) };
+  };
+  const series = (statement, key) => statement.years.map((year) => statement.at(key, year));
+
+  it("hc_stress_2_decline: profit then losses, cash turns red, rejected without an IRR", () => {
+    const { result, oracle } = load("hc_stress_2_decline");
+    expect(expectSameRows(result.incomeStatement, oracle)).toHaveLength(15);
+    // Includes cf_accounts_payable: direct cost + expenses + other % costs.
+    expect(expectSameRows(result.cashFlow, oracle)).toHaveLength(10);
+    expect(expectSameRows(result.indicators, oracle)).toHaveLength(9);
+    expectConsistent(result, { netIncomeKey: "is_surplus" });
+
+    const { incomeStatement: income, cashFlow } = result;
+    expect(income.at("is_other_percentage_costs", 2026)).toBeGreaterThan(0);
+    expect(series(income, "is_income_tax").filter((tax) => tax > 0)).toHaveLength(1); // 2026 only
+    for (const year of income.years) {
+      if (income.at("is_ebit", year) < 0) expect(income.at("is_profit_sharing", year)).toBe(0);
+    }
+    const cash = series(cashFlow, "cf_ending_cash");
+    expect(cash.slice(0, 3).every((value) => value > 0)).toBe(true);
+    expect(cash.slice(3).every((value) => value < 0)).toBe(true);
+    // Every free cash flow is negative: no IRR, negative NPV, so it is rejected.
+    expect(series(cashFlow, "cf_free_cash_flow").every((flow) => flow < 0)).toBe(true);
+    expect(result.evaluation.projectIrr).toBeNull();
+    expect(result.evaluation.projectNpv).toBeLessThan(0);
+    expect(result.evaluation.accepted).toBe(false);
+  });
+
+  it("hc_stress_1_startup: built before opening, losses, then taxes with no loss carryforward", () => {
+    const { result, oracle } = load("hc_stress_1_startup");
+    // Pending decision: the first operating year (2027, opens in August) has a
+    // monthly seasonality; the model prorates its tuition by it, the workbook by
+    // (13 − month) ÷ 12. That year — and the cash it carries forward — are left
+    // out; every other year of every non-cumulative row must match.
+    const OPENING_YEAR = 2027;
+    const cumulative = new Set(["cf_beginning_cash", "cf_ending_cash", "cf_change_receivables", "cf_change_payables", "cf_free_cash_flow", "cf_surplus"]);
+    const withoutOpening = Object.fromEntries(
+      Object.entries(oracle).map(([key, byYear]) => [key, { ...byYear, [OPENING_YEAR]: undefined }]),
+    );
+    expect(expectSameRows(result.incomeStatement, withoutOpening)).toHaveLength(15);
+    const cashRows = { ...withoutOpening };
+    for (const key of cumulative) delete cashRows[key];
+    expect(expectSameRows(result.cashFlow, cashRows)).toEqual(expect.arrayContaining(["cf_accounts_payable", "cf_capex"]));
+    expectConsistent(result, { netIncomeKey: "is_surplus" });
+
+    const income = result.incomeStatement;
+    expect(income.at("is_revenue", 2026)).toBe(0); // before the first operating year
+    for (const year of income.years) {
+      const ebit = income.at("is_ebit", year);
+      if (ebit <= 0) {
+        expect(income.at("is_profit_sharing", year)).toBe(0);
+        expect(income.at("is_income_tax", year)).toBe(0);
+      }
+    }
+    // First profitable year pays the full rate: earlier losses are not carried forward.
+    const firstProfit = income.years.find((year) => income.at("is_ebit", year) > 0);
+    const beforeTax = income.at("is_surplus_before_tax", firstProfit);
+    expect(income.at("is_income_tax", firstProfit)).toBeCloseTo(beforeTax * 0.3, 4);
+    const cash = series(result.cashFlow, "cf_ending_cash");
+    expect(cash[0]).toBeGreaterThan(0);
+    expect(cash.some((value) => value < 0)).toBe(true);
+  });
+});
+
+/**
  * One fixture per business model: real_estate_sale / _hospitality are the
  * same template with Industry › business_model switched and recalculated by
  * Excel, so each carries its own Operaciones results.

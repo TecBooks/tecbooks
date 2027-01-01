@@ -177,6 +177,7 @@ Every rule, limit, timing, URL and storage key lives in a constants folder, one 
   - `uploads.js` - file size / extension limits.
   - `network.js` - **frontend only** (reads `import.meta.env`): `API_BASE_URL` (MxRep), `WORKER_API_URL`, caches, localStorage keys. Never import it from the worker or from worker-bundled model files; the other files must stay worker-safe (no React, DOM, `import.meta`).
 - `worker/src/utils/constants/`: `auth.js` (session TTLs, cookie, game session header, password/reset, sign-up defaults), `database.js` (D1 batch size, class name), `game-room.js` (`STORAGE_KEYS` - every DO storage key, use `storage.get(STORAGE_KEYS.x)`, never a string literal; `PRODUCTION_STATE_VERSION`, room code, stale room age, payroll limits, project supplier), `external.js` (third-party URLs).
+- Worker-bundled `src/` files (everything reachable from `worker/src`, e.g. `domain/game/TeamScenario.js` → models → `readers/standard/*`) must not import `xlsx`: the worker has no such dependency and `wrangler deploy` fails ("Could not resolve \"xlsx\""). Workbook parsing stays in the readers (`StandardReader.js`, `parse/`); run `npx wrangler deploy --dry-run --env develop` in `worker/` after touching those files.
 - Stay next to their code (not "constants"): table row definitions, Excel label maps of the parser (`parse/sheets.js`), field specs of a form, MUI style objects, UI copy. `src/config/` keeps data/config objects (navigation, forecasts options, business defaults).
 
 ## Client folders

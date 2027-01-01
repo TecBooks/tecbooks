@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx'
 import { detectYearHeader, isBlank, normalizeLabel, toNumberOrUndefined } from '../../../parse/cells.js'
 
 /**
@@ -113,20 +112,6 @@ export function readSheetTables(sheetName, rows, warnings = []) {
   })
 
   return { title: intro[0], description: intro[1], tables }
-}
-
-/**
- * Every table of every sheet of a Standard workbook.
- * @returns {{ sheets: Record<string, { title?: string, description?: string, tables: object[] }>, warnings: string[] }}
- */
-export function readStandardTables(workbook) {
-  const warnings = []
-  const sheets = {}
-  for (const name of workbook.SheetNames) {
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, defval: undefined, raw: true })
-    sheets[name] = readSheetTables(name, rows, warnings)
-  }
-  return { sheets, warnings }
 }
 
 /** Sheet lookup ignoring case/accents ("PREMISES" = "Premises"). */

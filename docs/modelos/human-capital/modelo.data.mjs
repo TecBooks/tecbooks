@@ -132,8 +132,8 @@ export default {
     {
       n: 9,
       title: 'Capital de trabajo',
-      what: 'Las cuentas por cobrar son los días de cobro del ingreso. Las cuentas por pagar son los días de pago del costo directo más los gastos de operación. El cambio Δ es contra el año anterior, empezando en 0.',
-      eqs: ['CxC_t=R_t\\frac{d^C_t}{365},\\qquad CxP_t=(CD_t+GO_t)\\frac{d^P_t}{365}'],
+      what: 'Las cuentas por cobrar son los días de cobro del ingreso. Las cuentas por pagar son los días de pago del costo directo, los gastos de operación y los otros costos como % del ingreso. El cambio Δ es contra el año anterior, empezando en 0.',
+      eqs: ['CxC_t=R_t\\frac{d^C_t}{365},\\qquad CxP_t=(CD_t+GO_t+OP_t)\\frac{d^P_t}{365}'],
       out: '$CxC$, $CxP$, $\\Delta CxC$ y $\\Delta CxP$.',
     },
     {
@@ -184,12 +184,12 @@ export default {
     {
       n: 13,
       title: 'Evaluación: TREMA, VPN, TIR, recuperación y decisión',
-      what: 'La misma metodología de las demás familias Standard sobre el flujo libre del proyecto (sin deuda). La TREMA es el promedio de la tasa mínima de mercado más el promedio de la inflación más el promedio de la prima de riesgo. En el VPN el primer año no se descuenta. Un campus que ya existe casi nunca tiene flujos negativos: entonces **no hay TIR** (el flujo no cambia de signo) y el modelo no da decisión, solo el VPN.',
+      what: 'La misma metodología de las demás familias Standard sobre el flujo libre del proyecto (sin deuda). La TREMA es el promedio de la tasa mínima de mercado más el promedio de la inflación más el promedio de la prima de riesgo. En el VPN el primer año no se descuenta. Un campus que ya existe casi nunca tiene flujos negativos: entonces **no hay TIR** (el flujo no cambia de signo) y el modelo no da decisión, solo el VPN. Si en cambio el flujo nunca es positivo (VPN negativo), tampoco hay TIR, pero el proyecto se **rechaza**.',
       eqs: [
         'TREMA=\\overline{r^{mkt}}+\\overline{\\pi}+\\overline{\\theta},\\qquad VPN=\\sum_{t=1}^{T}\\frac{FCF_t}{(1+TREMA)^{t-1}}',
         'TIR:\\ \\sum_t\\frac{FCF_t}{(1+r^*)^t}=0,\\qquad PB=\\min\\Big\\{t-1:\\sum_{s\\le t}FCF_s\\ge0\\Big\\},\\qquad \\text{Aceptar}\\iff TIR\\ge TREMA',
       ],
-      out: 'VPN, TIR (o ninguna), recuperación y decisión (o ninguna, si no hay TIR).',
+      out: 'VPN, TIR (o ninguna), recuperación y decisión (sin TIR: rechazo si el VPN es negativo, ninguna si no).',
     },
   ],
   nodes: [

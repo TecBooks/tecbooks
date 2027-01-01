@@ -47,7 +47,7 @@ Código: `EducationModel.js` (hereda de `StandardFamilyModel`) y los componentes
 | [10](#paso-10) | Flujo de efectivo | $FCF$ (flujo libre) y $C$ (efectivo final). |
 | [11](#paso-11) | Indicadores clave | 9 indicadores por año, entre ellos el activo fijo neto que usa el balance. |
 | [12](#paso-12) | Balance general (calculado por TECBooks) | Activo, pasivo, capital y el check. |
-| [13](#paso-13) | Evaluación: TREMA, VPN, TIR, recuperación y decisión | VPN, TIR (o ninguna), recuperación y decisión (o ninguna, si no hay TIR). |
+| [13](#paso-13) | Evaluación: TREMA, VPN, TIR, recuperación y decisión | VPN, TIR (o ninguna), recuperación y decisión (sin TIR: rechazo si el VPN es negativo, ninguna si no). |
 
 ```mermaid
 flowchart TD
@@ -401,12 +401,12 @@ $$
 
 <a id="paso-9"></a>
 ### Paso 9 · Capital de trabajo
-**Qué hace.** Las cuentas por cobrar son los días de cobro del ingreso. Las cuentas por pagar son los días de pago del costo directo más los gastos de operación. El cambio Δ es contra el año anterior, empezando en 0.
+**Qué hace.** Las cuentas por cobrar son los días de cobro del ingreso. Las cuentas por pagar son los días de pago del costo directo, los gastos de operación y los otros costos como % del ingreso. El cambio Δ es contra el año anterior, empezando en 0.
 
 **Fórmulas**
 
 $$
-CxC_t=R_t\frac{d^C_t}{365},\qquad CxP_t=(CD_t+GO_t)\frac{d^P_t}{365}
+CxC_t=R_t\frac{d^C_t}{365},\qquad CxP_t=(CD_t+GO_t+OP_t)\frac{d^P_t}{365}
 $$
 
 > **Produce →** $CxC$, $CxP$, $\Delta CxC$ y $\Delta CxP$.
@@ -488,7 +488,7 @@ $$
 
 <a id="paso-13"></a>
 ### Paso 13 · Evaluación: TREMA, VPN, TIR, recuperación y decisión
-**Qué hace.** La misma metodología de las demás familias Standard sobre el flujo libre del proyecto (sin deuda). La TREMA es el promedio de la tasa mínima de mercado más el promedio de la inflación más el promedio de la prima de riesgo. En el VPN el primer año no se descuenta. Un campus que ya existe casi nunca tiene flujos negativos: entonces **no hay TIR** (el flujo no cambia de signo) y el modelo no da decisión, solo el VPN.
+**Qué hace.** La misma metodología de las demás familias Standard sobre el flujo libre del proyecto (sin deuda). La TREMA es el promedio de la tasa mínima de mercado más el promedio de la inflación más el promedio de la prima de riesgo. En el VPN el primer año no se descuenta. Un campus que ya existe casi nunca tiene flujos negativos: entonces **no hay TIR** (el flujo no cambia de signo) y el modelo no da decisión, solo el VPN. Si en cambio el flujo nunca es positivo (VPN negativo), tampoco hay TIR, pero el proyecto se **rechaza**.
 
 **Fórmulas**
 
@@ -500,7 +500,7 @@ $$
 TIR:\ \sum_t\frac{FCF_t}{(1+r^*)^t}=0,\qquad PB=\min\Big\{t-1:\sum_{s\le t}FCF_s\ge0\Big\},\qquad \text{Aceptar}\iff TIR\ge TREMA
 $$
 
-> **Produce →** VPN, TIR (o ninguna), recuperación y decisión (o ninguna, si no hay TIR).
+> **Produce →** VPN, TIR (o ninguna), recuperación y decisión (sin TIR: rechazo si el VPN es negativo, ninguna si no).
 
 <sub>[↑ Volver al índice](#indice)</sub>
 

@@ -7,7 +7,7 @@ import { createProjectClass } from '../../model/createProjectClass.js'
 import { Logger } from '../../utils/logger.js'
 import { BusinessFamily } from '../Project.js'
 import { WorkbookReader } from './WorkbookReader.js'
-import { findSheet, readSheetTables, readStandardTables } from './standard/standardTables.js'
+import { findSheet, readSheetTables } from './standard/standardTables.js'
 import { standardModel } from './standard/standardModel.js'
 import { toNovusFields } from './standard/novusFields.js'
 
@@ -15,6 +15,22 @@ const logger = new Logger('StandardReader')
 
 /** Documentation sheets: not stored in the CBM (Instructions text, generated Dictionary). */
 const DOCUMENTATION_SHEETS = new Set(['instructions', 'dictionary'])
+
+/**
+ * Every table of every sheet of a Standard workbook. Lives here, not in
+ * standardTables.js, so that module stays free of `xlsx`: the worker bundles
+ * it (through TeamScenario) and has no `xlsx` dependency.
+ * @returns {{ sheets: Record<string, { title?: string, description?: string, tables: object[] }>, warnings: string[] }}
+ */
+function readStandardTables(workbook) {
+  const warnings = []
+  const sheets = {}
+  for (const name of workbook.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, defval: undefined, raw: true })
+    sheets[name] = readSheetTables(name, rows, warnings)
+  }
+  return { sheets, warnings }
+}
 
 /**
  * Manufacturing and Transformative (a ManufacturingModel subclass): the Novus
